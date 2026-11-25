@@ -1,58 +1,86 @@
 # DX-OS Trust Core
 
-**Nền tảng lõi headless (Tầng 1) cho mô hình DX-OS Open-Core**: ứng dụng cắm vào được cung cấp SSO, lưu trữ, workflow, đồng thời **bị bắt buộc tuân thủ** các chính sách tin cậy. Mọi kết quả quan trọng đều **kiểm chứng được độc lập**.
+**Giấy tờ tổ chức cấp ra, ai cũng tự kiểm được: có đúng do tổ chức ban hành không, có bị sửa không, kể cả khi không tin người vận hành máy chủ.**
 
-Dự án dự thi **Olympic Tin học Sinh viên Việt Nam – Phần mềm nguồn mở 2026**, chủ đề *DX-OS Open-Core*.
+DX-OS Trust Core là một **lõi nền tảng nguồn mở, chạy ngầm (headless, Tầng 1)** theo mô hình DX-OS Open-Core. Ứng dụng cắm vào lõi
+được cấp sẵn đăng nhập một lần, lưu trữ và luồng duyệt, đồng thời **bị bắt buộc tuân thủ** các chính sách tin cậy: không ứng dụng nào
+bỏ qua được kiểm dịch tệp, phân quyền hay quy tắc bốn mắt. Mọi kết quả quan trọng đều **kiểm chứng được độc lập**.
 
-> English version: [README_EN.md](README_EN.md)
+Dự án dự thi **Olympic Tin học Sinh viên Việt Nam – Phần mềm nguồn mở 2026**, chủ đề *DX-OS Open-Core*. Giấy phép Apache-2.0.
 
-## Trạng thái v0.9.0
-**Mã đã xong ở cloud; chưa gắn tag** (trưởng nhóm gắn tag ký sau `v0.2.0` và `v0.3.0`). Mốc M4 gồm bốn việc SHOULD, đã qua test
-đơn vị, integration và Vitest/jsdom, **chưa việc nào chạy thật** ngoài cloud:
-- **S1, dò dữ liệu cá nhân trong PDF**: bộ dò CCCD, số điện thoại, số tài khoản trên lớp chữ (heuristic, không OCR), bản che chỉ chứa
-  ảnh, bản gốc chỉ cho người có quyền `reveal_pii`; App A hiện số phát hiện và nút tải bản che. Chạy thật: V39 (Chromium), V44 (dữ liệu demo).
-- **S2, Viewer**: dịch vụ xem từng trang PDF thành ảnh có watermark, chỉ RAM, chỉ ở hồ sơ p16. Watermark **chỉ để răn đe**, không ngăn
-  được chụp màn hình. Chạy thật trong container: V40.
-- **S3, trang quản trị web** `/ui/` trên host quản trị: sức khỏe, sổ cái, duyệt app bằng hai quản trị viên, tệp bị cách ly. Chạy thật với Keycloak: V41.
-- **S4, vận hành**: `ops/deploy.sh` chỉ triển khai tag đã ký và tự quay lui khi health hỏng, trừ khi bản mới thêm migration (khi đó dừng và
-  hướng dẫn khôi phục từ bản sao lưu hoặc sửa tiếp; V42), sao lưu mã hóa và diễn tập khôi phục
-  AT-21 (V43). Viewer cũng được phát hành thành image theo digest như `trust-core`.
-- Chỗ trống PoF: ghim phụ thuộc và quét giấy phép (V37), kiến trúc và trang tài liệu (V38, chưa bật), `make demo-seed` (V44).
+> English version: [README_EN.md](README_EN.md) · Kiến trúc: [ARCHITECTURE.md](ARCHITECTURE.md) · Dựng từ nguồn: [BUILD.md](BUILD.md) ·
+> Trạng thái từng phần (đã chạy thật hay chưa): [cuối trang](#trạng-thái-v090)
 
-**Thay đổi phá vỡ của SDK**: `client.download` đổi thành `client.downloadObject(sha256, variant)`; xem [CHANGELOG.md](CHANGELOG.md).
-Mọi việc cần máy thật hay trưởng nhóm (V37 đến V44) và các quyết định (các ruling R trong mục 14.6): `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.
-Từ v0.3.0 vẫn còn: `ops/deploy.sh` trên VPS (V29), biên nhận OpenTimestamps (V32), AT-26 (V31).
+## Vấn đề
 
-## Trạng thái v0.3.0
-**Đã chạy trên stack dev (Docker Desktop, máy trưởng nhóm, 22/10/2026)**: `make web-build`, bộ Playwright trên trình duyệt thật 10/10 (V27),
-bảng thử vượt rào 10/10 (V28), AT-20 (V36); xem `docs/progress/2026-10-22-web-live.md`. SDK, giao diện App A và App B, cổng đối soát Vue,
-triển khai theo tag và hướng dẫn 30 phút nằm trong bản này. **Chưa chạy**: `ops/deploy.sh` trên VPS (V29), biên nhận OpenTimestamps (V32).
-Danh sách việc: `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 13.
+Một câu lạc bộ cấp 300 giấy chứng nhận, một công ty gửi quyết định cho đối tác: người nhận cầm tệp PDF và **không có cách nào tự kiểm**
+tệp đó là bản gốc hay bản đã sửa. Bên trong tổ chức, mỗi phần mềm mới lại tự làm lại đăng nhập, lưu tệp, phân quyền, luồng duyệt,
+và phần "tin cậy" (quét mã độc, che dữ liệu cá nhân, nhật ký không sửa được) thường bị bỏ qua vì không ai bắt buộc.
 
-## Trạng thái v0.2.0
-v0.2.0 (mốc M2: workflow, niêm phong, đối soát, installer) và v0.1.0 **đã gắn tag** (V18, 23/10; workflow `release` đã dựng Release và
-image `trust-core`). E2E M2 đã đạt 13/13 trên Docker Desktop (22/10, AT-20 bỏ qua); phần chạy trên VPS (AT-13, AT-18, AT-19, AT-20)
-chưa có. Tiến độ: `docs/progress/`.
+DX-OS Trust Core tách phần dùng chung đó thành một lõi, và biến "tin cậy" từ lời hứa thành thứ **máy kiểm được**:
 
-## Thành phần
-| Thành phần | Trạng thái |
+| Người dùng | Việc họ làm được |
 |---|---|
-| `libs/dxos-proof`: JSON chuẩn hóa + cây Merkle RFC 6962 | Có, kèm test vector |
-| `deploy/`: Docker Compose 9 mạng phân vùng, Caddy, APISIX, Keycloak, Flowable, OpenBao, SeaweedFS, ClamAV; overlay `compose.release.yaml` chạy image phát hành theo digest | Có; stack đã chạy trên Docker Desktop (M1) |
-| `core/`: identity, manifest + validator, PDP + che PII, Records API, kiểm dịch → CAS, ledger Merkle, STH, neo git, API xác minh và quản trị | Có, kèm unit + integration test |
-| `core/`: cầu nối Flowable (guard, bốn mắt, khóa lạc quan), niêm phong theo ảnh chụp, thu hồi, `:erase-pii`, tuyên bố khóa, cổng đối soát công khai và gói bằng chứng, installer bốn mắt | Có, kèm unit + integration test (Plan 02) |
-| `witness/`: CLI `dxos-witness` (`sync`, `verify-bundle`) + mẫu repo neo | Có |
-| `cli/`: CLI quản trị `dxos` | Có, kèm test |
-| `verify-portal/minimal`: trang đối soát tối giản (hash tính tại trình duyệt) | Có; đã kiểm trên Caddy + API thật, chưa qua Docker |
-| `apps/phong-ho-so`, `apps/chung-nhan` (Tầng 2) | Manifest 1.1.0 + BPMN, kèm giao diện Vue (Plan 03); đã chạy trên Chromium thật với stack dev 22/10 (V27) |
-| E2E mốc M2 (`tests/e2e`), `ops/at13_reuse.sh` | E2E đã chạy trên Docker Desktop 22/10: 13 passed, 1 skipped (AT-20 cần khóa OpenBao do trưởng nhóm nhập), [docs/progress/2026-10-22-e2e-m2-docker-desktop.md](docs/progress/2026-10-22-e2e-m2-docker-desktop.md); chưa chạy trên VPS. `ops/at13_reuse.sh` chưa chạy (cần tag `v0.2.0`) |
-| `sdk/js`: SDK TypeScript (client, OIDC PKCE, tự kiểm gói bằng chứng, thành phần Vue) | Có, kèm test (Plan 03); [sdk/js/README.md](sdk/js/README.md) |
-| `verify-portal/app`: cổng đối soát Vue `/apps/verify/` (trang tối giản cũ ở `/apps/verify-lite/`) | Có, kèm Playwright với API giả trong CI; đã kiểm trên stack dev 22/10 (V27) |
-| `ops/`: `deploy.sh` (triển khai theo tag đã ký, tự quay lui), `vuot_rao.py` (bảng thử vượt rào), `build_web.sh` | Có; `vuot_rao.py` đã chạy trên stack dev 22/10 (V28: 10/10); `deploy.sh` chưa chạy trên VPS (V29, V42) |
-| `viewer/`: Secure Viewer (S2), ảnh PNG từng trang có watermark chỉ để răn đe, chỉ p16; image phát hành theo digest | Có, kèm test; chưa chạy trong container (V40), [viewer/README.md](viewer/README.md) |
-| `admin-ui/`: trang quản trị web `/ui/` (S3) trên host quản trị | Có, kèm Vitest và Caddy thật không Keycloak; chưa chạy với Keycloak thật (V41) |
-| `ops/`: `backup.sh`, `restore.sh`, `at21_drill.sh` (S4), `demo_seed.py`, `license_scan.py`, `pin_actions.py` | Có, kiểm bằng lệnh giả; chưa chạy thật (V43, V44, V37) |
-| `examples/so-muon-sach` + hướng dẫn 30 phút | Có; AT-26 (người ngoài đội làm thử) chưa tổ chức (V31) |
+| **Người nhận giấy tờ** (không cần tài khoản) | Quét mã QR, chọn tệp đã nhận: trình duyệt tự băm tệp và báo **Hợp lệ** hay **Không khớp**. Tệp không rời khỏi máy |
+| **Tổ chức ban hành** | Soạn, trình duyệt, ban hành văn bản hoặc cấp chứng nhận theo lô; người tạo không tự duyệt được; dữ liệu cá nhân được dò và che |
+| **Lập trình viên** | Viết một ứng dụng mới bằng một tệp `manifest.yaml` + BPMN, **không sửa dòng nào của lõi** ([hướng dẫn 30 phút](docs/tutorial-app-30-phut.md)) |
+| **Bên giám sát độc lập (witness)** | Chạy `dxos-witness` trên máy riêng: phát hiện được cả khi quản trị viên viết lại toàn bộ nhật ký |
+
+## Xem nhanh
+
+| Ban hành văn bản, có niêm phong và mã QR | Người nhận tự đối chiếu: tệp đã sửa bị báo "Không khớp" |
+|---|---|
+| ![App A: văn bản đã ban hành kèm mã QR](docs/evidence/web-live-2026-10-22/app-a-3-ban-hanh-qr.png) | ![Cổng đối soát: tệp đã sửa không khớp](docs/evidence/verify-page-3-file-mismatch.png) |
+
+| Cấp chứng nhận theo lô từ CSV | Dò và rà dữ liệu cá nhân trước khi ban hành |
+|---|---|
+| ![App B: duyệt theo lô](docs/evidence/web-live-2026-10-22/app-b-2-duyet-lo.png) | ![App A: rà dữ liệu cá nhân](docs/evidence/web-live-2026-10-22/app-a-2-ra-pii.png) |
+
+Ảnh chụp từ lần chạy trên trình duyệt thật với dịch vụ thật ngày 22/10/2026 ([biên bản](docs/progress/2026-10-22-web-live.md)); dữ liệu trong ảnh là hư cấu.
+
+## Điểm khác biệt
+
+1. **Chính sách sàn không nới được.** Ứng dụng khai báo bằng manifest; manifest nào đòi tắt kiểm dịch, mượn vai trò của ứng dụng khác
+   hay dùng guard ngoài danh mục đều bị từ chối. Bảng thử vượt rào (`make vuot-rao`) chạy 10 kịch bản tấn công thật trên stack đang chạy.
+2. **Nhật ký minh bạch kiểu Certificate Transparency.** Mọi sự kiện an ninh là một lá của cây Merkle (RFC 6962); đầu cây được ký và
+   **neo ra một repo Git công khai ngoài máy chủ**. Witness kiểm *consistency proof* nên việc viết lại lịch sử đã neo bị phát hiện.
+3. **Kiểm chứng ngoại tuyến.** Mỗi niêm phong có gói bằng chứng; `dxos-witness verify-bundle` kiểm bằng khóa công khai, không cần gọi máy chủ.
+4. **Xóa dữ liệu cá nhân mà niêm phong vẫn hợp lệ.** Cam kết trong sổ cái có salt riêng từng bản ghi; xóa salt là cắt liên kết (`:erase-pii`).
+5. **Nói rõ giới hạn.** Root máy chủ, quản trị repo neo, watermark chỉ để răn đe, giá trị pháp lý của niêm phong: xem
+   [ARCHITECTURE.md](ARCHITECTURE.md) và [docs/legal-mapping.md](docs/legal-mapping.md).
+
+## Đối chiếu với đề DX-OS Open-Core
+
+| Đề yêu cầu / gợi ý | Trong kho này |
+|---|---|
+| Tầng 1 headless: Identity/SSO, API Gateway | Keycloak, Apache APISIX (JWT kiểm ở cổng **và** ở lõi) |
+| Dữ liệu có cấu trúc và phi cấu trúc | PostgreSQL + Records API sinh từ manifest; SeaweedFS, định danh tệp theo SHA-256 |
+| Động cơ luồng công việc | Flowable BPMN, lõi làm trung gian (guard, bốn mắt) |
+| Két sắt mật mã, trạm kiểm dịch, che PII, kiểm toán bất biến | OpenBao (khóa không xuất được), ClamAV trước khi lưu, PDP che PII mặc định, sổ cái Merkle |
+| Tầng 2, không gian [P] | App A "Phòng hồ sơ số", App B "Chứng nhận số" |
+| Tầng 2, không gian [D]: "Cổng đối soát sổ cái mật mã bất biến", "Phòng đọc ảo bảo mật" | Cổng đối soát `/apps/verify/`; Secure Viewer (ảnh từng trang, chỉ RAM) |
+| Nguyên lý (iii): phả hệ, nguồn gốc | Dòng đời từng bản ghi dựng từ sổ cái ([docs/pha-he.md](docs/pha-he.md)) |
+| Nguyên lý (iv): Zero-Trust + vận hành bằng mã | 9 mạng Docker phân vùng kiểm bằng `make netcheck`; triển khai chỉ nhận tag đã ký, tự quay lui; sao lưu mã hóa |
+
+Những gì **chưa** làm: hồ dữ liệu nóng/lạnh cho phân tích (nguyên lý i) và dữ liệu cảm biến IT/OT (nguyên lý ii) nằm ngoài phạm vi bản này.
+
+## Tự dựng và dùng thử
+
+Cần Docker (Compose v2), Git, GNU Make, Python ≥ 3.12; máy 8 GB RAM trở lên. Mọi cấu hình qua `.env`, không sửa mã.
+
+```bash
+git clone https://github.com/PSA-OVNCR/dxos.git && cd dxos
+cp .env.example .env                 # giá trị mẫu chạy được trên localhost
+make up PROFILE=dev-lite             # hồ sơ laptop: có sẵn người dùng mẫu; dùng trình quét giả nên không dùng để nghiệm thu
+make ps                              # chờ các container "healthy"
+make web-build                       # dựng giao diện trong container Node dùng một lần
+```
+
+Các bước còn lại (khởi tạo và mở khóa OpenBao, cài hai ứng dụng bằng hai quản trị viên, nạp dữ liệu demo bằng `make demo-seed`), hồ sơ
+`p8`/`p16` dùng ClamAV thật, và hướng dẫn từng lệnh cho máy Ubuntu 24.04 sạch: [BUILD.md](BUILD.md). Sau khi cài xong, mở
+`https://localhost/apps/phong-ho-so/`.
+
+Làm theo mà vướng ở đâu, hãy mở một [issue](https://github.com/PSA-OVNCR/dxos/issues/new/choose): lúc này đó là đóng góp có giá trị nhất.
 
 ## Kiến trúc tóm tắt
 - **Tầng 1, DX-OS Trust Core:**
@@ -85,6 +113,26 @@ Cổng đối soát chỉ đối chiếu repo neo khi build có `VITE_ANCHOR_RAW
 (cần repo neo thật, V34); không thì cổng nói rõ là chưa đối chiếu. Triển khai lên VPS theo tag: [docs/runbook-deploy.md](docs/runbook-deploy.md).
 SDK cho lập trình viên Tầng 2: [sdk/js/README.md](sdk/js/README.md). Ma trận nghiệm thu AT-01..AT-28: [docs/acceptance.md](docs/acceptance.md).
 
+## Thành phần
+| Thành phần | Trạng thái |
+|---|---|
+| `libs/dxos-proof`: JSON chuẩn hóa + cây Merkle RFC 6962 | Có, kèm test vector |
+| `deploy/`: Docker Compose 9 mạng phân vùng, Caddy, APISIX, Keycloak, Flowable, OpenBao, SeaweedFS, ClamAV; overlay `compose.release.yaml` chạy image phát hành theo digest | Có; stack đã chạy trên Docker Desktop (M1) |
+| `core/`: identity, manifest + validator, PDP + che PII, Records API, kiểm dịch → CAS, ledger Merkle, STH, neo git, API xác minh và quản trị | Có, kèm unit + integration test |
+| `core/`: cầu nối Flowable (guard, bốn mắt, khóa lạc quan), niêm phong theo ảnh chụp, thu hồi, `:erase-pii`, tuyên bố khóa, cổng đối soát công khai và gói bằng chứng, installer bốn mắt | Có, kèm unit + integration test (Plan 02) |
+| `witness/`: CLI `dxos-witness` (`sync`, `verify-bundle`) + mẫu repo neo | Có |
+| `cli/`: CLI quản trị `dxos` | Có, kèm test |
+| `verify-portal/minimal`: trang đối soát tối giản (hash tính tại trình duyệt) | Có; đã kiểm trên Caddy + API thật, chưa qua Docker |
+| `apps/phong-ho-so`, `apps/chung-nhan` (Tầng 2) | Manifest 1.1.0 + BPMN, kèm giao diện Vue (Plan 03); đã chạy trên Chromium thật với stack dev 22/10 (V27) |
+| E2E mốc M2 (`tests/e2e`), `ops/at13_reuse.sh` | E2E đã chạy trên Docker Desktop 22/10: 13 passed, 1 skipped (AT-20 cần khóa OpenBao do trưởng nhóm nhập), [docs/progress/2026-10-22-e2e-m2-docker-desktop.md](docs/progress/2026-10-22-e2e-m2-docker-desktop.md); chưa chạy trên VPS. `ops/at13_reuse.sh` chưa chạy (cần tag `v0.2.0`) |
+| `sdk/js`: SDK TypeScript (client, OIDC PKCE, tự kiểm gói bằng chứng, thành phần Vue) | Có, kèm test (Plan 03); [sdk/js/README.md](sdk/js/README.md) |
+| `verify-portal/app`: cổng đối soát Vue `/apps/verify/` (trang tối giản cũ ở `/apps/verify-lite/`) | Có, kèm Playwright với API giả trong CI; đã kiểm trên stack dev 22/10 (V27) |
+| `ops/`: `deploy.sh` (triển khai theo tag đã ký, tự quay lui), `vuot_rao.py` (bảng thử vượt rào), `build_web.sh` | Có; `vuot_rao.py` đã chạy trên stack dev 22/10 (V28: 10/10); `deploy.sh` chưa chạy trên VPS (V29, V42) |
+| `viewer/`: Secure Viewer (S2), ảnh PNG từng trang có watermark chỉ để răn đe, chỉ p16; image phát hành theo digest | Có, kèm test; chưa chạy trong container (V40), [viewer/README.md](viewer/README.md) |
+| `admin-ui/`: trang quản trị web `/ui/` (S3) trên host quản trị | Có, kèm Vitest và Caddy thật không Keycloak; chưa chạy với Keycloak thật (V41) |
+| `ops/`: `backup.sh`, `restore.sh`, `at21_drill.sh` (S4), `demo_seed.py`, `license_scan.py`, `pin_actions.py` | Có, kiểm bằng lệnh giả; chưa chạy thật (V43, V44, V37) |
+| `examples/so-muon-sach` + hướng dẫn 30 phút | Có; AT-26 (người ngoài đội làm thử) chưa tổ chức (V31) |
+
 ## Bản chất pháp lý của niêm phong
 > Niêm phong số là chữ ký điện tử chuyên dùng do tổ chức vận hành tạo lập (Điều 22 khoản 1 điểm a Luật Giao dịch điện tử 2023). Trong nội bộ tổ chức, niêm phong dùng để xác nhận văn bản đã được duyệt và chưa bị sửa. Niêm phong **chưa** được chứng nhận "bảo đảm an toàn", nên **không** tương đương chữ ký tay (Điều 23 khoản 2) và **không phải** chữ ký số. Muốn dùng niêm phong để giao dịch với tổ chức, cá nhân bên ngoài với giá trị pháp lý, tổ chức phải đăng ký chứng nhận (Điều 25 khoản 3). Với người ngoài, cổng đối soát là công cụ **kiểm tra toàn vẹn về kỹ thuật**.
 
@@ -102,6 +150,12 @@ Hướng dẫn build đầy đủ: [BUILD.md](BUILD.md).
 
 **Viết một app mới trong 30 phút, không sửa `core/`:** [docs/tutorial-app-30-phut.md](docs/tutorial-app-30-phut.md) (ví dụ chạy được: [examples/so-muon-sach/](examples/so-muon-sach/); checklist cho người thử ngoài đội: [docs/at26-checklist.md](docs/at26-checklist.md)).
 
+## Cộng đồng
+- **Dùng thử và phản hồi:** mở [issue](https://github.com/PSA-OVNCR/dxos/issues/new/choose) (mẫu "bug" và "feature" có sẵn).
+- **Chạy một witness độc lập:** [witness/template/README.md](witness/template/README.md) (chạy trên máy hoặc tài khoản GitHub của chính bạn, không cần quyền gì trên máy chủ của đội).
+- **Viết ứng dụng trên lõi:** [docs/tutorial-app-30-phut.md](docs/tutorial-app-30-phut.md); việc dễ bắt đầu: [docs/viec-can-lam.md](docs/viec-can-lam.md).
+- **Cách dự án được làm ra, kể cả phần dùng trợ lý AI:** [docs/cach-lam-va-ai.md](docs/cach-lam-va-ai.md).
+
 ## Giấy phép
 Mã nguồn của dự án phát hành theo **Giấy phép Apache 2.0** (xem [LICENSE](LICENSE)). Bạn được tự do sử dụng, sửa đổi và phân phối lại, kể cả cho mục đích thương mại, với điều kiện giữ nguyên thông báo bản quyền và giấy phép.
 
@@ -117,3 +171,33 @@ phần mềm của **The FreeType Project** (www.freetype.org) và phần mềm 
 - Báo lỗi và đề xuất tính năng: mục **Issues** của kho mã.
 - Cách đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Báo lỗ hổng bảo mật: [SECURITY.md](SECURITY.md).
+
+---
+
+## Trạng thái v0.9.0
+**Mã đã xong ở cloud; chưa gắn tag** (trưởng nhóm gắn tag ký sau `v0.2.0` và `v0.3.0`). Mốc M4 gồm bốn việc SHOULD, đã qua test
+đơn vị, integration và Vitest/jsdom, **chưa việc nào chạy thật** ngoài cloud:
+- **S1, dò dữ liệu cá nhân trong PDF**: bộ dò CCCD, số điện thoại, số tài khoản trên lớp chữ (heuristic, không OCR), bản che chỉ chứa
+  ảnh, bản gốc chỉ cho người có quyền `reveal_pii`; App A hiện số phát hiện và nút tải bản che. Chạy thật: V39 (Chromium), V44 (dữ liệu demo).
+- **S2, Viewer**: dịch vụ xem từng trang PDF thành ảnh có watermark, chỉ RAM, chỉ ở hồ sơ p16. Watermark **chỉ để răn đe**, không ngăn
+  được chụp màn hình. Chạy thật trong container: V40.
+- **S3, trang quản trị web** `/ui/` trên host quản trị: sức khỏe, sổ cái, duyệt app bằng hai quản trị viên, tệp bị cách ly. Chạy thật với Keycloak: V41.
+- **S4, vận hành**: `ops/deploy.sh` chỉ triển khai tag đã ký và tự quay lui khi health hỏng, trừ khi bản mới thêm migration (khi đó dừng và
+  hướng dẫn khôi phục từ bản sao lưu hoặc sửa tiếp; V42), sao lưu mã hóa và diễn tập khôi phục
+  AT-21 (V43). Viewer cũng được phát hành thành image theo digest như `trust-core`.
+- Chỗ trống PoF: ghim phụ thuộc và quét giấy phép (V37), kiến trúc và trang tài liệu (V38, chưa bật), `make demo-seed` (V44).
+
+**Thay đổi phá vỡ của SDK**: `client.download` đổi thành `client.downloadObject(sha256, variant)`; xem [CHANGELOG.md](CHANGELOG.md).
+Mọi việc cần máy thật hay trưởng nhóm (V37 đến V44) và các quyết định (các ruling R trong mục 14.6): `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.
+Từ v0.3.0 vẫn còn: `ops/deploy.sh` trên VPS (V29), biên nhận OpenTimestamps (V32), AT-26 (V31).
+
+## Trạng thái v0.3.0
+**Đã chạy trên stack dev (Docker Desktop, máy trưởng nhóm, 22/10/2026)**: `make web-build`, bộ Playwright trên trình duyệt thật 10/10 (V27),
+bảng thử vượt rào 10/10 (V28), AT-20 (V36); xem `docs/progress/2026-10-22-web-live.md`. SDK, giao diện App A và App B, cổng đối soát Vue,
+triển khai theo tag và hướng dẫn 30 phút nằm trong bản này. **Chưa chạy**: `ops/deploy.sh` trên VPS (V29), biên nhận OpenTimestamps (V32).
+Danh sách việc: `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 13.
+
+## Trạng thái v0.2.0
+v0.2.0 (mốc M2: workflow, niêm phong, đối soát, installer) và v0.1.0 **đã gắn tag** (V18, 23/10; workflow `release` đã dựng Release và
+image `trust-core`). E2E M2 đã đạt 13/13 trên Docker Desktop (22/10, AT-20 bỏ qua); phần chạy trên VPS (AT-13, AT-18, AT-19, AT-20)
+chưa có. Tiến độ: `docs/progress/`.

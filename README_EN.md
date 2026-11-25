@@ -1,31 +1,45 @@
 # DX-OS Trust Core
 
-A **headless core platform (Layer 1) for the DX-OS Open-Core model**. Applications that plug in get SSO, storage and workflow, and are **forced to comply** with trust policies. Every important result is **independently verifiable**.
+**Documents an organisation issues can be checked by anyone: was it really issued, has it been altered — even without trusting whoever runs the server.**
 
-Entry for the **Vietnam Student Informatics Olympiad – Open Source Software 2026** (theme: *DX-OS Open-Core*).
+DX-OS Trust Core is an **open-source, headless core platform (Layer 1)** for the DX-OS Open-Core model. Applications that plug in
+get single sign-on, storage and approval workflows, and are **forced to comply** with trust policies: no application can skip file
+quarantine, access control or the four-eyes rule. Every important result is **independently verifiable**.
 
-## Status
-- **v0.9.0 (M4): code done in the cloud; not tagged yet** (the team lead tags it, signed, after `v0.2.0` and `v0.3.0`). Four SHOULD
-  items, covered by unit, integration and Vitest/jsdom tests; **none of them has been run for real outside the cloud**:
-  - **S1, personal-data detection in PDFs:** a detector for citizen ID numbers, phone numbers and bank account numbers on the
-    text layer (heuristic, no OCR), an image-only redacted copy, and the original file released only to holders of `reveal_pii`;
-    App A shows the number of findings and offers the redacted download. To run for real: V39 (Chromium), V44 (demo data).
-  - **S2, Viewer:** a service that shows a PDF page by page as watermarked images, RAM only, p16 profile only. The watermark is a
-    **deterrent only**; it does not prevent screenshots. To run for real in a container: V40.
-  - **S3, web admin page** `/ui/` on the admin host: health, ledger, app approval by two administrators, quarantined files. To run
-    against a real Keycloak: V41.
-  - **S4, operations:** `ops/deploy.sh` deploys only signed tags and rolls back by itself when the health check fails, unless the
-    new tag adds a migration (then it stops and prints how to restore from the backup or fix forward; V42),
-    encrypted backup and the AT-21 restore drill (V43). The Viewer is also released as an image pinned by digest, like `trust-core`.
-  - PoF gaps: dependency pinning and licence scan (V37), architecture overview and docs site (V38, not enabled yet), `make demo-seed` (V44).
-  **Breaking SDK change:** `client.download` became `client.downloadObject(sha256, variant)`; see [CHANGELOG.md](CHANGELOG.md).
-  All the machine-bound and team-lead tasks (V37 to V44) and the decisions (the R rulings in section 14.6, Vietnamese) are in section 14 of
-  `docs/progress/2026-10-21-tong-ket-tien-do.md`. Still open from v0.3.0: `ops/deploy.sh` on the VPS (V29), OpenTimestamps receipts (V32), AT-26 (V31).
-- **v0.3.0 (M3):** the SDK, the App A and App B user interfaces, the Vue verification portal, tag-based deployment and the 30-minute
-  tutorial. **Run on the dev stack (Docker Desktop, team lead's machine, 22 Oct 2026):** `make web-build`, the Playwright suite on
-  real Chromium 10/10 (V27), the attack board 10/10 (V28) and AT-20 (V36); see `docs/progress/2026-10-22-web-live.md`.
-- **v0.2.0 (M2) and v0.1.0 (M1):** the Tier-0 code (workflow, sealing, verification, installer). The M2 end-to-end tests passed
-  13/13 on Docker Desktop (22 Oct, AT-20 skipped); the parts that need the VPS (AT-13, AT-18, AT-19, AT-20) have not been run.
+Entry for the **Vietnam Student Informatics Olympiad – Open Source Software 2026** (theme: *DX-OS Open-Core*). Apache-2.0.
+
+> Tiếng Việt: [README.md](README.md) · Architecture: [ARCHITECTURE.md](ARCHITECTURE.md) · Build from source: [BUILD.md](BUILD.md) ·
+> What has and has not been run for real: [Status](#status), at the end of this page
+
+## Who it is for
+
+| User | What they can do |
+|---|---|
+| **Recipient of a document** (no account) | Scan the QR code, pick the file they received: the browser hashes it locally and says **valid** or **does not match**. The file never leaves the machine |
+| **Issuing organisation** | Draft, route for approval and issue documents, or issue certificates in batches; the author cannot approve their own record; personal data is detected and masked |
+| **Developer** | Write a new application with one `manifest.yaml` plus BPMN, **without touching the core** ([30-minute tutorial](docs/tutorial-app-30-phut.md), Vietnamese) |
+| **Independent witness** | Run `dxos-witness` on their own machine: a rewrite of already anchored history is detected, even by an administrator |
+
+| Issued document with seal and QR code | Recipient check: an altered file "does not match" |
+|---|---|
+| ![App A: issued document with QR code](docs/evidence/web-live-2026-10-22/app-a-3-ban-hanh-qr.png) | ![Verification portal: altered file does not match](docs/evidence/verify-page-3-file-mismatch.png) |
+
+Screenshots are from the real-browser run of 22 Oct 2026 against real services; all data shown is fictional.
+
+## What is different
+
+1. **A policy floor no manifest can lower.** A manifest that tries to turn quarantine off, borrow another app's role or use a guard
+   outside the shared catalogue is rejected. `make vuot-rao` runs ten real attack scenarios against a running stack.
+2. **A transparency log in the style of Certificate Transparency.** Every security event is a leaf of an RFC 6962 Merkle tree; tree
+   heads are signed and **anchored to a public Git repository outside the server**; witnesses check consistency proofs.
+3. **Offline verification.** Each seal has a proof bundle that `dxos-witness verify-bundle` checks with public keys only.
+4. **Personal data can be erased while the seal stays valid** (per-record salted commitments; `:erase-pii`).
+5. **Record lineage straight from the ledger**: created, uploaded, quarantined, approved, sealed, each step marked as logged,
+   signed or publicly anchored ([docs/pha-he.md](docs/pha-he.md), Vietnamese).
+6. **Stated limits**: server root, anchor-repository admins, the watermark being a deterrent only, the legal nature of the seal.
+
+How the project was built, including the use of an AI assistant: [docs/cach-lam-va-ai.md](docs/cach-lam-va-ai.md) (Vietnamese).
+Open tasks, including ones an outside contributor can pick up: [docs/viec-can-lam.md](docs/viec-can-lam.md) (Vietnamese).
 
 ## Architecture and documentation
 A short architecture overview (three tiers, networks, upload flow, sealing and ledger, trust boundaries; Vietnamese):
@@ -89,3 +103,28 @@ Third-party services run independently, are not distributed in this repository, 
 The `trust-core` image installs pypdfium2 at build time; it bundles PDFium and third-party components, including software
 from **The FreeType Project** (www.freetype.org) and software based in part on the work of the **Independent JPEG Group**.
 Details (Vietnamese): [docs/evidence/pypdfium2-giay-phep.md](docs/evidence/pypdfium2-giay-phep.md).
+
+---
+
+## Status
+- **v0.9.0 (M4): code done in the cloud; not tagged yet** (the team lead tags it, signed, after `v0.2.0` and `v0.3.0`). Four SHOULD
+  items, covered by unit, integration and Vitest/jsdom tests; **none of them has been run for real outside the cloud**:
+  - **S1, personal-data detection in PDFs:** a detector for citizen ID numbers, phone numbers and bank account numbers on the
+    text layer (heuristic, no OCR), an image-only redacted copy, and the original file released only to holders of `reveal_pii`;
+    App A shows the number of findings and offers the redacted download. To run for real: V39 (Chromium), V44 (demo data).
+  - **S2, Viewer:** a service that shows a PDF page by page as watermarked images, RAM only, p16 profile only. The watermark is a
+    **deterrent only**; it does not prevent screenshots. To run for real in a container: V40.
+  - **S3, web admin page** `/ui/` on the admin host: health, ledger, app approval by two administrators, quarantined files. To run
+    against a real Keycloak: V41.
+  - **S4, operations:** `ops/deploy.sh` deploys only signed tags and rolls back by itself when the health check fails, unless the
+    new tag adds a migration (then it stops and prints how to restore from the backup or fix forward; V42),
+    encrypted backup and the AT-21 restore drill (V43). The Viewer is also released as an image pinned by digest, like `trust-core`.
+  - PoF gaps: dependency pinning and licence scan (V37), architecture overview and docs site (V38, not enabled yet), `make demo-seed` (V44).
+  **Breaking SDK change:** `client.download` became `client.downloadObject(sha256, variant)`; see [CHANGELOG.md](CHANGELOG.md).
+  All the machine-bound and team-lead tasks (V37 to V44) and the decisions (the R rulings in section 14.6, Vietnamese) are in section 14 of
+  `docs/progress/2026-10-21-tong-ket-tien-do.md`. Still open from v0.3.0: `ops/deploy.sh` on the VPS (V29), OpenTimestamps receipts (V32), AT-26 (V31).
+- **v0.3.0 (M3):** the SDK, the App A and App B user interfaces, the Vue verification portal, tag-based deployment and the 30-minute
+  tutorial. **Run on the dev stack (Docker Desktop, team lead's machine, 22 Oct 2026):** `make web-build`, the Playwright suite on
+  real Chromium 10/10 (V27), the attack board 10/10 (V28) and AT-20 (V36); see `docs/progress/2026-10-22-web-live.md`.
+- **v0.2.0 (M2) and v0.1.0 (M1):** the Tier-0 code (workflow, sealing, verification, installer). The M2 end-to-end tests passed
+  13/13 on Docker Desktop (22 Oct, AT-20 skipped); the parts that need the VPS (AT-13, AT-18, AT-19, AT-20) have not been run.

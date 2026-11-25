@@ -4,6 +4,16 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 
 ## [Unreleased]
 
+### Added
+- **Dòng đời (phả hệ) của bản ghi dựng từ sổ cái**: `GET /api/v1/apps/{app}/collections/{col}/records/{rid}/lineage` trả các lá
+  sổ cái của bản ghi, của tệp đính kèm và của niêm phong theo thứ tự, kèm mức bằng chứng (`signed`: đã nằm trong đầu cây đã ký;
+  `anchored`: đã nằm trong đầu cây đã neo). Quyền như đọc bản ghi; không trả `policy.denied`, `object.read`, băm thân lá hay băm lá.
+  SDK có `client.lineage()` và thành phần `LineagePanel`; App A và App B hiện khối "Dòng đời của bản ghi". Không thêm bảng, không
+  thêm migration, không thêm phụ thuộc. Tài liệu: `docs/pha-he.md`. Đã chạy integration test trên PostgreSQL và Flowable thật
+  (25/11/2026); **chưa chạy trên trình duyệt thật với stack đầy đủ**.
+- README viết lại theo thứ tự vấn đề, ảnh chụp, điểm khác biệt, đối chiếu với đề, tự dựng; phần trạng thái từng mốc chuyển xuống cuối.
+- `docs/cach-lam-va-ai.md` (cách dự án được làm ra, phần dùng trợ lý AI) và `docs/viec-can-lam.md` (danh sách việc mở, để chuyển thành Issues).
+
 ## [0.9.0] - 2026-10-23
 Mốc M4: các việc SHOULD S1 (phát hiện PII và bản che), S2 (Viewer có watermark), S3 (trang quản trị web), S4 (tag ký, tự quay
 lui, sao lưu mã hóa và diễn tập khôi phục) và các chỗ trống PoF (ghim phụ thuộc, quét giấy phép, kiến trúc, dữ liệu demo).

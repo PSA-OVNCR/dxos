@@ -115,9 +115,9 @@ def test_changelog_090_is_dated_above_030():
     for h in ("### Added", "### Changed", "### Fixed", "### Security", "### Known limitations"):
         assert h in sec, h
     assert "Chưa phát hành" not in sec
-    # [Unreleased] đã chuyển hết vào [0.9.0]
-    between = text[text.index("## [Unreleased]"): i090]
-    assert "### " not in between, "còn mục trong [Unreleased]"
+    # Lúc phát hành 0.9.0, [Unreleased] rỗng. Việc làm sau 0.9.0 (từ 25/11/2026) lại ghi vào [Unreleased]
+    # theo Keep a Changelog, nên không còn kiểm mục đó rỗng; thủ tục đóng băng 1.0.0 (docs/nop-bai.md mục 5)
+    # chuyển nó vào [1.0.0].
 
 
 def test_changelog_section_tool_reads_090():
