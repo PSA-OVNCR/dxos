@@ -95,6 +95,15 @@ test.describe.serial('App A: từ nháp đến văn bản ban hành', () => {
     expect(soHieu).toMatch(/^\d{2}\/QĐ-SM$/)
     await shot(page, 'app-a-3-ban-hanh-qr')
 
+    // Dòng đời của bản ghi (docs/pha-he.md). CHƯA CHẠY THẬT (thêm 25/11/2026, mới qua `npm run typecheck:live`).
+    await page.locator('details.dx-lineage > summary').click()
+    const steps = page.locator('ol.dx-lineage-list > li')
+    await expect(steps.first().locator('strong')).toHaveText('Tạo bản ghi')
+    await expect(steps.filter({ hasText: 'Tệp qua kiểm dịch: sạch' }).first()).toBeVisible()
+    await expect(steps.filter({ hasText: 'Đã rà dữ liệu cá nhân' }).first()).toBeVisible()
+    await expect(steps.filter({ hasText: 'Niêm phong' }).last()).toContainText('mục sổ cái số')
+    await shot(page, 'app-a-6-dong-doi')
+
     mkdirSync(STATE_DIR, { recursive: true })
     writeFileSync(join(STATE_DIR, 'app-a.json'), JSON.stringify({ verifyUrl, soHieu, trichYeu: TRICH_YEU }), 'utf8')
   })

@@ -167,6 +167,10 @@ chạy bằng GitHub Actions trong repo neo là bản nội bộ; muốn chống
 nên **không** tương đương chữ ký tay và **không phải** chữ ký số; với người ngoài, cổng đối soát chỉ là công cụ **kiểm tra toàn vẹn về kỹ thuật**.
 Diễn giải của đội, không phải tư vấn pháp lý: [docs/legal-mapping.md](docs/legal-mapping.md).
 
+**Dòng đời của bản ghi.** `GET …/records/{rid}/lineage` dựng lại chuỗi bước của một bản ghi (tạo, tải tệp, kiểm dịch, dò dữ liệu
+cá nhân, duyệt, niêm phong, thu hồi) từ chính các lá của sổ cái, mỗi bước kèm mức bằng chứng: mới ghi sổ, đã nằm trong STH đã ký, hay đã
+nằm trong STH đã neo. Không có bảng nhật ký thứ hai để lệch với sổ cái. Phạm vi và những gì cố ý không trả: [docs/pha-he.md](docs/pha-he.md).
+
 ## Ranh giới tin cậy
 
 | Mã | Ranh giới | Kiểm soát |
