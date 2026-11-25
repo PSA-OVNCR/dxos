@@ -54,6 +54,26 @@ Hai việc cuối cùng làm **ngay trước** buổi trình bày; phần còn l
 | 12:00–14:00 | GitHub | Repo công khai, CI xanh, Release (không zip/rar), SBOM, `LICENSES-THIRD-PARTY.md`, witness độc lập, issue từ người dùng thử. Nhắc S4: triển khai chỉ nhận **tag đã ký** và tự quay lui khi health hỏng; sao lưu mã hóa (`ops/backup.sh`) và diễn tập khôi phục (`ops/at21_drill.sh`) | — | Ảnh chụp |
 | 14:00–15:00 | Slide | Giới hạn: watermark **chỉ để răn đe**; niêm phong là chữ ký điện tử chuyên dùng, không phải chữ ký số (đọc câu thống nhất ở trên); X3 và X4 (root VPS, admin repo neo); dò dữ liệu cá nhân là heuristic, không OCR. Định hướng: App của cộng đồng qua manifest, 3-of-5 cho OpenBao, witness độc lập thêm | — | Slide |
 
+### Phương án mở đầu bằng người nhận (đề xuất 25/11, chưa tập)
+
+Khung trên đi từ kiến trúc ra sản phẩm. Các bài đoạt giải những năm trước thường cho ban giám khảo **thấy lợi ích với người dùng trong
+hai phút đầu**, rồi mới giải thích bên trong. Phương án này dùng lại đúng các đoạn ở bảng trên, chỉ đổi thứ tự và thêm một cảnh; đội
+chọn một trong hai khi tập (V48). Cần một văn bản đã ban hành và **đã neo** từ trước buổi diễn, cùng bản in có mã QR.
+
+| Bước | Thời gian | Nội dung | Lấy từ đoạn |
+|---|---|---|---|
+| 1 | 0:00–1:00 | Một câu về vấn đề: người nhận cầm tệp PDF, không tự kiểm được thật hay đã sửa | mới |
+| 2 | 1:00–3:30 | Phát bản in có QR cho ban giám khảo **tự quét bằng điện thoại**: "Hợp lệ — đã đối chiếu repo neo". Trên máy demo chọn bản PDF đã sửa một chữ: "Không khớp". Nói rõ tệp không rời trình duyệt | cuối đoạn 8:00–10:00 |
+| 3 | 3:30–6:30 | Phía tổ chức, App A: EICAR bị cách ly; văn bản có CCCD được dò và che; duyệt, rà, ban hành. Mở khối **"Dòng đời của bản ghi"**: từng bước kèm "đã ký" hay "đã neo công khai" (`docs/pha-he.md`) | 3:00–6:00 |
+| 4 | 6:30–8:30 | Bảng thử vượt rào | 6:00–8:00 |
+| 5 | 8:30–10:30 | Cài App B trên sân khấu bằng hai quản trị viên, không sửa lõi; cấp chứng nhận theo lô | 8:00–10:00 |
+| 6 | 10:30–12:00 | Sửa một dòng sổ cái: `verify` báo lệch; witness báo REWRITE_DETECTED | 10:00–12:00 |
+| 7 | 12:00–13:30 | Ba tầng và mạng phân vùng trên **một** slide; đối chiếu với đề (bảng trong README) | 0:00–2:00 |
+| 8 | 13:30–15:00 | Kho mã, Issues từ người dùng thử, giới hạn và câu thống nhất về pháp lý, định hướng | 12:00–15:00 |
+
+Khối "Dòng đời của bản ghi" mới có integration test và Vitest, **chưa chạy trên trình duyệt thật**: kiểm trước lần tập đầu, không thì
+bỏ cảnh đó.
+
 ### Ghi chú theo hồ sơ máy
 
 - **S2 (Viewer) chỉ có ở p16**: laptop p8 **không có Viewer** (spec 16.1; `COMPOSE_PROFILES=viewer` bị p8 bỏ qua). Trên p8 chỉ diễn bản che tải
