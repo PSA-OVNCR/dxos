@@ -4,7 +4,7 @@
 // Quy tắc: không bao giờ tự thử lại yêu cầu ghi; mọi ghi cần If-Match đều GET bản ghi ngay trước đó.
 import { ApiError, slugOf } from './errors'
 import type {
-  AttachmentItem, BulkResult, DxRecord, ManifestView, ObjectVariant, SealInfo, SealState, TaskItem, UploadStatus,
+  AttachmentItem, BulkResult, DxRecord, Lineage, ManifestView, ObjectVariant, SealInfo, SealState, TaskItem, UploadStatus,
 } from './types'
 
 export interface ClientOptions {
@@ -247,6 +247,11 @@ export class DxosClient {
 
   seal(app: string, col: string, id: string): Promise<SealInfo> {
     return this.json('GET', `${this.recordPath(app, col, id)}/seal`)
+  }
+
+  /** Dòng đời của bản ghi dựng từ sổ cái (quyền như đọc bản ghi). */
+  lineage(app: string, col: string, id: string): Promise<Lineage> {
+    return this.json('GET', `${this.recordPath(app, col, id)}/lineage`)
   }
 
   // ---- xác minh công khai (ẩn danh, không gửi token) -------------------------------------

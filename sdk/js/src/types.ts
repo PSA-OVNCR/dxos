@@ -75,6 +75,25 @@ export interface SealInfo {
   verify_url: string
 }
 
+/** Một mục trong dòng đời bản ghi: một lá của sổ cái (không có băm thân lá, không có danh tính). */
+export interface LineageItem {
+  idx: number
+  ts: string
+  type: string
+  about: 'record' | 'file' | 'seal'
+  actor_ref: string | null
+  signed: boolean
+  anchored: boolean
+}
+
+export interface Lineage {
+  record_id: string
+  items: LineageItem[]
+  truncated: boolean
+  signed_tree_size: number
+  anchored_tree_size: number
+}
+
 export interface ManifestView {
   app: { id: string; version: string; name: string }
   roles: string[]

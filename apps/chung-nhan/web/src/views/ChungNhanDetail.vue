@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 // Ẩn/hiện nút theo chủ sở hữu, trạng thái và vai trò chỉ là tiện dụng; lõi quyết định và mọi lỗi của lõi hiện bằng ProblemMessage.
 // Không có yêu cầu ghi nào được tự thử lại; lỗi 409/412 thì báo và gợi ý tải lại.
 import { ApiError, formatVn, type DxRecord } from 'dxos-sdk-js'
-import { PiiPanel, ProblemMessage, SealPanel } from 'dxos-sdk-js/vue'
+import { LineagePanel, PiiPanel, ProblemMessage, SealPanel } from 'dxos-sdk-js/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { APP, COL, useSession } from '../session'
@@ -128,5 +128,6 @@ async function submitForApproval(): Promise<void> {
 
     <SealPanel :app="APP" :col="COL" :record="record" @changed="refresh()" />
     <PiiPanel :app="APP" :col="COL" :record="record" :collection="collection" @changed="refresh()" />
+    <LineagePanel :app="APP" :col="COL" :record="record" />
   </template>
 </template>

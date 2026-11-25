@@ -13,7 +13,7 @@ from dxos_core.errors import ProblemError
 from dxos_core.identity.deps import require_principal
 from dxos_core.identity.jwt import Principal
 from dxos_core.jsonbody import JsonBodyError, parse_json
-from dxos_core.records import erase, service
+from dxos_core.records import erase, lineage, service
 
 router = APIRouter(prefix="/api/v1/apps/{app}/collections/{col}", tags=["records"])
 
@@ -59,6 +59,12 @@ async def bulk_create(app: str, col: str, request: Request, ctx: service.Ctx = D
 @router.get("/records/{rid}")
 async def get_record(app: str, col: str, rid: str, ctx: service.Ctx = Depends(ctx_dep)) -> JSONResponse:  # noqa: B008
     return _with_etag(await service.get(ctx, app, col, rid))
+
+
+@router.get("/records/{rid}/lineage")
+async def record_lineage(app: str, col: str, rid: str, ctx: service.Ctx = Depends(ctx_dep)) -> dict:  # noqa: B008
+    """Dòng đời của bản ghi dựng từ sổ cái: tạo, tệp, duyệt, niêm phong, kèm mức đã ký và đã neo."""
+    return await lineage.lineage(ctx, app, col, rid)
 
 
 @router.patch("/records/{rid}")

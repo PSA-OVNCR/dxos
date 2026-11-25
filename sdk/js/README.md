@@ -73,6 +73,7 @@ const { upload_id } = await client.upload('phong-ho-so', 'van_ban', rec.id, file
 const status = await client.uploadStatus(upload_id)             // STAGING | CLEAN | INFECTED | REJECTED
 const rows = await client.listAll('phong-ho-so', 'van_ban')    // theo trang, tối đa 2000 dòng mặc định
 const seal = await client.seal('phong-ho-so', 'van_ban', rec.id)   // seal_id, verify_url, public_fields
+const life = await client.lineage('phong-ho-so', 'van_ban', rec.id) // dòng đời từ sổ cái: items[].type, signed, anchored
 
 try {
   await client.start('phong-ho-so', 'van_ban', rec.id)

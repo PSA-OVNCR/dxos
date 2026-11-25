@@ -3,6 +3,8 @@
 // Điểm vào "dxos-sdk-js/vue": thành phần Vue dùng chung cho ứng dụng Tầng 2.
 export { default as AppShell } from './AppShell.vue'
 export { default as ConfirmDialog } from './ConfirmDialog.vue'
+export { default as LineagePanel } from './LineagePanel.vue'
+export { lineageLabel, proofLabel } from './lineageText'
 export { CORE_SLUGS, messageFor } from './messages'
 export { default as PiiFileStatus } from './PiiFileStatus.vue'
 export { default as PiiPanel } from './PiiPanel.vue'
