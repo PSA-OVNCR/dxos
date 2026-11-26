@@ -1,0 +1,104 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: 2026 PSA_OVNCR
+SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="DX-OS Trust Core: lõi dùng chung có sổ cái Merkle ký số và neo công khai. Bản demo, dữ liệu hư cấu.">
+<title>DX-OS Trust Core (demo)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23b42318' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23b42318' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/landing.css">
+<script src="/landing.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#noi-dung">Bỏ qua tới nội dung</a>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="/">DX-OS Trust Core</a>
+    <a class="bar-link" href="https://github.com/PSA-OVNCR/dxos" rel="noopener">Mã nguồn trên GitHub</a>
+  </div>
+</header>
+
+<main id="noi-dung">
+  <section class="hero wrap" aria-labelledby="tieu-de">
+    <div class="hero-text">
+      <p class="demo-note">Bản demo, toàn bộ dữ liệu là hư cấu.</p>
+      <h1 id="tieu-de">Mỗi văn bản đều có dấu vết <span class="nw">kiểm chứng được</span></h1>
+      <p class="lead">Lõi dùng chung cho các ứng dụng của tổ chức: đăng nhập một lần, lưu hồ sơ, kiểm dịch tệp, quy trình duyệt. Mọi kết quả quan trọng được ghi vào sổ cái chỉ-thêm, ký số và neo công khai để bất kỳ ai cũng tự kiểm tra được.</p>
+      <div class="actions">
+        <a class="btn" href="/apps/phong-ho-so/">Mở Phòng hồ sơ số</a>
+        <a class="link-strong" href="/apps/verify/">Kiểm tra một văn bản</a>
+      </div>
+    </div>
+
+    <aside class="receipt" id="so-cai" data-state="idle" aria-labelledby="so-cai-tieu-de" aria-live="polite">
+      <div class="receipt-head">
+        <h2 id="so-cai-tieu-de">Sổ cái công khai</h2>
+        <p class="receipt-sub">Đầu cây mới nhất, đọc trực tiếp từ máy chủ</p>
+      </div>
+      <dl class="receipt-data">
+        <div><dt>Số mục đã ghi</dt><dd class="num" data-field="size">—</dd></div>
+        <div><dt>Gốc Merkle</dt><dd class="hash" data-field="root">—</dd></div>
+        <div><dt>Ký lúc (giờ VN)</dt><dd data-field="ts">—</dd></div>
+        <div><dt>Khóa ký</dt><dd data-field="key">—</dd></div>
+      </dl>
+      <p class="receipt-msg" data-field="msg">Trang cần JavaScript để đọc sổ cái.</p>
+      <p class="receipt-raw"><a href="/verify/v1/sth/latest">Xem dữ liệu gốc (JSON)</a></p>
+      <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <defs><path id="vong-chu" d="M60 60 m-41 0 a41 41 0 1 1 82 0 a41 41 0 1 1 -82 0"/></defs>
+        <circle class="stamp-ring" cx="60" cy="60" r="55"/>
+        <circle class="stamp-ring stamp-thin" cx="60" cy="60" r="49"/>
+        <circle class="stamp-ring stamp-thin" cx="60" cy="60" r="31"/>
+        <text class="stamp-arc"><textPath href="#vong-chu" startOffset="0">DX-OS TRUST CORE ✦ SỔ CÁI CÔNG KHAI ✦</textPath></text>
+        <text class="stamp-word" x="60" y="66" text-anchor="middle">ĐÃ KÝ</text>
+      </svg>
+    </aside>
+  </section>
+
+  <section class="apps-sec wrap" aria-labelledby="ung-dung">
+    <h2 id="ung-dung">Ứng dụng chạy trên lõi</h2>
+    <ul class="apps">
+      <li class="app">
+        <h3>Phòng hồ sơ số</h3>
+        <p>Soạn, duyệt và ban hành văn bản. Tệp đính kèm được kiểm dịch, dữ liệu cá nhân được che, văn bản ban hành có mã QR niêm phong.</p>
+        <a class="app-go" href="/apps/phong-ho-so/">Mở ứng dụng</a>
+      </li>
+      <li class="app">
+        <h3>Chứng nhận số</h3>
+        <p>Câu lạc bộ cấp chứng nhận cho thành viên; người nhận và bên thứ ba quét QR để kiểm tra.</p>
+        <a class="app-go" href="/apps/chung-nhan/">Mở ứng dụng</a>
+      </li>
+      <li class="app">
+        <h3>Cổng đối soát</h3>
+        <p>Nhập mã niêm phong hoặc quét QR, chọn tệp: trình duyệt tự tính mã băm và đối chiếu chữ ký. Không cần đăng nhập.</p>
+        <a class="app-go" href="/apps/verify/">Kiểm tra văn bản</a>
+      </li>
+    </ul>
+    <p class="apps-note">Mạng chậm hoặc trình duyệt cũ? Dùng <a href="/apps/verify-lite/">trang đối soát tối giản</a>.</p>
+  </section>
+
+  <section class="steps-sec wrap" aria-labelledby="quy-trinh">
+    <h2 id="quy-trinh">Một văn bản được kiểm chứng thế nào</h2>
+    <ol class="steps">
+      <li><h3>Kiểm dịch</h3><p>Tệp tải lên được quét mã độc trước khi lưu; tệp nhiễm bị cách ly.</p></li>
+      <li><h3>Ghi sổ cái</h3><p>Mỗi sự kiện thành một lá trong cây Merkle chỉ-thêm, không sửa hay xóa được.</p></li>
+      <li><h3>Ký đầu cây</h3><p>Đầu cây (STH) được ký bằng khóa giữ trong OpenBao.</p></li>
+      <li><h3>Neo công khai</h3><p>STH được đẩy lên kho GitHub công khai; witness độc lập đối chiếu và phát hiện nếu lịch sử bị viết lại.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>Bản demo, toàn bộ dữ liệu là hư cấu.</p>
+    <p><a href="https://github.com/PSA-OVNCR/dxos" rel="noopener">Mã nguồn mở Apache-2.0 trên GitHub</a></p>
+    <p>Đội PSA_OVNCR, OLP Phần mềm nguồn mở 2026</p>
+  </div>
+</footer>
+</body>
+</html>

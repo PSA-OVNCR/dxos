@@ -87,6 +87,7 @@ def run_caddy(tmp_path):
         (tmp_path / "srv/apps/BUILD-INFO.json").write_text("{}\n")
         text = (ROOT / "deploy/caddy/Caddyfile").read_text(encoding="utf-8")
         text = text.replace("root * /srv/verify-lite", f"root * {ROOT}/verify-portal/minimal")
+        text = text.replace("root * /srv/landing", f"root * {ROOT}/deploy/landing")
         text = text.replace("root * /srv/apps/verify", f"root * {tmp_path}/srv/apps/verify")
         text = text.replace("root * /srv/apps/admin-ui", f"root * {tmp_path}/srv/apps/admin-ui")
         text = text.replace("root * /srv\n", f"root * {tmp_path}/srv\n")
@@ -239,3 +240,24 @@ def test_public_host_has_no_ui_and_no_copy_of_the_admin_build(run_caddy):
                      "/apps/admin-ui/assets/index-abc123.js"):
             assert _get(port, host, path) == 404, (host, path)
     assert _get(port, "localhost", "/apps/phong-ho-so/") == 200      # app khác không bị ảnh hưởng
+
+
+# Trang chủ công khai (deploy/landing): chỉ host công khai, CSP riêng, không cache.
+LANDING_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+               "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+
+
+def test_landing_is_served_only_on_the_public_host(run_caddy):
+    _need_caddy()
+    port = run_caddy("127.0.0.1/32")
+    for path in ("/", "/index.html", "/landing.css", "/landing.js"):
+        status, headers = _fetch(port, "localhost", path)
+        assert status == 200, path
+        assert headers["content-security-policy"] == LANDING_CSP, path
+        assert headers["x-content-type-options"] == "nosniff" and headers["referrer-policy"] == "no-referrer"
+        assert headers["cache-control"] == "no-cache", path
+    assert _fetch(port, "localhost", "/")[1]["content-type"].startswith("text/html")
+    assert _get(port, "localhost", "/landing-khong-co.css") == 404              # chỉ đúng 4 đường dẫn
+    for path in ("/", "/landing.css", "/landing.js"):
+        assert _get(port, "admin.localhost", path) == 404, path          # host admin không có trang chủ
+    assert _get(port, "localhost", "/apps/phong-ho-so/") == 200      # handle /apps/* không bị ảnh hưởng

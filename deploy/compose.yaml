@@ -64,6 +64,8 @@ services:
       # Trang đối soát tối giản (/apps/verify-lite/): mount riêng, vì Docker không tạo được điểm mount trong volume
       # chỉ đọc /srv/apps.
       - ../verify-portal/minimal:/srv/verify-lite:ro
+      # Trang chủ công khai "/" (tĩnh, không build): deploy/landing.
+      - ./landing:/srv/landing:ro
       - caddy-data:/data
       - caddy-config:/config
     networks: [net-edge, net-front]

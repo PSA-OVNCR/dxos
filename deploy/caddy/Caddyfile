@@ -86,6 +86,20 @@
 	handle @admin_api {
 		respond "Not Found" 404
 	}
+	# Trang chủ công khai (deploy/landing, mount ở /srv/landing): chỉ có ở host công khai, host admin vẫn 404 cho "/".
+	# Trang tĩnh, không build; landing.js chỉ đọc /verify/v1/sth/latest cùng origin. Biểu tượng tab là SVG data: nên
+	# img-src có data:. Tệp không băm tên nên luôn hỏi lại (no-cache).
+	@landing path / /index.html /landing.css /landing.js
+	handle @landing {
+		root * /srv/landing
+		header {
+			Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			X-Content-Type-Options nosniff
+			Referrer-Policy no-referrer
+			Cache-Control "no-cache"
+		}
+		file_server
+	}
 	import gateway_routes
 	handle {
 		respond "Not Found" 404

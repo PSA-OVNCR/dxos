@@ -7,7 +7,8 @@
 | `compose.dev-lite.yaml` | Chỉ dùng khi phát triển: ClamAV → `fake-av` (nhãn `dxos.dev-only`) |
 | `compose.test.yaml` | Dự án riêng `dxos-test` cho integration test: core-db, OpenBao (dev), fake-av, SeaweedFS; cổng chỉ trên 127.0.0.1 |
 | `network-matrix.yaml` | **Nguồn sự thật** cho phân vùng mạng; test tĩnh và `ops/netcheck.py` đọc tệp này |
-| `caddy/Caddyfile` | TLS, `/auth` → Keycloak, `/api` `/admin` `/verify` `/view` → APISIX, `/apps` tệp tĩnh; host quản trị giới hạn IP |
+| `caddy/Caddyfile` | TLS, `/auth` → Keycloak, `/api` `/admin` `/verify` `/view` → APISIX, `/apps` tệp tĩnh, `/` trang chủ (chỉ host công khai); host quản trị giới hạn IP |
+| `landing/` | Trang chủ công khai `/`: HTML, CSS, JS tĩnh, không build, CSP riêng; `landing.js` chỉ đọc `/verify/v1/sth/latest`. Mount chỉ đọc vào Caddy ở `/srv/landing`. Máy đang chạy cần `docker compose ... up -d --force-recreate caddy` để nhận mount mới; nếu có reverse proxy đứng trước Caddy tự trả trang `/` (như nginx của VPS demo) thì bỏ khối đó |
 | `apisix/` | APISIX standalone (không Admin API, không etcd): route tĩnh, OIDC bearer, limit-req |
 | `keycloak/realm-dxos.json` | Realm `dxos` cho production: vai trò `dxos-admin`, client `dxos-spa` (PKCE S256), `dxos-admin-ui` (công khai, PKCE S256, chỉ host admin `/ui/`), `apisix`, `dxos-installer` (service account chỉ có `realm-management/manage-realm`), `dxos-cli` (công khai, chỉ device flow); scope `dxos-api-audience`; bật admin events. Secret dạng `${BIEN}` lấy từ `.env` khi nạp |
 | `../ops/keycloak_upgrade.py` | Đưa realm **đã có** (Keycloak bỏ qua `--import-realm` khi realm đã tồn tại) lên cấu hình hiện tại; idempotent, in phần lệch không tự sửa. `python ops/keycloak_upgrade.py [--profile dev-lite]` |
