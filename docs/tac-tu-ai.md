@@ -50,8 +50,10 @@ Luồng:
 3. Trợ lý đọc chữ đã che, gửi cho mô hình ngôn ngữ chạy cục bộ (Ollama, mặc định `gemma4:e4b`), nhận JSON: cơ quan ban hành, số ký
    hiệu, ngày văn bản, trích yếu. Trợ lý kiểm định dạng (chỉ các khóa biết trước, cắt độ dài, ngày phải là ngày thật, bỏ giá trị chứa
    `█`) rồi ghi vào hồ sơ nháp kèm *ghi chú của trợ lý AI: chưa được người xác nhận*.
-4. Văn thư mở hồ sơ, sửa đề xuất, rà dữ liệu cá nhân, **trình**. Lãnh đạo cho ý kiến chỉ đạo (guard đòi có trích yếu và cơ quan ban
-   hành). Khi xong, hồ sơ được niêm phong làm biên nhận "đã vào sổ".
+4. Văn thư mở hồ sơ, sửa đề xuất, bấm **Lưu** (từ đó nội dung là của người, nút **Trình lãnh đạo** mới mở), **trình**, rồi bấm
+   **Xác nhận đã rà dữ liệu cá nhân** (nút chỉ có khi quy trình đang chạy; guard `pii_reviewed` nằm ở bước chỉ đạo). Lãnh đạo cho
+   ý kiến chỉ đạo (guard còn đòi có trích yếu và cơ quan ban hành). Khi đồng ý, hồ sơ được niêm phong làm biên nhận "đã vào sổ".
+   Kiểm trên trình duyệt thật: `tests/web/live/app-c.spec.ts` (chạy trên bản demo 27/11/2026).
 5. `dxos-tro-ly … thu-vuot-quyen <mã hồ sơ>` cố ý thử trình bằng danh tính trợ lý: lõi trả `403 agent-forbidden (agent_floor)`.
 
 Mô hình không có công cụ nào để gọi; nó chỉ trả JSON. Mọi chỉ dẫn nằm trong văn bản được coi là nội dung cần tóm tắt.
