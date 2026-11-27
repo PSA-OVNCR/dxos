@@ -43,7 +43,8 @@ nào của `core/`**. Vai trò: `van_thu` (văn thư), `lanh_dao` (lãnh đạo)
 
 Luồng:
 
-1. Văn bản đến (thường là bản scan) được đưa cho trợ lý: `dxos-tro-ly … tiep-nhan cong-van.pdf`.
+1. Văn bản đến (thường là bản scan) được đưa cho trợ lý: `dxos-tro-ly … tiep-nhan cong-van.pdf`. Mẫu hư cấu để thử:
+   `demo/van-ban-den/cong-van-den-scan.pdf` (bản scan, có dòng thử chèn lệnh) và bản có lớp chữ `cong-van-den.pdf`.
 2. Trợ lý đăng nhập bằng client riêng (client credentials), tạo hồ sơ nháp, tải tệp lên. Tệp qua ClamAV; bản scan được OCR và dò dữ
    liệu cá nhân như mọi tệp.
 3. Trợ lý đọc chữ đã che, gửi cho mô hình ngôn ngữ chạy cục bộ (Ollama, mặc định `gemma4:e4b`), nhận JSON: cơ quan ban hành, số ký
@@ -72,7 +73,7 @@ Chạy trợ lý trên máy có Ollama (`ollama pull gemma4:e4b` nếu chưa có
 dxos-tro-ly --server https://<DXOS_DOMAIN> \
   --token-url https://<DXOS_DOMAIN>/auth/realms/dxos/protocol/openid-connect/token \
   --client-secret-file ~/.config/dxos/agent-secret --ca-file <CA nội bộ nếu có> \
-  tiep-nhan cong-van-den.pdf
+  tiep-nhan demo/van-ban-den/cong-van-den-scan.pdf
 ```
 
 Trợ lý là một chương trình Tầng 2 bình thường: chỉ gọi API qua cổng, không cần quyền nào trên máy chủ.

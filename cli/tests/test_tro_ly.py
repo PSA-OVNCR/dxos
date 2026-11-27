@@ -104,6 +104,15 @@ def test_model_failure_still_leaves_a_draft_for_the_clerk(cfg, pdf):
     assert server.patched == {"ghi_chu_tro_ly": res.note}
 
 
+def test_no_text_means_no_model_call_and_a_plain_note(cfg, pdf):
+    # Lõi trả chữ rỗng (bản scan mà máy chủ chưa bật OCR): không gọi mô hình, không ghi "đề xuất" rỗng.
+    server = Server(model_reply=GOOD, text="  \n")
+    res = _run(cfg, pdf, server)
+    assert res.proposed == {} and "không đọc được chữ" in res.note and "Đề xuất" not in res.note
+    assert server.patched == {"ghi_chu_tro_ly": res.note}
+    assert not any(u.startswith(OLLAMA) for _, u, _ in server.calls)
+
+
 def test_infected_or_rejected_file_stops_before_reading(cfg, pdf):
     server = Server(upload_status="REJECTED")
     res = _run(cfg, pdf, server)

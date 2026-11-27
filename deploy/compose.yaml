@@ -33,6 +33,9 @@ x-core-env: &core-env
   DXOS_ACTOR_HMAC_KEY_FILE: /run/secrets/actor-hmac-key
   DXOS_ANCHOR_REPO_DIR: /var/lib/dxos/anchor-repo
   DXOS_TIMEZONE: ${DXOS_TIMEZONE:-Asia/Ho_Chi_Minh}
+  # OCR cho PDF scan (docs/ocr.md): ngôn ngữ Tesseract; đặt DXOS_OCR_LANGS= (rỗng) trong .env để tắt. Cả hai tiến
+  # trình đều cần: worker OCR khi dò dữ liệu cá nhân, API OCR khi trả chữ đã che (GET /api/v1/objects/{sha}/text).
+  DXOS_OCR_LANGS: ${DXOS_OCR_LANGS-vie+eng}
   # Niêm phong (Plan 02 Task 7): chuỗi rỗng = chưa đặt (tên tổ chức rỗng → lõi từ chối niêm phong).
   DXOS_PUBLIC_BASE_URL: https://${DXOS_DOMAIN:?đặt DXOS_DOMAIN trong .env}
   DXOS_ORG_NAME: ${DXOS_ORG_NAME:-}
@@ -185,8 +188,6 @@ services:
       <<: *core-env
       # OpenTimestamps (Plan 03 Task 14, P3-D10): URL calendar https cách nhau dấu phẩy; trống = tắt (mặc định).
       DXOS_OTS_CALENDARS: ${DXOS_OTS_CALENDARS:-}
-      # OCR cho PDF scan (docs/ocr.md): ngôn ngữ Tesseract; đặt DXOS_OCR_LANGS= (rỗng) trong .env để tắt.
-      DXOS_OCR_LANGS: ${DXOS_OCR_LANGS-vie+eng}
     secrets: *core-secrets
     volumes: [anchor-repo:/var/lib/dxos]          # bản clone repo neo + known_hosts (Task 16)
     depends_on:

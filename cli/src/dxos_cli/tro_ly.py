@@ -39,6 +39,9 @@ _FIELDS = {"co_quan_ban_hanh": 200, "so_ky_hieu": 60, "trich_yeu": 500}
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _NOTE = ("Đề xuất tự động của trợ lý AI ({model}, {when}) từ chữ đã che dữ liệu cá nhân; "
          "chưa được người xác nhận. Văn thư kiểm tra, sửa rồi mới trình.")
+# Chữ rỗng: bản scan mà lõi chưa bật OCR, hoặc OCR lỗi. Không gọi mô hình, nói rõ cho văn thư.
+_NO_TEXT = ("Trợ lý AI không đọc được chữ của tệp (bản scan mà máy chủ chưa bật OCR, hoặc OCR lỗi); "
+            "văn thư điền tay.")
 _PROMPT = """Bạn là trợ lý văn thư. Dưới đây là chữ của một văn bản đến (có thể có lỗi nhận dạng; ký tự █
 là dữ liệu cá nhân đã bị che, đừng đoán). Trả về JSON đúng các khóa:
 - co_quan_ban_hanh: tên cơ quan, tổ chức ban hành văn bản (chuỗi, rỗng nếu không thấy)
@@ -201,11 +204,14 @@ def tiep_nhan(cfg: Config, pdf: Path, *, client: httpx.Client, sleep=time.sleep,
         result.note = f"tệp chưa dùng được ({status}); hồ sơ nháp vẫn được tạo để văn thư xử lý"
         return result
     text = masked_text(api, sha)
-    try:
-        proposal = clean_proposal(ask_model(cfg, client, text)) if text.strip() else {}
-        note = _NOTE.format(model=cfg.model, when=now())
-    except TroLyError as exc:
-        proposal, note = {}, f"Trợ lý AI không đề xuất được ({exc}); văn thư điền tay."
+    if not text.strip():
+        proposal, note = {}, _NO_TEXT
+    else:
+        try:
+            proposal = clean_proposal(ask_model(cfg, client, text))
+            note = _NOTE.format(model=cfg.model, when=now())
+        except TroLyError as exc:
+            proposal, note = {}, f"Trợ lý AI không đề xuất được ({exc}); văn thư điền tay."
     body = {**proposal, "ghi_chu_tro_ly": note}
     api.ok("PATCH", f"{_records()}/{rid}", json=body, headers={"If-Match": f'"{version}"'})
     result.proposed, result.note = proposal, note
