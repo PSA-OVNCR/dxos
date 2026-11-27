@@ -34,9 +34,11 @@ Screenshots are from the real-browser run of 22 Oct 2026 against real services; 
    heads are signed and **anchored to a public Git repository outside the server**; witnesses check consistency proofs.
 3. **Offline verification.** Each seal has a proof bundle that `dxos-witness verify-bundle` checks with public keys only.
 4. **Personal data can be erased while the seal stays valid** (per-record salted commitments; `:erase-pii`).
-5. **Record lineage straight from the ledger**: created, uploaded, quarantined, approved, sealed, each step marked as logged,
+5. **Scanned PDFs are checked too**: pages without a text layer are OCR-ed with Tesseract on the server (nothing leaves it),
+   then detected and redacted like any PDF; if OCR fails the original stays locked for a human reviewer ([docs/ocr.md](docs/ocr.md), Vietnamese).
+6. **Record lineage straight from the ledger**: created, uploaded, quarantined, approved, sealed, each step marked as logged,
    signed or publicly anchored ([docs/pha-he.md](docs/pha-he.md), Vietnamese).
-6. **Stated limits**: server root, anchor-repository admins, the watermark being a deterrent only, the legal nature of the seal.
+7. **Stated limits**: server root, anchor-repository admins, the watermark being a deterrent only, the legal nature of the seal.
 
 How the project was built, including the use of an AI assistant: [docs/cach-lam-va-ai.md](docs/cach-lam-va-ai.md) (Vietnamese).
 Open tasks, including ones an outside contributor can pick up: [docs/viec-can-lam.md](docs/viec-can-lam.md) (Vietnamese).
@@ -110,7 +112,7 @@ Details (Vietnamese): [docs/evidence/pypdfium2-giay-phep.md](docs/evidence/pypdf
 - **v0.9.0 (M4): code done in the cloud; not tagged yet** (the team lead tags it, signed, after `v0.2.0` and `v0.3.0`). Four SHOULD
   items, covered by unit, integration and Vitest/jsdom tests; **none of them has been run for real outside the cloud**:
   - **S1, personal-data detection in PDFs:** a detector for citizen ID numbers, phone numbers and bank account numbers on the
-    text layer (heuristic, no OCR), an image-only redacted copy, and the original file released only to holders of `reveal_pii`;
+    text layer (heuristic; OCR for scanned pages since 27 Nov, see docs/ocr.md), an image-only redacted copy, and the original file released only to holders of `reveal_pii`;
     App A shows the number of findings and offers the redacted download. To run for real: V39 (Chromium), V44 (demo data).
   - **S2, Viewer:** a service that shows a PDF page by page as watermarked images, RAM only, p16 profile only. The watermark is a
     **deterrent only**; it does not prevent screenshots. To run for real in a container: V40.

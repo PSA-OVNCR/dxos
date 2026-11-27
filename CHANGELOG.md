@@ -11,6 +11,13 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
   SDK có `client.lineage()` và thành phần `LineagePanel`; App A và App B hiện khối "Dòng đời của bản ghi". Không thêm bảng, không
   thêm migration, không thêm phụ thuộc. Tài liệu: `docs/pha-he.md`. Đã chạy integration test trên PostgreSQL và Flowable thật
   (25/11/2026); **chưa chạy trên trình duyệt thật với stack đầy đủ**.
+- **OCR cho PDF scan** (`docs/ocr.md`): trang không có lớp chữ được dựng thành ảnh và nhận dạng bằng Tesseract (chương trình
+  độc lập trong image `trust-core`, Apache-2.0, dữ liệu `vie` và `eng`) trước khi dò dữ liệu cá nhân; hộp nhận dạng đổi sang toạ độ
+  của bộ dò nên bản che và khóa bản gốc dùng lại nguyên vẹn. Bật bằng `DXOS_OCR_LANGS` (compose mặc định `vie+eng`); khi bật, bước
+  kiểm PDF nhận tệp không có lớp chữ. OCR lỗi hoặc quá `DXOS_OCR_MAX_PAGES` trang thì lần dò là `FAILED` (bản gốc khóa, cần người
+  rà). `pii_scans.detector` là `dxos-pii/1+ocr` và danh sách tệp có `"ocr": true` khi có dùng OCR; giao diện ghi "Bản scan".
+  Đã chạy Tesseract thật trên tệp mẫu (cả ba loại số, kể cả trang xoay) và integration test với Tesseract giả; **chưa chạy trên
+  stack đầy đủ**.
 - README viết lại theo thứ tự vấn đề, ảnh chụp, điểm khác biệt, đối chiếu với đề, tự dựng; phần trạng thái từng mốc chuyển xuống cuối.
 - `docs/cach-lam-va-ai.md` (cách dự án được làm ra, phần dùng trợ lý AI) và `docs/viec-can-lam.md` (danh sách việc mở, để chuyển thành Issues).
 

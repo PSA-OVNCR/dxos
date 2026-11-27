@@ -97,7 +97,8 @@ async def process_scan_job(ctx: WorkerContext, job: Job) -> None:
             await _drop_staging(ctx, upload_id)
             return
         max_bytes = await _max_bytes(conn, ctx, up["app_id"], up["collection"])
-        chk = await asyncio.to_thread(check_pdf, data, max_bytes)
+        chk = await asyncio.to_thread(partial(check_pdf, data, max_bytes,
+                                              allow_image_only=bool(ctx.settings.ocr_langs)))
         if not chk.ok:
             await asyncio.to_thread(partial(ctx.store.move_to_quarantine, upload_id, data=data,
                                             delete_staging=False))
@@ -173,10 +174,11 @@ async def list_uploads(conn: asyncpg.Connection, record_id: uuid.UUID, *,
     ``pii_scans``, hoặc ``PENDING`` khi chưa có hàng nào; ``counts`` là số phát hiện theo loại, chỉ gồm loại
     có n > 0 (tổng bằng ``findings``; ``{}`` khi không có), chỉ là số đếm, không bao giờ là giá trị hay mã
     băm của giá trị; ``redacted`` là có bản che để tải (``variant=redacted``). Mọi trường hợp khác (chưa
-    CLEAN, collection không dò) thì ``pii`` là ``null``."""
+    CLEAN, collection không dò) thì ``pii`` là ``null``. Khi lần dò có dùng OCR (bản scan, ``docs/ocr.md``)
+    thì ``pii`` có thêm ``"ocr": true``; không dùng thì không có khóa này."""
     rows = await conn.fetch(
         "SELECT u.id, u.status, u.sha256, u.reason, u.created_at, s.status AS scan_status, s.findings,"
-        " r.sha256 IS NOT NULL AS redacted"
+        " s.detector, r.sha256 IS NOT NULL AS redacted"
         " FROM uploads u LEFT JOIN pii_scans s ON s.sha256 = u.sha256"
         " LEFT JOIN pii_redactions r ON r.sha256 = u.sha256 WHERE u.record_id=$1"
         " ORDER BY u.created_at, u.id", record_id)
@@ -196,6 +198,8 @@ async def list_uploads(conn: asyncpg.Connection, record_id: uuid.UUID, *,
                    if row["scan_status"] is None else
                    {"status": row["scan_status"], "findings": row["findings"],
                     "counts": counts.get(row["sha256"], {}), "redacted": row["redacted"]})
+            if pii is not None and (row["detector"] or "").endswith("+ocr"):
+                pii["ocr"] = True                       # chữ của ít nhất một trang lấy bằng OCR (bản scan)
         out.append({"upload_id": str(row["id"]), "status": s["status"], "sha256": s.get("sha256"),
                     "reason": s.get("reason"), "created_at": _ts(row["created_at"]), "pii": pii})
     return out

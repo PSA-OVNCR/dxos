@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 // bày một nút chắc chắn hỏng: bản gốc của tệp còn khóa bị ẩn, tệp không phát hiện gì vẫn tải được.
 import { computed } from 'vue'
 import type { AttachmentItem, ObjectVariant } from '../types'
-import { originalLocked, piiLabel } from './piiText'
+import { ocrNote, originalLocked, piiLabel } from './piiText'
 
 const props = withDefaults(
   defineProps<{ item: AttachmentItem; busy?: boolean; timedOut?: boolean; canReveal?: boolean }>(),
@@ -35,6 +35,7 @@ const note = computed(() => {
   return 'Chưa có bản che (có thể đang được dựng, hãy tải lại sau ít phút; tệp quá lớn thì không có bản che): '
     + 'chỉ người có quyền xem dữ liệu cá nhân mới mở được tệp gốc.'
 })
+const ocr = computed(() => ocrNote(pii.value))
 const showOriginal = computed(() => props.canReveal || !originalLocked(pii.value))
 const canDownload = computed(() =>
   !!props.item.sha256 && !!pii.value && !pending.value && (showOriginal.value || !!pii.value.redacted))
@@ -43,6 +44,7 @@ const canDownload = computed(() =>
 <template>
   <div v-if="pii" class="dx-pii-file">
     <p role="status" :data-pii-status="pending && timedOut ? 'TIMEOUT' : pii.status">{{ label }}</p>
+    <p v-if="ocr" class="dx-meta" data-ocr>{{ ocr }}</p>
     <p v-if="note" class="dx-meta">{{ note }}</p>
     <div v-if="canDownload" class="dx-actions">
       <button v-if="pii.redacted" type="button" :disabled="busy" @click="emit('download', 'redacted')">Tải bản che</button>

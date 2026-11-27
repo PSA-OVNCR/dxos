@@ -121,7 +121,7 @@ sequenceDiagram
   API->>L: upload.staged
   API-->>APP: 202 STAGING
   W->>S3: GET staging/{upload_id}
-  W->>W: kiểm %PDF, kích thước, có lớp chữ
+  W->>W: kiểm %PDF, kích thước, có lớp chữ (hoặc OCR bật)
   W->>AV: INSTREAM
   alt phát hiện mã độc
     W->>S3: chuyển sang quarantine/

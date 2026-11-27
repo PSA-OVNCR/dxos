@@ -29,6 +29,7 @@ nằm ở README và `docs/progress/` trong kho.
 - [Hướng dẫn viết một app trong 30 phút](tutorial-app-30-phut.md) (không sửa mã lõi).
 - [Hướng dẫn manifest](manifest-guide.md).
 - [Dòng đời (phả hệ) của bản ghi dựng từ sổ cái](pha-he.md).
+- [Nhận dạng chữ (OCR) cho PDF scan](ocr.md).
 - [Checklist cho người thử ngoài đội (AT-26)](at26-checklist.md).
 
 ## Vận hành

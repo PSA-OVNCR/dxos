@@ -56,6 +56,7 @@ from dxos_core.jobs.queue import Job, complete, enqueue
 from dxos_core.ledger.log import append
 from dxos_core.objects import pdfcheck
 from dxos_core.pii.detect import DETECTABLE, Box, Finding, detect_text
+from dxos_core.pii.ocr import OcrConfig, OcrError, ocr_pages
 from dxos_core.pii.redact import MAX_PAGES, RedactionTooLarge, redact_pdf
 
 log = logging.getLogger("dxos_core.pii.job")
@@ -63,6 +64,7 @@ log = logging.getLogger("dxos_core.pii.job")
 PII_JOB = "pii_detect"
 REDACT_JOB = "pii_redact"
 DETECTOR = "dxos-pii/1"
+DETECTOR_OCR = "dxos-pii/1+ocr"          # có ít nhất một trang lấy chữ bằng OCR (bản scan)
 REDACTOR = "dxos-redact/1"              # ``objects.scanner_version`` của bản che
 PAGE_BREAK = "\f"                       # ký tự ngăn trang trong ``extract`` (không có hộp)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -176,22 +178,53 @@ def extract(data: bytes, max_pages: int = MAX_PAGES) -> tuple[str, list[Box | No
     return "".join(text), boxes
 
 
-def _scan(data: bytes, types: Sequence[str] = DETECTABLE) -> tuple[str, list[Finding]]:
-    """(status, findings) cho một tệp, mặc định mọi loại hỗ trợ. Chạy trong thread (PDFium và regex đều chặn
-    event loop). ``MemoryError`` không phải lỗi của tệp: cho ném ra để việc được thử lại."""
+def _needs_ocr(text: str) -> bool:
+    """Trang không có chữ nào ngoài khoảng trắng: coi là ảnh scan."""
+    return not text.strip()
+
+
+def _scan(data: bytes, types: Sequence[str] = DETECTABLE, ocr: OcrConfig | None = None
+          ) -> tuple[str, list[Finding], bool]:
+    """(status, findings, đã dùng OCR) cho một tệp, mặc định mọi loại hỗ trợ. Chạy trong thread (PDFium,
+    regex và Tesseract đều chặn event loop). ``MemoryError`` không phải lỗi của tệp: cho ném ra để thử lại.
+
+    ``ocr`` khác ``None``: trang không có lớp chữ được nhận dạng bằng OCR trước khi dò. OCR lỗi ở bất kỳ
+    trang nào (hay quá số trang cho phép) thì cả tệp là ``FAILED``: cần người rà, bản gốc giữ khóa; không
+    bao giờ coi trang không đọc được là "không có dữ liệu cá nhân". ``ocr`` là ``None`` thì trang không có
+    chữ bị bỏ qua như trước (giới hạn đã biết, ghi ở ``docs/ocr.md``)."""
+    used_ocr = False
     try:
         pages = extract_pages(data)
         if pages is None:
-            return "TOO_LARGE", []
+            return "TOO_LARGE", [], False
+        if ocr is not None:
+            blank = [i + 1 for i, (text, _) in enumerate(pages) if _needs_ocr(text)]
+            if blank:
+                recognized = ocr_pages(data, blank, ocr)
+                for number, page in recognized.items():
+                    pages[number - 1] = page
+                used_ocr = True
         findings: list[Finding] = []
         for text, boxes in pages:
             findings.extend(detect_text(text, boxes, types))     # type: ignore[arg-type]
     except MemoryError:
         raise
+    except OcrError as exc:
+        log.warning("OCR không xong (%s); ghi FAILED để người rà", exc)   # thông báo không có nội dung trang
+        return "FAILED", [], True
     except Exception as exc:  # noqa: BLE001 (lỗi tất định của tệp này: ghi FAILED, không thử lại)
         log.warning("không dò được PII (%s); ghi FAILED", type(exc).__name__)    # không ghi nội dung lỗi
-        return "FAILED", []
-    return "DONE", findings
+        return "FAILED", [], used_ocr
+    return "DONE", findings, used_ocr
+
+
+def ocr_config(settings) -> OcrConfig | None:
+    """Cấu hình OCR từ ``Settings``; ``None`` khi ``DXOS_OCR_LANGS`` rỗng (tắt)."""
+    langs = getattr(settings, "ocr_langs", "") or ""
+    if not langs.strip():
+        return None
+    return OcrConfig(langs=langs.strip(), command=settings.ocr_command, dpi=settings.ocr_dpi,
+                     max_pages=settings.ocr_max_pages, timeout_s=settings.ocr_timeout_s)
 
 
 def _redact(data: bytes, findings: Sequence[Finding]) -> bytes | None:
@@ -262,7 +295,9 @@ async def process_pii_job(ctx: WorkerContext, job: Job) -> None:
     if status != "CLEAN":
         raise ValueError("pii_detect: object không tồn tại hoặc không CLEAN")
     data = await asyncio.to_thread(ctx.store.read_object, sha)
-    scan_status, findings = await asyncio.to_thread(_scan, data)
+    scan_status, findings, used_ocr = await asyncio.to_thread(_scan, data, DETECTABLE,
+                                                              ocr_config(ctx.settings))
+    detector = DETECTOR_OCR if used_ocr else DETECTOR
     redacted, too_large = None, False
     if scan_status == "DONE" and findings:
         try:
@@ -281,7 +316,7 @@ async def process_pii_job(ctx: WorkerContext, job: Job) -> None:
                 inserted = await conn.fetchval(
                     "INSERT INTO pii_scans(sha256, status, findings, detector) VALUES ($1, $2, $3, $4)"
                     " ON CONFLICT (sha256) DO NOTHING RETURNING sha256",
-                    sha, scan_status, len(findings), DETECTOR)
+                    sha, scan_status, len(findings), detector)
                 if inserted is None:
                     raise _LostRace
                 await conn.executemany(
@@ -296,7 +331,7 @@ async def process_pii_job(ctx: WorkerContext, job: Job) -> None:
                 if scan_status == "DONE":
                     await append(conn, type="pii.detected", subject=sha, hmac_key=ctx.hmac_key,
                                  body={"sha256": sha, "counts": dict(Counter(f.type for f in findings)),
-                                       "detector": DETECTOR})
+                                       "detector": detector})
                 await complete(conn, job.id)
         except _LostRace:
             await complete(conn, job.id)

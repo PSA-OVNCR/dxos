@@ -116,7 +116,18 @@ def test_settings_has_exactly_planned_fields():
         "installer_client_secret_file",
         "allow_self_approval",                                                               # Task 12
         "ots_calendars",                                                         # Plan 03 Task 14 (P3-D10)
+        "ocr_langs", "ocr_command", "ocr_dpi", "ocr_max_pages", "ocr_timeout_s",  # OCR bản scan (docs/ocr.md)
     }
+
+
+def test_ocr_is_off_by_default_and_langs_are_checked(make_settings, monkeypatch):
+    assert make_settings().ocr_langs == ""
+    monkeypatch.setenv("DXOS_OCR_LANGS", "vie+eng")
+    assert make_settings().ocr_langs == "vie+eng"
+    for bad in ("vie eng", "../x", "vie;rm", "VIE"):
+        monkeypatch.setenv("DXOS_OCR_LANGS", bad)
+        with pytest.raises(ValueError):
+            make_settings()
 
 
 def test_self_approval_is_off_by_default(make_settings, monkeypatch):                      # P2-D21

@@ -38,6 +38,8 @@ export interface AttachmentPii {
   findings: number
   counts: Record<string, number>
   redacted: boolean
+  /** Có và bằng true khi chữ của ít nhất một trang lấy bằng OCR (bản scan, docs/ocr.md). */
+  ocr?: boolean
 }
 
 export interface AttachmentItem {

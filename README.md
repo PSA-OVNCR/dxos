@@ -45,8 +45,10 @@ DX-OS Trust Core tách phần dùng chung đó thành một lõi, và biến "ti
 2. **Nhật ký minh bạch kiểu Certificate Transparency.** Mọi sự kiện an ninh là một lá của cây Merkle (RFC 6962); đầu cây được ký và
    **neo ra một repo Git công khai ngoài máy chủ**. Witness kiểm *consistency proof* nên việc viết lại lịch sử đã neo bị phát hiện.
 3. **Kiểm chứng ngoại tuyến.** Mỗi niêm phong có gói bằng chứng; `dxos-witness verify-bundle` kiểm bằng khóa công khai, không cần gọi máy chủ.
-4. **Xóa dữ liệu cá nhân mà niêm phong vẫn hợp lệ.** Cam kết trong sổ cái có salt riêng từng bản ghi; xóa salt là cắt liên kết (`:erase-pii`).
-5. **Nói rõ giới hạn.** Root máy chủ, quản trị repo neo, watermark chỉ để răn đe, giá trị pháp lý của niêm phong: xem
+4. **Bản scan cũng được dò dữ liệu cá nhân.** Trang không có lớp chữ được nhận dạng bằng OCR (Tesseract, chạy trong máy chủ,
+   không gửi ra ngoài) rồi dò và che như PDF thường; OCR lỗi thì bản gốc giữ khóa chờ người rà ([docs/ocr.md](docs/ocr.md)).
+5. **Xóa dữ liệu cá nhân mà niêm phong vẫn hợp lệ.** Cam kết trong sổ cái có salt riêng từng bản ghi; xóa salt là cắt liên kết (`:erase-pii`).
+6. **Nói rõ giới hạn.** Root máy chủ, quản trị repo neo, watermark chỉ để răn đe, giá trị pháp lý của niêm phong: xem
    [ARCHITECTURE.md](ARCHITECTURE.md) và [docs/legal-mapping.md](docs/legal-mapping.md).
 
 ## Đối chiếu với đề DX-OS Open-Core
@@ -59,6 +61,7 @@ DX-OS Trust Core tách phần dùng chung đó thành một lõi, và biến "ti
 | Két sắt mật mã, trạm kiểm dịch, che PII, kiểm toán bất biến | OpenBao (khóa không xuất được), ClamAV trước khi lưu, PDP che PII mặc định, sổ cái Merkle |
 | Tầng 2, không gian [P] | App A "Phòng hồ sơ số", App B "Chứng nhận số" |
 | Tầng 2, không gian [D]: "Cổng đối soát sổ cái mật mã bất biến", "Phòng đọc ảo bảo mật" | Cổng đối soát `/apps/verify/`; Secure Viewer (ảnh từng trang, chỉ RAM) |
+| Tầng 2, không gian [I]: "Động cơ nhận dạng và bóc tách văn bản (OCR)" | Bản scan được nhận dạng chữ bằng Tesseract rồi dò và che dữ liệu cá nhân; người rà vẫn quyết ([docs/ocr.md](docs/ocr.md)) |
 | Nguyên lý (iii): phả hệ, nguồn gốc | Dòng đời từng bản ghi dựng từ sổ cái ([docs/pha-he.md](docs/pha-he.md)) |
 | Nguyên lý (iv): Zero-Trust + vận hành bằng mã | 9 mạng Docker phân vùng kiểm bằng `make netcheck`; triển khai chỉ nhận tag đã ký, tự quay lui; sao lưu mã hóa |
 
@@ -177,7 +180,7 @@ phần mềm của **The FreeType Project** (www.freetype.org) và phần mềm 
 ## Trạng thái v0.9.0
 **Mã đã xong ở cloud; chưa gắn tag** (trưởng nhóm gắn tag ký sau `v0.2.0` và `v0.3.0`). Mốc M4 gồm bốn việc SHOULD, đã qua test
 đơn vị, integration và Vitest/jsdom, **chưa việc nào chạy thật** ngoài cloud:
-- **S1, dò dữ liệu cá nhân trong PDF**: bộ dò CCCD, số điện thoại, số tài khoản trên lớp chữ (heuristic, không OCR), bản che chỉ chứa
+- **S1, dò dữ liệu cá nhân trong PDF**: bộ dò CCCD, số điện thoại, số tài khoản trên lớp chữ (heuristic; từ 27/11 có OCR cho bản scan, [docs/ocr.md](docs/ocr.md)), bản che chỉ chứa
   ảnh, bản gốc chỉ cho người có quyền `reveal_pii`; App A hiện số phát hiện và nút tải bản che. Chạy thật: V39 (Chromium), V44 (dữ liệu demo).
 - **S2, Viewer**: dịch vụ xem từng trang PDF thành ảnh có watermark, chỉ RAM, chỉ ở hồ sơ p16. Watermark **chỉ để răn đe**, không ngăn
   được chụp màn hình. Chạy thật trong container: V40.

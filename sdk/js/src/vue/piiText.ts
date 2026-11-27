@@ -37,3 +37,11 @@ export function piiLabel(p: AttachmentPii): string {
     }
   }
 }
+
+/** Ghi chú cho tệp mà chữ của ít nhất một trang lấy bằng OCR (bản scan); rỗng khi không dùng OCR. */
+export function ocrNote(p: AttachmentPii | null | undefined): string {
+  if (!p?.ocr) return ''
+  return p.status === 'FAILED'
+    ? 'Bản scan: không nhận dạng được chữ, nên chưa dò được dữ liệu cá nhân.'
+    : 'Bản scan: chữ được nhận dạng tự động (OCR) trước khi dò; nhận dạng có thể sót, người rà vẫn cần xem lại.'
+}

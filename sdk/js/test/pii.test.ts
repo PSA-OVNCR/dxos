@@ -40,6 +40,15 @@ describe('PiiFileStatus', () => {
     expect(w.findAll('button')).toHaveLength(0)
   })
 
+  test('a scanned file says its text came from OCR; a text PDF says nothing about OCR', () => {
+    const scanned = show(pii({ ocr: true }))
+    expect(scanned.find('[data-ocr]').text()).toContain('Bản scan: chữ được nhận dạng tự động (OCR)')
+    expect(scanned.text()).toContain('Phát hiện 3 dữ liệu cá nhân')
+    const failed = show(pii({ status: 'FAILED', findings: 0, counts: {}, redacted: false, ocr: true }))
+    expect(failed.find('[data-ocr]').text()).toContain('không nhận dạng được chữ')
+    expect(show(pii()).find('[data-ocr]').exists()).toBe(false)
+  })
+
   test('PENDING says the file is being scanned and offers no download', () => {
     const w = show(pii({ status: 'PENDING', findings: 0, counts: {}, redacted: false }))
     expect(w.text()).toContain('Đang dò dữ liệu cá nhân')

@@ -27,12 +27,13 @@ Danh sách này gom các việc còn mở từ `docs/progress/2026-10-21-tong-ke
 | Nối repo neo thật, đặt `VITE_ANCHOR_RAW_BASE`; ảnh AT-18 (force-push bị từ chối); OpenTimestamps trên VPS | V34, V13, V32 |
 | Bật GitHub Pages cho `docs/`, đặt chủ đề repo | V38 |
 | Chạy khối "Dòng đời của bản ghi" (`docs/pha-he.md`) trên trình duyệt thật và thêm vào bộ Playwright live | mới |
+| Dựng lại image `trust-core` (có Tesseract), tải một bản scan thật nhiều trang, đo thời gian OCR (`docs/ocr.md`) | mới |
 | Quay video dự phòng, tập demo | V47, V48 |
 | Đóng băng `1.0.0`, gắn tag ký, gửi bài | V50 |
 
 ## Hướng phát triển (chưa lên kế hoạch)
 
-- Nhận dạng chữ (OCR) cho PDF scan để dò dữ liệu cá nhân và tìm kiếm toàn văn; hiện bộ dò chỉ đọc lớp chữ.
+- Tìm kiếm toàn văn trên chữ của văn bản, kể cả chữ nhận dạng từ bản scan (OCR hiện chỉ phục vụ dò dữ liệu cá nhân).
 - Gói bằng chứng cho mọi lá trong dòng đời bản ghi, không chỉ lá niêm phong.
 - Đa thuê bao trên một bản cài; hiện mỗi tổ chức một bản cài.
 - Phát hành `dxos-proof` lên PyPI và `dxos-sdk-js` lên npm.
@@ -55,5 +56,5 @@ gh issue create -R $R -l "can-may-that" -t "Nối repo neo thật và chụp AT-
 gh issue create -R $R -l "can-may-that" -t "Dòng đời bản ghi: chạy trên trình duyệt thật, thêm vào Playwright live" -b "docs/pha-he.md. Mới có integration test và Vitest."
 gh issue create -R $R -t "Bật GitHub Pages cho docs/ và đặt chủ đề repo (V38)" -b "Settings > Pages; Settings > About > Topics."
 gh issue create -R $R -t "Đóng băng 1.0.0, gắn tag ký, gửi bài trước 17:00 06/12/2026 (V50)" -b "docs/nop-bai.md mục 5."
-gh issue create -R $R -l enhancement -t "OCR cho PDF scan (dò dữ liệu cá nhân, tìm kiếm)" -b "Hiện bộ dò chỉ đọc lớp chữ của PDF."
+gh issue create -R $R -l "can-may-that" -t "OCR: chạy trên stack đầy đủ với bản scan thật" -b "docs/ocr.md. Đã có test với Tesseract thật trên tệp mẫu; cần đo trên bản scan nhiều trang."
 ```

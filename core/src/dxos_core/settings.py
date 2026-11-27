@@ -6,6 +6,7 @@ Bí mật (khóa S3, token OpenBao, khóa HMAC) không đặt trong biến môi 
 đọc từ tệp (Docker secret ở ``/run/secrets/...``); Settings chỉ giữ đường dẫn.
 """
 
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -77,6 +78,13 @@ class Settings(BaseSettings):
     # OpenTimestamps (Plan 03 Task 14, P3-D10): URL calendar https, phân tách bằng dấu phẩy
     # (DXOS_OTS_CALENDARS). Rỗng (mặc định) = tắt, không gửi request nào. Chỉ có tác dụng khi đã neo.
     ots_calendars: str = ""
+    # OCR cho PDF scan (docs/ocr.md). DXOS_OCR_LANGS: ngôn ngữ Tesseract, ví dụ "vie+eng"; rỗng (mặc định) =
+    # tắt, khi đó PDF không có lớp chữ bị từ chối ở bước kiểm (NO_TEXT_LAYER). Compose bật "vie+eng".
+    ocr_langs: str = ""
+    ocr_command: str = "tesseract"
+    ocr_dpi: int = Field(300, ge=100, le=600)
+    ocr_max_pages: int = Field(50, ge=1, le=200)
+    ocr_timeout_s: float = Field(120.0, gt=0, le=600)
 
     @field_validator("org_name", "seal_purpose", mode="before")
     @classmethod
@@ -91,6 +99,14 @@ class Settings(BaseSettings):
     @classmethod
     def _blank_is_none(cls, v: object) -> object:
         return None if isinstance(v, str) and not v.strip() else v
+
+    @field_validator("ocr_langs")
+    @classmethod
+    def _check_ocr_langs(cls, v: str) -> str:
+        v = v.strip()
+        if v and not re.fullmatch(r"[a-z_]{3,16}(\+[a-z_]{3,16}){0,4}", v):
+            raise ValueError(f"DXOS_OCR_LANGS phải dạng 'vie' hoặc 'vie+eng': {v!r}")
+        return v
 
     @field_validator("ots_calendars")
     @classmethod
