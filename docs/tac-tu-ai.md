@@ -77,6 +77,15 @@ dxos-tro-ly --server https://<DXOS_DOMAIN> \
 
 Trợ lý là một chương trình Tầng 2 bình thường: chỉ gọi API qua cổng, không cần quyền nào trên máy chủ.
 
+## Giới hạn đã biết
+
+- `GET /api/v1/objects/{sha256}/text` chạy OCR **trong lúc phục vụ yêu cầu** (tối đa 20 trang, mỗi trang tối đa 120 giây) và chưa có
+  bộ nhớ đệm: người có quyền đọc gọi liên tục có thể làm tốn CPU của `trust-core-api`. Hiện chỉ có giới hạn tốc độ chung của APISIX
+  cho `/api/v1/*`. Hướng sửa: lưu chữ đã che theo sha256 sau lần dựng đầu, hoặc chuyển việc OCR sang worker.
+- Lớp che thô (dãy từ 9 chữ số) có thể che cả số không phải dữ liệu cá nhân (số tiền dài không có dấu phân cách); đó là đánh đổi có
+  chủ ý về phía an toàn. Ngược lại, dữ liệu cá nhân không phải số (họ tên, địa chỉ) **không** bị che trong chữ trả về.
+- Nhãn tác tử lấy từ `azp` của token; việc đặt tên client là trách nhiệm của quản trị Keycloak.
+
 ## Mô hình và giấy phép
 
 Mặc định `gemma4:e4b` (Gemma 4, giấy phép **Apache-2.0**, được OSI công nhận) chạy qua Ollama (MIT) như **dịch vụ độc lập**, không nằm
