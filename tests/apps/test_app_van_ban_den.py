@@ -57,3 +57,16 @@ def test_the_leader_cannot_decide_without_a_summary_and_the_issuer():
 def test_core_never_names_app_c():
     assert {"van-ban-den", "van_ban_den", "tro_ly_ai", "lanh_dao"} <= at14.identifiers(ROOT)
     assert at14.scan(ROOT) == []
+
+
+def test_web_fixture_is_exactly_what_the_core_would_serve():
+    """Fixture của test web = đúng thân ``GET /api/v1/apps/van-ban-den/manifest`` (không chép tay schema)."""
+    import json
+
+    from dxos_core.registry.client_view import client_view
+
+    m = _manifest()
+    pm = check_against_manifest((ROOT / f"apps/{APP}" / m.workflow.bpmn).read_bytes(), m)
+    want = client_view(m, {t: sorted(v) for t, v in pm.decisions_by_task.items()})
+    got = json.loads((ROOT / f"apps/{APP}/web/test/fixtures/manifest-view.json").read_text(encoding="utf-8"))
+    assert got == want

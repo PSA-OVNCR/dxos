@@ -15,4 +15,6 @@ dxos --server https://admin.<miền> app install apps/van-ban-den          # qu�
 dxos --server https://admin.<miền> app approve van-ban-den 1.0.0         # quản trị viên B
 ```
 
-Trợ lý: lệnh `dxos-tro-ly` của gói `dxos-cli` (mục "Cài đặt" của tài liệu trên). Chưa có giao diện web riêng cho ứng dụng này.
+Giao diện web: `/apps/van-ban-den/` (mã ở `web/`, dựng cùng các SPA khác bằng `make web-build`). Hồ sơ do trợ lý tạo có nhãn
+"Đề xuất của trợ lý AI"; văn thư phải lưu (xác nhận) các trường thì nút "Trình lãnh đạo" mới mở, và khi lưu thì ghi chú của trợ lý
+được xóa. Trợ lý: lệnh `dxos-tro-ly` của gói `dxos-cli` (mục "Cài đặt" của tài liệu trên).

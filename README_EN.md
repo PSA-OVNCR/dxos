@@ -61,6 +61,7 @@ They are clients of the core API only; every security decision stays in the core
 | `/apps/chung-nhan/` | App B "Digital Certificates": CSV import (including Excel CSV in UTF-8 BOM, CP1258, UTF-16), batch approval, certificate and print page | `apps/chung-nhan/web` |
 | `/apps/verify/` | Verification portal: hashes the file and checks the proof bundle in the browser (the file never leaves the machine); compares against the anchor repository when built with `VITE_ANCHOR_RAW_BASE` | `verify-portal/app` |
 | `/apps/verify-lite/` | The earlier minimal verification page (static HTML, no build), kept as a fallback | `verify-portal/minimal` |
+| `/apps/van-ban-den/` | App C "Incoming documents": drafts created by the AI assistant (labelled; a clerk must save them before they can be submitted), PII review, leader's direction, lineage naming the AI's steps | `apps/van-ban-den/web` |
 | `/apps/so-muon-sach/` | Example app of the 30-minute tutorial | `examples/so-muon-sach` |
 
 Scope of App B (spec section 14): it is a system to **manage and verify electronic certificates** (certificates of event

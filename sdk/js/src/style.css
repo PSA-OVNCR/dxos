@@ -160,3 +160,7 @@ ol.dx-lineage-list { list-style: none; margin: 0.75rem 0 0; padding: 0 0 0 1rem;
 }
 .dx-lineage-list p { margin: 0.05rem 0; }
 .dx-lineage-list [data-proof="anchored"] { border-color: var(--accent); color: var(--accent); }
+
+.dx-ai { margin-left: 0.4rem; border-color: var(--accent); color: var(--accent); }
+.dx-ai-note { margin: 1rem 0; padding: 0.6rem 0.9rem; border: 1px solid var(--accent); border-left-width: 4px; border-radius: 0.4rem; background: var(--card); }
+.dx-ai-note p { margin: 0.15rem 0; }

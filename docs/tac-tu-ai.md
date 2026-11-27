@@ -88,5 +88,6 @@ giấy phép OSI (tránh các mô hình có giấy phép riêng như Llama, Gemm
 - Đã kiểm: test đơn vị (danh tính tác tử, `reveal_pii`, chữ đã che, trợ lý trên máy chủ giả), integration trên PostgreSQL, SeaweedFS và
   Flowable thật (tác tử có đủ vai trò vẫn bị từ chối ở cả năm thao tác; dòng đời ghi nhãn tác tử; chữ đã che đọc được), và một lần gọi
   `gemma4:e4b` thật trên Ollama cục bộ với chữ đã che (kết quả ở `docs/progress/2026-11-27-ocr-va-tac-tu-ai.md`).
-- **Chưa** chạy trên stack đầy đủ với Keycloak thật (client của tác tử theo mục Cài đặt), chưa có giao diện web riêng cho ứng dụng C
-  (văn thư và lãnh đạo dùng API hoặc giao diện chung sau này).
+- Giao diện web của ứng dụng C (`apps/van-ban-den/web`) có test Vitest: nhãn đề xuất của AI, khóa nút trình tới khi văn thư lưu,
+  lưu thì xóa ghi chú của trợ lý, hộp việc của lãnh đạo.
+- **Chưa** chạy trên stack đầy đủ với Keycloak thật (client của tác tử theo mục Cài đặt) và trình duyệt thật.

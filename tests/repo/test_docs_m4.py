@@ -30,6 +30,7 @@ INITS = (
 PACKAGE_JSONS = (
     "package.json", "sdk/js/package.json", "verify-portal/app/package.json",
     "apps/phong-ho-so/web/package.json", "apps/chung-nhan/web/package.json",
+    "apps/van-ban-den/web/package.json",
     "examples/so-muon-sach/web/package.json", "admin-ui/package.json",
 )
 # spec 25.1, "Không nói" (tiếng Việt) và dạng tiếng Anh tương ứng cho README_EN

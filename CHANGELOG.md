@@ -26,7 +26,8 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
   cho trang scan, ghi `object.read` kèm `variant: text`.
 - **Ứng dụng C "Tiếp nhận văn bản đến"** (`apps/van-ban-den`, cài bằng manifest) và **trợ lý `dxos-tro-ly`** trong gói `dxos-cli`:
   tạo hồ sơ nháp, tải văn bản, đọc chữ đã che, nhờ mô hình cục bộ qua Ollama (mặc định `gemma4:e4b`, Apache-2.0) đề xuất cơ quan
-  ban hành, số ký hiệu, ngày, trích yếu; `thu-vuot-quyen` trình diễn lõi từ chối tác tử. Chưa có giao diện web riêng cho ứng dụng C.
+  ban hành, số ký hiệu, ngày, trích yếu; `thu-vuot-quyen` trình diễn lõi từ chối tác tử. Giao diện web `/apps/van-ban-den/`: nhãn
+  "Đề xuất của trợ lý AI", văn thư phải lưu xác nhận mới trình được, hộp việc của lãnh đạo.
 - README viết lại theo thứ tự vấn đề, ảnh chụp, điểm khác biệt, đối chiếu với đề, tự dựng; phần trạng thái từng mốc chuyển xuống cuối.
 - `docs/cach-lam-va-ai.md` (cách dự án được làm ra, phần dùng trợ lý AI) và `docs/viec-can-lam.md` (danh sách việc mở, để chuyển thành Issues).
 
