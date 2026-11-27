@@ -14,6 +14,8 @@ Cố ý **không** trả:
 
 Mỗi mục kèm ``signed`` (đã nằm trong một đầu cây đã ký) và ``anchored`` (đã nằm trong một đầu cây đã neo ra
 repo công khai). ``actor_ref`` là HMAC của ``sub``: cùng một người thì cùng mã, không lộ danh tính.
+``agent`` là nhãn của tác tử AI khi bước đó do tác tử làm (``agent_actors``, ``docs/tac-tu-ai.md``), không
+thì ``None``.
 """
 
 from dxos_core.records.service import Ctx, enforce_or_problem, fetch_record, load_target
@@ -28,7 +30,7 @@ _UPLOAD_TYPES = ("upload.staged", "object.clean", "object.infected", "object.rej
 _SEAL_TYPES = ("record.sealed", "record.revoked")
 
 _SQL = """
-SELECT idx, ts, type, actor_ref, about FROM (
+SELECT t.idx, t.ts, t.type, t.actor_ref, t.about, a.label AS agent FROM (
     SELECT e.idx, e.ts, e.type, e.actor_ref, 'record' AS about
       FROM ledger_entries e
      WHERE e.subject = $1::text AND e.type = ANY($2::text[])
@@ -47,7 +49,8 @@ SELECT idx, ts, type, actor_ref, about FROM (
       FROM ledger_entries e JOIN seals s ON e.subject = s.seal_id
      WHERE s.record_id = $1::uuid AND e.type = ANY($4::text[])
 ) t
-ORDER BY idx
+LEFT JOIN agent_actors a ON a.actor_ref = t.actor_ref
+ORDER BY t.idx
 LIMIT $5
 """
 
@@ -69,7 +72,7 @@ async def lineage(ctx: Ctx, app_id: str, col: str, rid: str) -> dict:
         seen.add(r["idx"])
         items.append({
             "idx": r["idx"], "ts": r["ts"], "type": r["type"], "about": r["about"],
-            "actor_ref": r["actor_ref"],
+            "actor_ref": r["actor_ref"], "agent": r["agent"],
             "signed": r["idx"] < signed_size,
             "anchored": r["idx"] < anchored_size,
         })

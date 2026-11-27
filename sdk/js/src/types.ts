@@ -84,6 +84,8 @@ export interface LineageItem {
   type: string
   about: 'record' | 'file' | 'seal'
   actor_ref: string | null
+  /** Nhãn của tác tử AI nếu bước này do tác tử làm (docs/tac-tu-ai.md), không thì null. */
+  agent: string | null
   signed: boolean
   anchored: boolean
 }

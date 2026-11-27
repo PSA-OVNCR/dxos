@@ -67,6 +67,9 @@ flowchart TB
 - **Chính sách sàn F1–F8** không manifest nào nới được: mọi tệp qua kiểm dịch; bản ghi đã niêm phong bất biến
   (trừ xóa trường PII có bằng chứng); mọi lần bị từ chối thành lá `policy.denied`; PII che mặc định; endpoint công khai chỉ trả trường
   `public`; không có API xóa hay sửa ledger; ClamAV/OpenBao/PDP lỗi thì từ chối.
+- **F9 (27/11/2026)**: danh tính mang vai trò `dxos-agent` là **tác tử AI**: không bao giờ là quản trị, không trình duyệt, không duyệt,
+  không rà hay xem bản rõ dữ liệu cá nhân, không thu hồi, không xóa dữ liệu cá nhân; nó chỉ đọc được chữ đã che
+  (`GET /api/v1/objects/{sha256}/text`). Chi tiết: [docs/tac-tu-ai.md](docs/tac-tu-ai.md).
 - **Guard** chỉ lấy từ danh mục chung của lõi (`attachments_clean`, `pii_reviewed`, `not_same_actor`, `role_in`,
   `field_required`, `record_not_sealed`, `assignee_is_caller`). Thêm guard mới là đổi lõi, và chỉ thêm guard **chung**.
 

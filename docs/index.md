@@ -30,6 +30,7 @@ nằm ở README và `docs/progress/` trong kho.
 - [Hướng dẫn manifest](manifest-guide.md).
 - [Dòng đời (phả hệ) của bản ghi dựng từ sổ cái](pha-he.md).
 - [Nhận dạng chữ (OCR) cho PDF scan](ocr.md).
+- [Tác tử AI bị lõi quản lý, ứng dụng C và trợ lý `dxos-tro-ly`](tac-tu-ai.md).
 - [Checklist cho người thử ngoài đội (AT-26)](at26-checklist.md).
 
 ## Vận hành

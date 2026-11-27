@@ -244,6 +244,8 @@ async def revoke(ctx: Ctx, app: str, col: str, rid: str, body: Any, if_match: st
     m, spec = await load_target(ctx, app, col)
     row = await fetch_record(ctx, m, col, rid)
     await enforce_or_problem(ctx, "read", m, col, row["owner_sub"], str(row["id"]))
+    await pdp.refuse_agent(ctx.conn, ctx.principal, m, action="revoke", subject=str(row["id"]),
+                           hmac_key=ctx.hmac_key)
     req = await ctx.conn.fetchrow("SELECT seal_id, app_version FROM core.seal_requests WHERE record_id=$1",
                                   row["id"])
     if req is not None:

@@ -14,7 +14,7 @@ import { SESSION_KEY } from '../src/vue/session'
 
 function item(over: Partial<LineageItem> = {}): LineageItem {
   return { idx: 3, ts: '2026-10-22T06:39:00Z', type: 'record.created', about: 'record',
-    actor_ref: 'abcdef0123456789', signed: true, anchored: false, ...over }
+    actor_ref: 'abcdef0123456789', agent: null, signed: true, anchored: false, ...over }
 }
 
 function lineage(items: LineageItem[], over: Partial<Lineage> = {}): Lineage {
@@ -113,6 +113,17 @@ describe('LineagePanel', () => {
     expect(client.lineage).toHaveBeenCalledTimes(2)
     expect(w.find('.dx-problem').exists()).toBe(false)
     expect(w.findAll('.dx-lineage-list li')).toHaveLength(1)
+  })
+
+  test('a step done by an AI agent names the agent instead of a person', async () => {
+    const client = fakeClient({ lineage: lineage([item({ agent: 'dxos-agent-tiep-nhan' }), item({ idx: 4 })]) })
+    const w = mountPanel(client)
+    await openPanel(w, client)
+    const rows = w.findAll('.dx-lineage-list li')
+    expect(rows[0]!.text()).toContain('trợ lý AI "dxos-agent-tiep-nhan"')
+    expect(rows[0]!.attributes('data-agent')).toBe('')
+    expect(rows[1]!.text()).toContain('người thực hiện #abcdef01')
+    expect(rows[1]!.attributes('data-agent')).toBeUndefined()
   })
 
   test('says so when empty', async () => {

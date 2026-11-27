@@ -23,6 +23,7 @@ DX-OS Trust Core tách phần dùng chung đó thành một lõi, và biến "ti
 |---|---|
 | **Người nhận giấy tờ** (không cần tài khoản) | Quét mã QR, chọn tệp đã nhận: trình duyệt tự băm tệp và báo **Hợp lệ** hay **Không khớp**. Tệp không rời khỏi máy |
 | **Tổ chức ban hành** | Soạn, trình duyệt, ban hành văn bản hoặc cấp chứng nhận theo lô; người tạo không tự duyệt được; dữ liệu cá nhân được dò và che |
+| **Trợ lý AI** (tác tử) | Tạo hồ sơ nháp văn bản đến, đọc chữ đã che, đề xuất trích yếu; không trình, không duyệt, không xem bản rõ |
 | **Lập trình viên** | Viết một ứng dụng mới bằng một tệp `manifest.yaml` + BPMN, **không sửa dòng nào của lõi** ([hướng dẫn 30 phút](docs/tutorial-app-30-phut.md)) |
 | **Bên giám sát độc lập (witness)** | Chạy `dxos-witness` trên máy riêng: phát hiện được cả khi quản trị viên viết lại toàn bộ nhật ký |
 
@@ -47,8 +48,11 @@ DX-OS Trust Core tách phần dùng chung đó thành một lõi, và biến "ti
 3. **Kiểm chứng ngoại tuyến.** Mỗi niêm phong có gói bằng chứng; `dxos-witness verify-bundle` kiểm bằng khóa công khai, không cần gọi máy chủ.
 4. **Bản scan cũng được dò dữ liệu cá nhân.** Trang không có lớp chữ được nhận dạng bằng OCR (Tesseract, chạy trong máy chủ,
    không gửi ra ngoài) rồi dò và che như PDF thường; OCR lỗi thì bản gốc giữ khóa chờ người rà ([docs/ocr.md](docs/ocr.md)).
-5. **Xóa dữ liệu cá nhân mà niêm phong vẫn hợp lệ.** Cam kết trong sổ cái có salt riêng từng bản ghi; xóa salt là cắt liên kết (`:erase-pii`).
-6. **Nói rõ giới hạn.** Root máy chủ, quản trị repo neo, watermark chỉ để răn đe, giá trị pháp lý của niêm phong: xem
+5. **AI làm thư ký, lõi giữ quyền quyết.** Trợ lý AI tạo hồ sơ nháp và điền thông tin văn bản đến từ chữ đã che dữ liệu cá nhân;
+   lõi chặn mọi lần nó định trình, duyệt hay xem bản rõ, kể cả khi bị một dòng *prompt injection* trong văn bản lừa
+   ([docs/tac-tu-ai.md](docs/tac-tu-ai.md)).
+6. **Xóa dữ liệu cá nhân mà niêm phong vẫn hợp lệ.** Cam kết trong sổ cái có salt riêng từng bản ghi; xóa salt là cắt liên kết (`:erase-pii`).
+7. **Nói rõ giới hạn.** Root máy chủ, quản trị repo neo, watermark chỉ để răn đe, giá trị pháp lý của niêm phong: xem
    [ARCHITECTURE.md](ARCHITECTURE.md) và [docs/legal-mapping.md](docs/legal-mapping.md).
 
 ## Đối chiếu với đề DX-OS Open-Core
@@ -59,9 +63,10 @@ DX-OS Trust Core tách phần dùng chung đó thành một lõi, và biến "ti
 | Dữ liệu có cấu trúc và phi cấu trúc | PostgreSQL + Records API sinh từ manifest; SeaweedFS, định danh tệp theo SHA-256 |
 | Động cơ luồng công việc | Flowable BPMN, lõi làm trung gian (guard, bốn mắt) |
 | Két sắt mật mã, trạm kiểm dịch, che PII, kiểm toán bất biến | OpenBao (khóa không xuất được), ClamAV trước khi lưu, PDP che PII mặc định, sổ cái Merkle |
-| Tầng 2, không gian [P] | App A "Phòng hồ sơ số", App B "Chứng nhận số" |
+| Tầng 2, không gian [P] | App A "Phòng hồ sơ số", App B "Chứng nhận số", App C "Tiếp nhận văn bản đến" |
 | Tầng 2, không gian [D]: "Cổng đối soát sổ cái mật mã bất biến", "Phòng đọc ảo bảo mật" | Cổng đối soát `/apps/verify/`; Secure Viewer (ảnh từng trang, chỉ RAM) |
 | Tầng 2, không gian [I]: "Động cơ nhận dạng và bóc tách văn bản (OCR)" | Bản scan được nhận dạng chữ bằng Tesseract rồi dò và che dữ liệu cá nhân; người rà vẫn quyết ([docs/ocr.md](docs/ocr.md)) |
+| Tầng 2, không gian [I]: "Cổng quản trị và giám sát các tác tử trí tuệ nhân tạo" | Tác tử AI là danh tính bị lõi giới hạn cứng (F9): chỉ tạo nháp và đọc chữ đã che, không quyết; ứng dụng C và trợ lý `dxos-tro-ly` dùng Gemma 4 chạy cục bộ ([docs/tac-tu-ai.md](docs/tac-tu-ai.md)) |
 | Nguyên lý (iii): phả hệ, nguồn gốc | Dòng đời từng bản ghi dựng từ sổ cái ([docs/pha-he.md](docs/pha-he.md)) |
 | Nguyên lý (iv): Zero-Trust + vận hành bằng mã | 9 mạng Docker phân vùng kiểm bằng `make netcheck`; triển khai chỉ nhận tag đã ký, tự quay lui; sao lưu mã hóa |
 

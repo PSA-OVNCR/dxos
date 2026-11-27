@@ -10,7 +10,7 @@ from helpers.flow import headers_for
 pytestmark = pytest.mark.integration
 
 URL_T = "/api/v1/apps/test-app/collections/item/records"
-KEYS = {"idx", "ts", "type", "about", "actor_ref", "signed", "anchored"}
+KEYS = {"idx", "ts", "type", "about", "actor_ref", "agent", "signed", "anchored"}
 
 
 @pytest.fixture

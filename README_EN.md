@@ -36,9 +36,12 @@ Screenshots are from the real-browser run of 22 Oct 2026 against real services; 
 4. **Personal data can be erased while the seal stays valid** (per-record salted commitments; `:erase-pii`).
 5. **Scanned PDFs are checked too**: pages without a text layer are OCR-ed with Tesseract on the server (nothing leaves it),
    then detected and redacted like any PDF; if OCR fails the original stays locked for a human reviewer ([docs/ocr.md](docs/ocr.md), Vietnamese).
-6. **Record lineage straight from the ledger**: created, uploaded, quarantined, approved, sealed, each step marked as logged,
+6. **AI drafts, the core decides**: an AI agent is an identity with hard limits (floor policy F9). It drafts incoming-document
+   records from text with personal data already masked, and the core refuses every attempt to submit, approve or reveal, even if
+   the model was tricked by a prompt injection inside the document ([docs/tac-tu-ai.md](docs/tac-tu-ai.md), Vietnamese).
+7. **Record lineage straight from the ledger**: created, uploaded, quarantined, approved, sealed, each step marked as logged,
    signed or publicly anchored ([docs/pha-he.md](docs/pha-he.md), Vietnamese).
-7. **Stated limits**: server root, anchor-repository admins, the watermark being a deterrent only, the legal nature of the seal.
+8. **Stated limits**: server root, anchor-repository admins, the watermark being a deterrent only, the legal nature of the seal.
 
 How the project was built, including the use of an AI assistant: [docs/cach-lam-va-ai.md](docs/cach-lam-va-ai.md) (Vietnamese).
 Open tasks, including ones an outside contributor can pick up: [docs/viec-can-lam.md](docs/viec-can-lam.md) (Vietnamese).

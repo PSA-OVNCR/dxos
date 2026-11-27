@@ -27,6 +27,8 @@ Danh sách này gom các việc còn mở từ `docs/progress/2026-10-21-tong-ke
 | Nối repo neo thật, đặt `VITE_ANCHOR_RAW_BASE`; ảnh AT-18 (force-push bị từ chối); OpenTimestamps trên VPS | V34, V13, V32 |
 | Bật GitHub Pages cho `docs/`, đặt chủ đề repo | V38 |
 | Chạy khối "Dòng đời của bản ghi" (`docs/pha-he.md`) trên trình duyệt thật và thêm vào bộ Playwright live | mới |
+| Tạo vai trò `dxos-agent` và client `dxos-agent-tiep-nhan` trong Keycloak, cài ứng dụng C, chạy `dxos-tro-ly` với một văn bản đến thật (`docs/tac-tu-ai.md`, mục Cài đặt) | mới |
+| Giao diện web cho ứng dụng C "Tiếp nhận văn bản đến" (danh sách hồ sơ nháp của trợ lý, sửa, trình, chỉ đạo) | mới |
 | Dựng lại image `trust-core` (có Tesseract), tải một bản scan thật nhiều trang, đo thời gian OCR (`docs/ocr.md`) | mới |
 | Quay video dự phòng, tập demo | V47, V48 |
 | Đóng băng `1.0.0`, gắn tag ký, gửi bài | V50 |

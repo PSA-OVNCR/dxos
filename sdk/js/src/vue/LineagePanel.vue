@@ -50,6 +50,7 @@ watch(() => [props.record.id, props.record.version, props.record.seal_state], ()
 })
 
 function actor(item: LineageItem): string {
+  if (item.agent) return `trợ lý AI "${item.agent}"`
   return item.actor_ref ? `người thực hiện #${item.actor_ref.slice(0, 8)}` : 'hệ thống'
 }
 </script>
@@ -65,7 +66,7 @@ function actor(item: LineageItem): string {
         ra repo công khai ngoài máy chủ, nên người vận hành không sửa lại được mà không bị phát hiện.
       </p>
       <ol class="dx-lineage-list">
-        <li v-for="item in data.items" :key="item.idx" :data-type="item.type">
+        <li v-for="item in data.items" :key="item.idx" :data-type="item.type" :data-agent="item.agent ? '' : undefined">
           <p><strong>{{ lineageLabel(item.type) }}</strong></p>
           <p class="dx-meta">
             {{ formatVn(item.ts) }} · {{ actor(item) }} · mục sổ cái số {{ item.idx }} ·

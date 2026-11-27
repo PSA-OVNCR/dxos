@@ -138,6 +138,17 @@ Digest được ghim trong `deploy/` bằng `make pin-images`; cột "Digest" c�
 | BusyBox | `busybox:1.37` | GPL-2.0-only | Công cụ (probe mạng, AT-01) | `sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e` | Chưa |
 | Python | `python:3.12-slim` | PSF-2.0 (+ Debian) | Image nền: `core/Dockerfile` (trust-core-api, trust-core-worker), `fake-av` | `sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1` | Chưa |
 
+## Mô hình AI và dịch vụ suy luận (chạy độc lập, không nằm trong kho mã)
+Trợ lý `dxos-tro-ly` (`docs/tac-tu-ai.md`) gọi một mô hình qua HTTP. Cả dịch vụ suy luận lẫn trọng số mô hình đều do người vận hành
+tự cài, không nhúng và không phân phối kèm kho này (giải đáp G2, G4, G6 của BTC). Bảng ghi mặc định của dự án để kê khai minh bạch.
+
+| Thành phần | Phiên bản đã thử | Giấy phép | Cách dùng | Đã kiểm chứng |
+|---|---|---|---|---|
+| Ollama | 0.32.5 | MIT | Dịch vụ độc lập phục vụ mô hình (`/api/chat`) | Có (27/11/2026, kho `ollama/ollama`, tệp `LICENSE`) |
+| Gemma 4 (`gemma4:e4b`) | bản trên thư viện Ollama, kéo 08/2026 | Apache-2.0 | Trọng số mô hình mặc định của trợ lý; người vận hành tự tải (`ollama pull`) | Có (27/11/2026, thông báo của Google Open Source Blog 03/2026: Gemma 4 phát hành theo Apache-2.0) |
+
+Không dùng mô hình có giấy phép riêng không được OSI công nhận (Llama, Gemma 1–3) làm mặc định.
+
 ## Image của dự án (phát hành trên GHCR)
 Image do workflow `release` build từ `core/Dockerfile` ở commit của tag và đẩy lên GHCR (Plan 02 Task 15). Image nền và
 gói bên trong đã liệt kê ở hai bảng trên (Python `python:3.12-slim`, git, openssh-client, tzdata, các thư viện của

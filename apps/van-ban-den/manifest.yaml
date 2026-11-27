@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 PSA_OVNCR
+# SPDX-License-Identifier: Apache-2.0
+# Ứng dụng C "Tiếp nhận văn bản đến" 1.0.0 (docs/tac-tu-ai.md): văn bản đến (thường là bản scan) được trợ lý AI
+# tạo hồ sơ nháp và điền sẵn thông tin từ chữ ĐÃ CHE dữ liệu cá nhân; văn thư sửa và trình, lãnh đạo cho ý kiến chỉ
+# đạo. Lõi ép chính sách sàn F9: trợ lý (vai trò dxos-agent) không trình, không duyệt, không xem bản rõ. Cài bằng
+# manifest này, không sửa dòng nào của core/ (P1).
+apiVersion: dxos/v1
+app: { id: van-ban-den, version: 1.0.0, name: "Tiếp nhận văn bản đến", spaces: [P, I] }
+roles: [van_thu, lanh_dao, tro_ly_ai]
+collections:
+  van_ban_den:
+    fields:
+      so_den:           { type: sequence, format: "{n}/VBĐ", reset: yearly, public: true, label: "Số đến" }
+      co_quan_ban_hanh: { type: string, public: true, label: "Cơ quan ban hành" }
+      so_ky_hieu:       { type: string, public: true, label: "Số, ký hiệu văn bản" }
+      ngay_van_ban:     { type: date, label: "Ngày văn bản" }
+      trich_yeu:        { type: string, label: "Trích yếu nội dung" }
+      ghi_chu_tro_ly:   { type: string, label: "Ghi chú của trợ lý AI (đề xuất, chưa được người xác nhận)" }
+    attachments: { kinds: [pdf], max_mb: 15, min: 1 }
+    access:
+      read:   [owner, role:van_thu, role:lanh_dao]
+      create: [role:van_thu, role:tro_ly_ai]
+      update: [owner, role:van_thu]
+policies:
+  pii:  { reveal_roles: [van_thu, lanh_dao], document_detect: [CCCD, PHONE, BANK_ACCOUNT], erase_roles: [van_thu] }
+  # Niêm phong làm biên nhận "đã vào sổ": người gửi đối chiếu được văn bản họ gửi đã được tiếp nhận nguyên vẹn.
+  seal:
+    on_event: "process.completed:approved"
+    target: [record, attachments]
+    public_fields: [so_den, co_quan_ban_hanh, so_ky_hieu]
+    revoke_roles: [lanh_dao]
+  verify: { public: true, require_file: true }
+workflow:
+  bpmn: bpmn/vao-so.bpmn
+  tasks:
+    # Văn thư trình (workflow:start) sau khi đã sửa đề xuất của trợ lý; lãnh đạo cho ý kiến chỉ đạo.
+    chi_dao: { role: lanh_dao, guards: [attachments_clean, pii_reviewed, "field_required:trich_yeu", "field_required:co_quan_ban_hanh"] }

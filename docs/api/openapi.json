@@ -1527,6 +1527,47 @@
         ]
       }
     },
+    "/api/v1/objects/{sha256}/text": {
+      "get": {
+        "description": "Chữ của tệp CLEAN, **đã che dữ liệu cá nhân** (``pii.masked_text``, ``docs/tac-tu-ai.md``): đường để\ntác tử AI đọc văn bản mà không bao giờ thấy bản rõ. Cần ``read`` một bản ghi tham chiếu tệp, như\n``variant=redacted``; không cần ``reveal_pii`` vì chữ luôn bị che. Tối đa 20 trang đầu; trang scan được\nOCR nếu lõi bật OCR. Mỗi lần đọc ghi lá ``object.read`` kèm ``variant: text``.",
+        "operationId": "get_object_text_api_v1_objects__sha256__text_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "title": "Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Object Text",
+        "tags": [
+          "objects"
+        ]
+      }
+    },
     "/api/v1/uploads/{upload_id}": {
       "get": {
         "operationId": "get_upload_api_v1_uploads__upload_id__get",
