@@ -10,13 +10,13 @@ import { formatVn, type AttachmentItem, type DxRecord } from 'dxos-sdk-js'
 import { LineagePanel, PiiFileStatus, PiiPanel, ProblemMessage, RecordForm, SealPanel, useSession } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
 import XacThucDen from '../components/XacThucDen.vue'
-import { AI_NOTE, APP, COL } from '../session'
+import { AI_NOTE, APP, COL, ordered } from '../session'
 
 const props = defineProps<{ id: string }>()
 const { client, view } = useSession()
 const col = computed(() => view.value!.collections[COL]!)
 const editable = computed(() => {
-  const fields = Object.fromEntries(Object.entries(col.value.fields).filter(([name]) => name !== AI_NOTE))
+  const fields = Object.fromEntries(ordered(Object.entries(col.value.fields)).filter(([name]) => name !== AI_NOTE))
   return { ...col.value, fields }
 })
 const record = ref<DxRecord | null>(null)

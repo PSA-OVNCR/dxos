@@ -150,3 +150,12 @@ test('the leader sees the proposed recipient and deadline and can open the recor
   expect(item.text()).toContain('Hạn: 05/12/2026')
   expect(item.find('a').attributes('href')).toBe('/ho-so/r1')
 })
+
+test('the form follows the manifest order even though the core serves keys sorted by length (JSONB)', async () => {
+  const fields = VIEW.collections[COL]!.fields
+  const byLength = Object.fromEntries(Object.entries(fields).sort(([a], [b]) => a.length - b.length || a.localeCompare(b)))
+  const view = { ...VIEW, collections: { [COL]: { ...VIEW.collections[COL]!, fields: byLength } } } as ManifestView
+  const w = await mountApp(['van_thu'], fakeClient({ manifest: view, get: withLink(SEAL), attachments: [] }), '/ho-so/r1')
+  const names = w.findAll('form input').map((i) => i.attributes('name')).filter((n) => n && n in fields)
+  expect(names).toEqual(['co_quan_ban_hanh', 'so_ky_hieu', 'ngay_van_ban', 'trich_yeu', LINK_FIELD, 'don_vi_nhan', 'han_giai_quyet'])
+})

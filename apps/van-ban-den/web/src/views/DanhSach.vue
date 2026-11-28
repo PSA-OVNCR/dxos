@@ -10,12 +10,13 @@ import { ProblemMessage, useSession } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { LINK_FIELD } from '../doiSoat'
-import { AI_NOTE, APP, COL } from '../session'
+import { AI_NOTE, APP, COL, ordered } from '../session'
 import { fromAi, statusOf as status } from '../status'
 
 const { client, view } = useSession()
 const col = computed(() => view.value!.collections[COL]!)
-const columns = computed(() => Object.entries(col.value.fields).filter(([name, f]) => !f.pii && name !== AI_NOTE && name !== LINK_FIELD))
+const columns = computed(() => ordered(Object.entries(col.value.fields))
+  .filter(([name, f]) => !f.pii && name !== AI_NOTE && name !== LINK_FIELD))
 const rows = ref<DxRecord[]>([])
 const error = ref<unknown>(null)
 const ready = ref(false)
