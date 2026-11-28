@@ -4,73 +4,107 @@ SPDX-License-Identifier: Apache-2.0
 */
 /* Không dùng style nội tuyến: CSP style-src 'self'.
    Giao diện chung của các ứng dụng Tầng 2 và trang quản trị. Ba bộ màu theo thuộc tính data-theme trên <html>
-   (ThemeSwitcher, theme.ts): "hong" (mặc định, trắng và đỏ mận), "xanh", "toi". Tên biến cũ (--bg, --card, --fg,
+   (ThemeSwitcher, theme.ts): "hong" (mặc định), "xanh", "den" (trắng đen), "toi". Tên biến cũ (--bg, --card, --fg,
    --muted, --line, --accent, --accent-fg, --bad, --bad-bg) giữ nguyên vì CSS riêng của từng ứng dụng dùng chúng. */
 
+/* Bốn giao diện theo 3 tone 60-30-10: màu nền chiếm phần lớn, chữ, rồi một màu chủ đạo cho nút và menu.
+   Màu nhấn không đủ tương phản cho chữ (hồng san hô #F43F5E, xanh cổ vịt #0D9488, vàng đồng #CA8A04) chỉ dùng cho
+   đồ họa: logo, vạch đánh dấu mục menu đang mở. */
 :root,
 :root[data-theme="hong"] {
-  --bg: #f6f3f5;
+  --bg: #fdf2f8;
   --card: #ffffff;
-  --fg: #23191f;
-  --muted: #625760;
-  --line: #e6d7df;
-  --accent: #a3214e;
-  --accent-dark: #851a3f;
+  --fg: #27272a;
+  --muted: #52525b;
+  --line: #f3d6e2;
+  --accent: #be185d;
+  --accent-dark: #9d174d;
   --accent-fg: #ffffff;
-  --tint: #fbeaf0;
-  --brand-ink: #851a3f;
-  --nav-bg: #a3214e;
+  --btn: #db2777;
+  --btn-hover: #be185d;
+  --tint: #fff1f2;
+  --brand-ink: #4c0519;
+  --nav-bg: #db2777;
   --nav-ink: #ffffff;
-  --nav-mark: #ffd35c;
-  --logo-bg: #a3214e;
-  --logo-check: #ffd35c;
-  --thead: #fbf1f5;
+  --nav-mark: #ffffff;
+  --logo-bg: #f43f5e;
+  --logo-check: #ffffff;
+  --thead: #fff1f2;
   --bad: #a31524;
   --bad-bg: #fbe3e6;
-  --shadow: 0 1px 2px rgba(60, 20, 40, 0.06);
+  --shadow: 0 1px 2px rgba(76, 5, 25, 0.06);
   color-scheme: light;
 }
 
 :root[data-theme="xanh"] {
-  --bg: #f2f5fa;
+  --bg: #f8fafc;
   --card: #ffffff;
-  --fg: #1a2333;
-  --muted: #5a6478;
-  --line: #d9e0ea;
-  --accent: #1f4fbf;
-  --accent-dark: #163a91;
+  --fg: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
   --accent-fg: #ffffff;
-  --tint: #e8effc;
-  --brand-ink: #0b2e6f;
-  --nav-bg: #163a91;
+  --btn: #2563eb;
+  --btn-hover: #1d4ed8;
+  --tint: #eff6ff;
+  --brand-ink: #0f172a;
+  --nav-bg: #2563eb;
   --nav-ink: #ffffff;
-  --nav-mark: #ffcf4a;
-  --logo-bg: #0b2e6f;
-  --logo-check: #ffcf4a;
-  --thead: #f0f4fb;
+  --nav-mark: #ffffff;
+  --logo-bg: #0d9488;
+  --logo-check: #ffffff;
+  --thead: #f1f5f9;
   --bad: #a31524;
   --bad-bg: #fbe3e6;
-  --shadow: 0 1px 2px rgba(20, 30, 60, 0.06);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  color-scheme: light;
+}
+
+:root[data-theme="den"] {
+  --bg: #fafafa;
+  --card: #ffffff;
+  --fg: #18181b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --accent: #18181b;
+  --accent-dark: #000000;
+  --accent-fg: #ffffff;
+  --btn: #000000;
+  --btn-hover: #27272a;
+  --tint: #f4f4f5;
+  --brand-ink: #18181b;
+  --nav-bg: #18181b;
+  --nav-ink: #ffffff;
+  --nav-mark: #ca8a04;
+  --logo-bg: #18181b;
+  --logo-check: #ca8a04;
+  --thead: #f4f4f5;
+  --bad: #a31524;
+  --bad-bg: #fbe3e6;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   color-scheme: light;
 }
 
 :root[data-theme="toi"] {
-  --bg: #14161c;
-  --card: #1d2029;
-  --fg: #eceef4;
-  --muted: #a8aec0;
-  --line: #333847;
-  --accent: #f4a3c0;
-  --accent-dark: #f7bdd2;
-  --accent-fg: #1a1016;
-  --tint: #2c2129;
-  --brand-ink: #f7bdd2;
-  --nav-bg: #25202a;
-  --nav-ink: #f1e7ec;
-  --nav-mark: #f4a3c0;
-  --logo-bg: #a3214e;
-  --logo-check: #ffd35c;
-  --thead: #232631;
+  --bg: #09090b;
+  --card: #18181b;
+  --fg: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: #3f3f46;
+  --accent: #ffffff;
+  --accent-dark: #e4e4e7;
+  --accent-fg: #09090b;
+  --btn: #ffffff;
+  --btn-hover: #e4e4e7;
+  --tint: #27272a;
+  --brand-ink: #ffffff;
+  --nav-bg: #18181b;
+  --nav-ink: #f4f4f5;
+  --nav-mark: #ca8a04;
+  --logo-bg: #27272a;
+  --logo-check: #ca8a04;
+  --thead: #27272a;
   --bad: #ff9aa5;
   --bad-bg: #3a1419;
   --shadow: none;
@@ -164,9 +198,10 @@ a:hover { color: var(--accent-dark); }
 .dx-theme-opt:has(input:checked) { background: var(--card); color: var(--accent); font-weight: 700; box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 .dx-theme-opt:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 1px; }
 .dx-theme-dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.15); }
-[data-theme-opt="hong"] .dx-theme-dot { background: #a3214e; }
-[data-theme-opt="xanh"] .dx-theme-dot { background: #1f4fbf; }
-[data-theme-opt="toi"] .dx-theme-dot { background: #25202a; }
+[data-theme-opt="hong"] .dx-theme-dot { background: #db2777; }
+[data-theme-opt="xanh"] .dx-theme-dot { background: #2563eb; }
+[data-theme-opt="den"] .dx-theme-dot { background: linear-gradient(90deg, #000000 50%, #ffffff 50%); }
+[data-theme-opt="toi"] .dx-theme-dot { background: #09090b; border-color: #a1a1aa; }
 
 /* Menu: dải màu chính, mục đang mở có gạch dưới. */
 .dx-nav { background: var(--nav-bg); }
@@ -205,9 +240,9 @@ button, .dx-button {
   gap: 0.35rem;
   min-height: 2.35rem;
   padding: 0.4rem 1rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--btn);
   border-radius: 6px;
-  background: var(--accent);
+  background: var(--btn);
   color: var(--accent-fg);
   font: inherit;
   font-weight: 700;
@@ -215,9 +250,9 @@ button, .dx-button {
   text-decoration: none;
   cursor: pointer;
 }
-button:hover, .dx-button:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--accent-fg); }
+button:hover, .dx-button:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--accent-fg); }
 button[disabled] { opacity: 0.55; cursor: not-allowed; }
-button.dx-secondary, .dx-secondary { background: var(--card); color: var(--accent); }
+button.dx-secondary, .dx-secondary { background: var(--card); border-color: var(--accent); color: var(--accent); }
 button.dx-secondary:hover, .dx-secondary:hover { background: var(--tint); color: var(--accent-dark); }
 
 /* ---------------------------------------------------------------- ô nhập */
@@ -363,7 +398,7 @@ ul.dx-files, ul.dx-tasks { list-style: none; padding: 0; margin: 0.75rem 0; }
   margin: 1rem 0;
   padding: 1rem 1.2rem;
   border: 1px solid var(--line);
-  border-top: 4px solid var(--accent);
+  border-top: 4px solid var(--btn);
   border-radius: 8px;
   background: var(--card);
   box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.25);

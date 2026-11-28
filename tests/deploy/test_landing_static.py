@@ -115,8 +115,9 @@ def test_search_box_opens_the_verify_portal_with_the_seal_id_in_the_fragment():
 
 
 def test_css_respects_dark_mode_and_reduced_motion():
-    # Ba giao diện màu theo data-theme (Hồng mặc định, Xanh, Tối), cùng khóa sessionStorage với các ứng dụng.
-    for theme in ("hong", "xanh", "toi"):
+    # Bốn giao diện màu theo data-theme (Hồng mặc định, Xanh, Trắng đen, Tối), cùng khóa sessionStorage
+    # với các ứng dụng.
+    for theme in ("hong", "xanh", "den", "toi"):
         assert f':root[data-theme="{theme}"]' in CSS, theme
         assert f'value="{theme}"' in HTML, theme
     assert 'var THEME_KEY = "dxos-theme";' in JS

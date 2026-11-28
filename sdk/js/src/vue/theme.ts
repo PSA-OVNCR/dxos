@@ -1,16 +1,17 @@
 // SPDX-FileCopyrightText: 2026 PSA_OVNCR
 // SPDX-License-Identifier: Apache-2.0
-// Giao diện màu (Hồng mặc định, Xanh, Tối): đặt thuộc tính data-theme trên <html>; style.css đổi bộ màu theo nó.
+// Giao diện màu (Hồng mặc định, Xanh, Trắng đen, Tối): đặt thuộc tính data-theme trên <html>; style.css đổi bộ màu theo nó.
 // Lựa chọn chỉ lưu trong sessionStorage (khóa "dxos-theme"), như mọi trạng thái web của dự án
 // (tests/repo/test_web_hygiene.py cấm lưu lâu dài trên máy người dùng): giữ khi đi từ trang chủ "/" sang các ứng dụng
 // trong cùng tab (cùng origin, deploy/landing/landing.js dùng cùng khóa), tab mới trở về mặc định. Không đọc/ghi được
 // sessionStorage (chính sách trình duyệt) thì vẫn đổi được trên trang đang mở.
 
-export type ThemeId = 'hong' | 'xanh' | 'toi'
+export type ThemeId = 'hong' | 'xanh' | 'den' | 'toi'
 
 export const THEMES: ReadonlyArray<{ id: ThemeId; label: string }> = [
   { id: 'hong', label: 'Hồng' },
   { id: 'xanh', label: 'Xanh' },
+  { id: 'den', label: 'Trắng đen' },
   { id: 'toi', label: 'Tối' },
 ]
 

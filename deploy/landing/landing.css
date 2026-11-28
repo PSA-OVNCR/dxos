@@ -6,110 +6,168 @@ SPDX-License-Identifier: Apache-2.0
    Bố cục kiểu cổng thông tin của cơ quan, tổ chức Việt Nam: dải trên, đầu trang có logo và tên hai dòng, thanh menu,
    banner tra cứu, ô ứng dụng, sổ cái, quy trình, chân trang. Ba bộ màu theo data-theme trên <html> (landing.js),
    dùng chung khóa sessionStorage "dxos-theme" và cùng bảng màu với các ứng dụng (sdk/js/src/style.css):
-   "hong" (mặc định, trắng và đỏ mận), "xanh", "toi". Phông Roboto/Arial như các cổng thông tin trong nước. */
+   "hong" (mặc định), "xanh", "den" (trắng đen), "toi". Phông Roboto/Arial như các cổng thông tin trong nước. */
 
+/* Bốn giao diện theo 3 tone 60-30-10 (nền, chữ, màu chủ đạo cho nút và menu). Màu nhấn không đủ tương phản cho
+   chữ (hồng san hô #F43F5E, xanh cổ vịt #0D9488, vàng đồng #CA8A04) chỉ dùng cho đồ họa: logo, vạch menu. */
 :root,
 :root[data-theme="hong"] {
-  --bg: #f6f3f5;
+  --bg: #ffffff;
+  --alt: #fff1f2;
   --surface: #ffffff;
-  --ink: #23191f;
-  --muted: #625760;
-  --line: #e6d7df;
-  --primary: #a3214e;
-  --primary-dark: #851a3f;
+  --ink: #27272a;
+  --muted: #52525b;
+  --line: #f3d6e2;
+  --primary: #be185d;
+  --primary-dark: #9d174d;
+  --btn: #db2777;
+  --btn-hover: #be185d;
   --on-primary: #ffffff;
-  --tint: #fbeaf0;
-  --brand-ink: #851a3f;
-  --topbar-bg: #851a3f;
-  --topbar-ink: #fbe3ec;
-  --nav-bg: #a3214e;
+  --tint: #fff1f2;
+  --brand-ink: #4c0519;
+  --topbar-bg: #4c0519;
+  --topbar-ink: #ffe4e6;
+  --nav-bg: #db2777;
   --nav-ink: #ffffff;
-  --nav-mark: #ffd35c;
-  --banner-bg: #fbeaf0;
-  --banner-ink: #851a3f;
-  --banner-lead: #3f2c36;
-  --banner-hint: #625760;
+  --nav-mark: #ffffff;
+  --banner-bg: #fdf2f8;
+  --banner-ink: #4c0519;
+  --banner-lead: #27272a;
+  --banner-hint: #52525b;
   --banner-error: #a31524;
-  --banner-deco: rgba(163, 33, 78, 0.07);
-  --foot-bg: #851a3f;
-  --foot-ink: #f6dbe5;
-  --foot-dim: #ecc3d3;
-  --logo-bg: #a3214e;
-  --logo-check: #ffd35c;
+  --banner-deco: rgba(244, 63, 94, 0.08);
+  --foot-bg: #4c0519;
+  --foot-ink: #ffe4e6;
+  --foot-dim: #fda4af;
+  --logo-bg: #f43f5e;
+  --logo-check: #ffffff;
   --ok: #17663a;
   --ok-bg: #ddf3e4;
   --wait: #7a4b00;
   --wait-bg: #fdf0d2;
   --bad: #a31524;
   --bad-bg: #fbe3e6;
-  --dark-focus: #ffd35c;
+  --dark-focus: #ffffff;
   color-scheme: light;
 }
 
 :root[data-theme="xanh"] {
-  --bg: #f2f5fa;
+  --bg: #ffffff;
+  --alt: #f8fafc;
   --surface: #ffffff;
-  --ink: #1a2333;
-  --muted: #5a6478;
-  --line: #d9e0ea;
-  --primary: #1f4fbf;
-  --primary-dark: #163a91;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --btn: #2563eb;
+  --btn-hover: #1d4ed8;
   --on-primary: #ffffff;
-  --tint: #e8effc;
-  --brand-ink: #0b2e6f;
-  --topbar-bg: #082456;
-  --topbar-ink: #c9d5ee;
-  --nav-bg: #163a91;
+  --tint: #eff6ff;
+  --brand-ink: #0f172a;
+  --topbar-bg: #0f172a;
+  --topbar-ink: #cbd5e1;
+  --nav-bg: #2563eb;
   --nav-ink: #ffffff;
-  --nav-mark: #ffcf4a;
-  --banner-bg: #0b2e6f;
-  --banner-ink: #ffffff;
-  --banner-lead: #d4def2;
-  --banner-hint: #b9c7e4;
-  --banner-error: #ffcf4a;
-  --banner-deco: rgba(255, 255, 255, 0.07);
-  --foot-bg: #082456;
-  --foot-ink: #c9d5ee;
-  --foot-dim: #9fb0d3;
-  --logo-bg: #0b2e6f;
-  --logo-check: #ffcf4a;
-  --dark-focus: #ffcf4a;
+  --nav-mark: #ffffff;
+  --banner-bg: #f8fafc;
+  --banner-ink: #0f172a;
+  --banner-lead: #334155;
+  --banner-hint: #475569;
+  --banner-error: #a31524;
+  --banner-deco: rgba(13, 148, 136, 0.08);
+  --foot-bg: #0f172a;
+  --foot-ink: #cbd5e1;
+  --foot-dim: #94a3b8;
+  --logo-bg: #0d9488;
+  --logo-check: #ffffff;
+  --ok: #17663a;
+  --ok-bg: #ddf3e4;
+  --wait: #7a4b00;
+  --wait-bg: #fdf0d2;
+  --bad: #a31524;
+  --bad-bg: #fbe3e6;
+  --dark-focus: #ffffff;
+  color-scheme: light;
+}
+
+:root[data-theme="den"] {
+  --bg: #fafafa;
+  --alt: #f4f4f5;
+  --surface: #ffffff;
+  --ink: #18181b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --primary: #18181b;
+  --primary-dark: #000000;
+  --btn: #000000;
+  --btn-hover: #27272a;
+  --on-primary: #ffffff;
+  --tint: #f4f4f5;
+  --brand-ink: #18181b;
+  --topbar-bg: #000000;
+  --topbar-ink: #e4e4e7;
+  --nav-bg: #18181b;
+  --nav-ink: #ffffff;
+  --nav-mark: #ca8a04;
+  --banner-bg: #f4f4f5;
+  --banner-ink: #18181b;
+  --banner-lead: #3f3f46;
+  --banner-hint: #52525b;
+  --banner-error: #a31524;
+  --banner-deco: rgba(202, 138, 4, 0.08);
+  --foot-bg: #18181b;
+  --foot-ink: #e4e4e7;
+  --foot-dim: #a1a1aa;
+  --logo-bg: #18181b;
+  --logo-check: #ca8a04;
+  --ok: #17663a;
+  --ok-bg: #ddf3e4;
+  --wait: #7a4b00;
+  --wait-bg: #fdf0d2;
+  --bad: #a31524;
+  --bad-bg: #fbe3e6;
+  --dark-focus: #ca8a04;
+  color-scheme: light;
 }
 
 :root[data-theme="toi"] {
-  --bg: #14161c;
-  --surface: #1d2029;
-  --ink: #eceef4;
-  --muted: #a8aec0;
-  --line: #333847;
-  --primary: #f4a3c0;
-  --primary-dark: #f7bdd2;
-  --on-primary: #1a1016;
-  --tint: #2c2129;
-  --brand-ink: #f7bdd2;
-  --topbar-bg: #0e0f13;
-  --topbar-ink: #c9cbd6;
-  --nav-bg: #25202a;
-  --nav-ink: #f1e7ec;
-  --nav-mark: #f4a3c0;
-  --banner-bg: #1b1620;
+  --bg: #09090b;
+  --alt: #18181b;
+  --surface: #18181b;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: #3f3f46;
+  --primary: #ffffff;
+  --primary-dark: #e4e4e7;
+  --btn: #ffffff;
+  --btn-hover: #e4e4e7;
+  --on-primary: #09090b;
+  --tint: #27272a;
+  --brand-ink: #ffffff;
+  --topbar-bg: #000000;
+  --topbar-ink: #d4d4d8;
+  --nav-bg: #18181b;
+  --nav-ink: #f4f4f5;
+  --nav-mark: #ca8a04;
+  --banner-bg: #18181b;
   --banner-ink: #ffffff;
-  --banner-lead: #d6d0da;
-  --banner-hint: #a8aec0;
+  --banner-lead: #d4d4d8;
+  --banner-hint: #a1a1aa;
   --banner-error: #ff9aa5;
-  --banner-deco: rgba(244, 163, 192, 0.06);
-  --foot-bg: #0e0f13;
-  --foot-ink: #c9cbd6;
-  --foot-dim: #9a9eae;
-  --logo-bg: #a3214e;
-  --logo-check: #ffd35c;
+  --banner-deco: rgba(202, 138, 4, 0.07);
+  --foot-bg: #000000;
+  --foot-ink: #d4d4d8;
+  --foot-dim: #a1a1aa;
+  --logo-bg: #27272a;
+  --logo-check: #ca8a04;
   --ok: #8fe0ad;
   --ok-bg: #12301f;
   --wait: #f3c969;
   --wait-bg: #3a2c0b;
   --bad: #ff9aa5;
   --bad-bg: #3a1419;
-  --dark-focus: #f4a3c0;
+  --dark-focus: #ca8a04;
   color-scheme: dark;
 }
 
@@ -210,12 +268,13 @@ input:focus-visible {
   cursor: pointer;
 }
 .theme input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
-.theme label:has(input:checked) { background: #ffffff; color: #23191f; font-weight: 700; }
+.theme label:has(input:checked) { background: #ffffff; color: #18181b; font-weight: 700; }
 .theme label:has(input:focus-visible) { outline: 3px solid var(--dark-focus); outline-offset: 1px; }
 .theme-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); }
-.theme-dot.hong { background: #a3214e; }
-.theme-dot.xanh { background: #1f4fbf; }
-.theme-dot.toi { background: #25202a; }
+.theme-dot.hong { background: #db2777; }
+.theme-dot.xanh { background: #2563eb; }
+.theme-dot.den { background: linear-gradient(90deg, #000000 50%, #ffffff 50%); }
+.theme-dot.toi { background: #09090b; }
 
 /* Đầu trang: logo và tên hai dòng. */
 .masthead {
@@ -337,13 +396,13 @@ input:focus-visible {
   border: 0;
   border-radius: 6px;
   padding: 0 28px;
-  background: var(--primary);
+  background: var(--btn);
   color: var(--on-primary);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
-.search button:hover { background: var(--primary-dark); }
+.search button:hover { background: var(--btn-hover); }
 .search-hint { margin-top: 10px; color: var(--banner-hint); font-size: 14px; }
 .search-error {
   margin-top: 8px;
@@ -356,7 +415,7 @@ input:focus-visible {
 /* Khối nội dung. */
 .section { padding-top: 56px; padding-bottom: 56px; }
 .section-alt {
-  background: var(--surface);
+  background: var(--alt);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -460,13 +519,13 @@ input:focus-visible {
   margin-top: 6px;
   padding: 11px 16px;
   border-radius: 6px;
-  background: var(--primary);
+  background: var(--btn);
   color: var(--on-primary);
   font-weight: 700;
   text-align: center;
   text-decoration: none;
 }
-.tile-btn:hover { background: var(--primary-dark); color: var(--on-primary); }
+.tile-btn:hover { background: var(--btn-hover); color: var(--on-primary); }
 
 /* Hai khối liên kết: tra cứu công khai và lập trình viên. */
 .duo {
@@ -553,7 +612,7 @@ input:focus-visible {
   height: 36px;
   margin-bottom: 12px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--btn);
   color: var(--on-primary);
   font-weight: 700;
 }

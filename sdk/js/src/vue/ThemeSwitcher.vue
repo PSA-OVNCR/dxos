@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 PSA_OVNCR
 SPDX-License-Identifier: Apache-2.0
 -->
 <script setup lang="ts">
-// Nút chọn giao diện màu (Hồng, Xanh, Tối): một nhóm radio để dùng được bằng bàn phím và trình đọc màn hình.
+// Nút chọn giao diện màu (Hồng, Xanh, Trắng đen, Tối): một nhóm radio để dùng được bằng bàn phím và trình đọc màn hình.
 import { ref } from 'vue'
 import { applyTheme, readTheme, THEMES, type ThemeId } from './theme'
 
