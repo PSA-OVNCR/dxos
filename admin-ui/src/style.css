@@ -11,13 +11,12 @@ SPDX-License-Identifier: Apache-2.0
   --warn-bg: #fdf0d2;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ok: #8fe0ad;
-    --ok-bg: #12301f;
-    --warn: #f3c969;
-    --warn-bg: #3a2c0b;
-  }
+/* Giao diện tối theo nút chọn giao diện (data-theme, sdk/js/src/vue/theme.ts), không theo hệ điều hành. */
+:root[data-theme="toi"] {
+  --ok: #8fe0ad;
+  --ok-bg: #12301f;
+  --warn: #f3c969;
+  --warn-bg: #3a2c0b;
 }
 
 .dx-scroll { overflow-x: auto; }

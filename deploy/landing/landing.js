@@ -10,6 +10,37 @@
 (function () {
   var SEAL_ID = /^[A-Z2-7]{26}$/;
 
+  // ---- Giao diện màu: Hồng (mặc định), Xanh, Tối ----
+  // Cùng khóa sessionStorage với các ứng dụng (sdk/js/src/vue/theme.ts) nên lựa chọn dùng chung trên cùng origin.
+  var THEME_KEY = "dxos-theme";
+  var THEMES = ["hong", "xanh", "toi"];
+
+  function readTheme() {
+    try {
+      var v = window.sessionStorage.getItem(THEME_KEY);
+      if (THEMES.indexOf(v) >= 0) return v;
+    } catch (e) { /* sessionStorage bị chặn: dùng mặc định */ }
+    return "hong";
+  }
+
+  function applyTheme(id, remember) {
+    if (THEMES.indexOf(id) < 0) id = "hong";
+    document.documentElement.setAttribute("data-theme", id);
+    if (remember) {
+      try { window.sessionStorage.setItem(THEME_KEY, id); } catch (e) { /* chỉ đổi trong phiên */ }
+    }
+    var radios = document.querySelectorAll('#giao-dien input[name="theme"]');
+    for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === id;
+  }
+
+  applyTheme(readTheme(), false);
+  var picker = document.getElementById("giao-dien");
+  if (picker) {
+    picker.addEventListener("change", function (ev) {
+      if (ev.target && ev.target.name === "theme") applyTheme(ev.target.value, true);
+    });
+  }
+
   // ---- Ô tra cứu mã niêm phong ----
   var form = document.getElementById("tim-ma");
   var input = document.getElementById("ma-niem-phong");

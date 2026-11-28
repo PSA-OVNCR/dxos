@@ -115,7 +115,13 @@ def test_search_box_opens_the_verify_portal_with_the_seal_id_in_the_fragment():
 
 
 def test_css_respects_dark_mode_and_reduced_motion():
-    assert "@media (prefers-color-scheme: dark)" in CSS
+    # Ba giao diện màu theo data-theme (Hồng mặc định, Xanh, Tối), cùng khóa sessionStorage với các ứng dụng.
+    for theme in ("hong", "xanh", "toi"):
+        assert f':root[data-theme="{theme}"]' in CSS, theme
+        assert f'value="{theme}"' in HTML, theme
+    assert 'var THEME_KEY = "dxos-theme";' in JS
+    sdk_theme = (ROOT / "sdk/js/src/vue/theme.ts").read_text(encoding="utf-8")
+    assert "export const THEME_KEY = 'dxos-theme'" in sdk_theme
     assert "@media (prefers-reduced-motion: reduce)" in CSS
     assert ":focus-visible" in CSS
 
