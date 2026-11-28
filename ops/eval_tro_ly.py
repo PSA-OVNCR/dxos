@@ -324,7 +324,7 @@ def run(args: argparse.Namespace) -> int:
                 continue
             t0 = time.monotonic()
             try:
-                proposal = clean_proposal(ask_model(cfg, client, text)) if text.strip() else {}
+                proposal = clean_proposal(ask_model(cfg, client, text), text) if text.strip() else {}
                 error = "" if text.strip() else "không có chữ"
             except TroLyError as exc:
                 proposal, error = {}, str(exc)
