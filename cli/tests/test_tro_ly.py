@@ -151,3 +151,12 @@ def test_trying_to_submit_as_the_agent_is_refused_by_the_core(cfg, capsys, monke
                         "--client-secret-file", str(cfg.secret_file), "thu-vuot-quyen", "r1"])
     out = capsys.readouterr().out
     assert code == 0 and "403 agent-forbidden (agent_floor)" in out
+
+
+def test_the_reference_number_keeps_only_the_number_and_symbol():
+    """OCR dính cột phải ("Số: 08/TB-BQL An Hòa, ngày…"): đo trên 12 công văn hư cấu (ops/eval_tro_ly.py)."""
+    cases = [("08/TB-BQL An Hòa", "08/TB-BQL"), ("Số: 125/UBND-VP", "125/UBND-VP"),
+             ("125 / UBND-VP", "125/UBND-VP"), ("45/2026/QĐ-UBND", "45/2026/QĐ-UBND"),
+             ("1588/UBND-TNMT,", "1588/UBND-TNMT"), ("CV khẩn", "CV khẩn")]
+    for raw, want in cases:
+        assert clean_proposal({"so_ky_hieu": raw})["so_ky_hieu"] == want, raw
