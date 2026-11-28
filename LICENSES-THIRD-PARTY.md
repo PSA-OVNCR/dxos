@@ -9,37 +9,41 @@ Bảng kê giấy phép và nguồn gốc mọi mô-đun bên ngoài. Cập nh�
 
 **Cột "Đã kiểm chứng":**
 - **Chưa:** giấy phép ghi theo hiểu biết, phải kiểm tra tệp LICENSE gốc trước khi phát hành.
+- Với image Docker, "Có" nghĩa là đã đọc tệp giấy phép của **dự án gốc ở đúng tag**; các gói hệ điều hành nằm trong image (Debian, Alpine) giữ giấy phép riêng và không được phân phối kèm kho này (giải đáp G2 của BTC).
 - **Có (ngày):** đã đối chiếu.
 
 ## Thư viện và công cụ đang dùng
 | Thành phần | Phiên bản | Giấy phép | Cách dùng | Đã kiểm chứng |
 |---|---|---|---|---|
 | Python (thư viện chuẩn) | ≥ 3.12 | PSF-2.0 | Runtime | Chưa |
-| pytest | ≥ 8 | MIT | Công cụ (test) | Chưa |
-| pytest-asyncio | ≥ 0.24 | Apache-2.0 | Công cụ (test) | Chưa |
+| pytest | ≥ 8 | MIT | Công cụ (test) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 9.2.0) |
+| pytest-asyncio | ≥ 0.24 | Apache-2.0 | Công cụ (test) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 1.5.0) |
 | respx | ≥ 0.21 | BSD-3-Clause | Công cụ (test; dùng cho test client Flowable/OpenBao, đã nằm trong `requirements-dev.txt`) | Có (21/10/2026, metadata + `LICENSE.md` của wheel 0.23.1) |
-| ruff | ≥ 0.6 | MIT | Công cụ (lint) | Chưa |
-| reuse | ≥ 4 | GPL-3.0-or-later | Công cụ (kiểm tra giấy phép, không phân phối) | Chưa |
-| PyYAML | ≥ 6 | MIT | Thư viện (`dxos-core`; `dxos-cli`, Plan 02 Task 13, đọc `manifest.yaml` bằng `safe_load`) và công cụ (test) | Chưa |
-| httpx | ≥ 0.27 | BSD-3-Clause | Thư viện (`dxos-core`, `dxos-witness`; `dxos-cli`, Plan 02 Task 13, gọi API quản trị và Keycloak) và công cụ (test) | Chưa |
-| PyJWT (kèm `cryptography`) | ≥ 2.8 | MIT | Thư viện (`dxos-core`, Task 10) và công cụ (test) | Chưa |
-| FastAPI | ≥ 0.115 | MIT | Thư viện (`dxos-core`) | Chưa |
-| Starlette (phụ thuộc của FastAPI) | theo FastAPI | BSD-3-Clause | Thư viện | Chưa |
-| Pydantic, pydantic-settings | ≥ 2.4 | MIT | Thư viện (`dxos-core`) | Chưa |
-| Uvicorn (`[standard]`: uvloop, httptools, websockets, watchfiles, python-dotenv) | ≥ 0.30 | BSD-3-Clause (uvloop: MIT hoặc Apache-2.0; httptools, watchfiles: MIT; websockets, python-dotenv: BSD-3-Clause) | Thư viện (`dxos-core`) | Chưa |
-| asyncpg | ≥ 0.29 | Apache-2.0 | Thư viện (`dxos-core`) | Chưa |
-| jsonschema | ≥ 4.23 | MIT | Thư viện (`dxos-core`, Task 11) | Chưa |
-| boto3 (botocore, s3transfer) | ≥ 1.35 | Apache-2.0 | Thư viện (`dxos-core`, Task 14) | Chưa |
-| cryptography | ≥ 43 | Apache-2.0 OR BSD-3-Clause | Thư viện (`dxos-core`) | Chưa |
+| ruff | ≥ 0.6 | MIT | Công cụ (lint) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 0.17.6) |
+| reuse | ≥ 4 | Apache-2.0 AND CC0-1.0 AND CC-BY-SA-4.0 AND GPL-3.0-or-later (mã chương trình: GPL-3.0-or-later) | Công cụ (kiểm tra giấy phép, không phân phối) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 6.3.0) |
+| PyYAML | ≥ 6 | MIT | Thư viện (`dxos-core`; `dxos-cli`, Plan 02 Task 13, đọc `manifest.yaml` bằng `safe_load`) và công cụ (test) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 6.0.3) |
+| httpx | ≥ 0.27 | BSD-3-Clause | Thư viện (`dxos-core`, `dxos-witness`; `dxos-cli`, Plan 02 Task 13, gọi API quản trị và Keycloak) và công cụ (test) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 0.28.1) |
+| PyJWT (kèm `cryptography`) | ≥ 2.8 | MIT | Thư viện (`dxos-core`, Task 10) và công cụ (test) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 2.15.1 và cryptography 50.0.2) |
+| FastAPI | ≥ 0.115 | MIT | Thư viện (`dxos-core`) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 0.156.4) |
+| Starlette (phụ thuộc của FastAPI) | theo FastAPI | BSD-3-Clause | Thư viện | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 1.9.0) |
+| Pydantic, pydantic-settings | ≥ 2.4 | MIT | Thư viện (`dxos-core`) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: pydantic 2.14.1, pydantic-settings 2.16.1) |
+| Uvicorn (`[standard]`: uvloop, httptools, websockets, watchfiles, python-dotenv) | ≥ 0.30 | BSD-3-Clause (uvloop: MIT hoặc Apache-2.0; httptools, watchfiles: MIT; websockets, python-dotenv: BSD-3-Clause) | Thư viện (`dxos-core`) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: uvicorn 0.54.0, uvloop 0.23.0, httptools 0.9.0, websockets 17.3, watchfiles 1.3.0, python-dotenv 1.2.4) |
+| asyncpg | ≥ 0.29 | Apache-2.0 | Thư viện (`dxos-core`) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 0.32.0) |
+| jsonschema | ≥ 4.23 | MIT | Thư viện (`dxos-core`, Task 11) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 4.26.0) |
+| boto3 (botocore, s3transfer) | ≥ 1.35 | Apache-2.0 | Thư viện (`dxos-core`, Task 14) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: boto3 và botocore 1.43.116, s3transfer 0.19.3) |
+| cryptography | ≥ 43 | Apache-2.0 OR BSD-3-Clause | Thư viện (`dxos-core`) | Có (25/11/2026, trường `License`/`License-Expression` trong metadata của bản đã cài: 50.0.2) |
 | pypdfium2 | ≥ 5.14, < 6 | Apache-2.0 OR BSD-3-Clause; wheel **nhúng PDFium** (BSD-3-Clause) kèm ICU (Unicode-3.0), FreeType (FTL hoặc GPL-2.0), libjpeg-turbo (IJG, BSD-3-Clause, Zlib), libpng (libpng-2.0), zlib (Zlib), OpenJPEG (BSD-2-Clause), Little-CMS (MIT), abseil (Apache-2.0), AGG 2.3, fast_float, simdutf, llvm-libc | Thư viện (`dxos-core`, kiểm PDF ở worker); cài lúc build image, không nằm trong kho mã (G4). **Trưởng nhóm đã duyệt 21/10/2026** (ngoại lệ so với danh sách MIT/BSD/Apache/PSF/ISC của Plan 01); bảng chi tiết: `docs/evidence/pypdfium2-giay-phep.md` | Có (20/10/2026, đọc `dist-info/licenses` của wheel 5.14.0) |
 | python-multipart | ≥ 0.0.9 | Apache-2.0 | Thư viện (`dxos-core`, nhận multipart upload) | Có (20/10/2026, metadata PyPI) |
 | defusedxml | ≥ 0.7, < 1 | PSF-2.0 | Thư viện (`dxos-core`, đọc BPMN không tin cậy, cấm DTD/entity — Plan 02 Task 3) | Có (21/10/2026, wheel 0.7.1: METADATA `License: PSFL`, `dist-info/LICENSE` là "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2") |
 | `dxos-cli` (gói của dự án, wheel `cli/`) | 0.1.0 | Apache-2.0 | Công cụ dòng lệnh `dxos`, phân phối kèm bản phát hành; chỉ phụ thuộc httpx và PyYAML ở trên, không thêm dependency mới, không import `dxos-core` | Có (21/10/2026, `cli/pyproject.toml`) |
 | pypdf | bất kỳ | BSD-3-Clause | Công cụ (chỉ để sinh `core/tests/fixtures/files/encrypted.pdf`) | Chưa |
-| gitleaks (image Docker) | v8.18.4 | MIT | Công cụ (CI) | Chưa |
-| syft (image Docker `anchore/syft`) | v1.18.1 | Apache-2.0 | Công cụ (CI, sinh SBOM khi phát hành) | Chưa |
+| gitleaks (image Docker) | v8.18.4 | MIT | Công cụ (CI) | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: gitleaks/gitleaks tag v8.18.4, `LICENSE`; chưa đối chiếu từng lớp của image) |
+| syft (image Docker `anchore/syft`) | v1.18.1 | Apache-2.0 | Công cụ (CI, sinh SBOM khi phát hành) | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: anchore/syft tag v1.18.1, `LICENSE`; chưa đối chiếu từng lớp của image) |
 | git, openssh-client (gói Debian trong image trust-core) | theo Debian 12 | GPL-2.0-only; BSD | Chương trình độc lập, worker gọi để đẩy STH (G2) | Chưa |
 | tzdata (gói Debian trong image trust-core) | theo image nền | Public domain (IANA tz database) | Chỉ dữ liệu múi giờ, `zoneinfo` đọc cho `DXOS_TIMEZONE` | Chưa |
+| Tesseract OCR (`tesseract-ocr`, `libtesseract5`; gói Debian trong image trust-core) | 5.5.0 (Debian 13) | Apache-2.0 | Chương trình độc lập, worker gọi qua `subprocess` để nhận dạng chữ của PDF scan (`docs/ocr.md`, G2) | Có (27/11/2026, `/usr/share/doc/tesseract-ocr/copyright` trong image) |
+| Dữ liệu ngôn ngữ Tesseract (`tesseract-ocr-vie`, `tesseract-ocr-eng`, `tesseract-ocr-osd`) | 4.1.0 | Apache-2.0 | Dữ liệu cho Tesseract | Có (27/11/2026, `/usr/share/doc/tesseract-ocr-vie/copyright`) |
+| Leptonica (`libleptonica6`, Tesseract kéo vào) và các thư viện ảnh, phông Debian đi kèm | 1.84.1 | BSD-2-Clause (Leptonica); các gói Debian khác theo giấy phép riêng | Thư viện của chương trình độc lập ở trên, không phân phối kèm kho này (G2) | Có (27/11/2026, `/usr/share/doc/libleptonica6/copyright`) |
 
 ## Gói npm (workspace `web`, Plan 03 Task 2–5)
 Phiên bản ghim chính xác trong `package-lock.json` (đếm từ lockfile ngày 22/10/2026 sau Task 5: **186** gói bên thứ ba, gồm cả các gói nhị phân tùy chọn theo nền tảng; chỉ gói của nền tảng đang chạy được cài. Theo cờ `dev` của lockfile: **55** gói thuộc đồ thị phụ thuộc production (kể cả các gói `peer` mà npm cài kèm) và **131** gói chỉ dùng lúc phát triển). Cập nhật bảng **trong cùng commit** khi một Task sau thêm phụ thuộc (Vue Router...). Task 6 thêm Playwright (3 gói) và npm 11.6.2 bỏ 3 gói tùy chọn `@emnapi/*` khỏi lockfile nên tổng vẫn 186.
@@ -123,16 +127,27 @@ Digest được ghim trong `deploy/` bằng `make pin-images`; cột "Digest" c�
 
 | Thành phần | Image | Giấy phép | Cách dùng | Digest | Đã kiểm chứng |
 |---|---|---|---|---|---|
-| Caddy | `caddy:2.10` | Apache-2.0 | Dịch vụ độc lập | `sha256:c3d7ee5d2b11f9dc54f947f68a734c84e9c9666c92c88a7f30b9cba5da182adb` | Chưa |
-| Apache APISIX | `apache/apisix:3.12.0-debian` | Apache-2.0 | Dịch vụ độc lập | `sha256:83e70a2a1aff751c17cbf7f876e53fd37fbfcd4f0bc13748effc2cd8c86802ab` | Chưa |
-| Keycloak | `quay.io/keycloak/keycloak:26.3` | Apache-2.0 | Dịch vụ độc lập | `sha256:357829ec7c4693397533035092ad13b0644bcc95ded311f33a3738c4d9e9bdba` | Chưa |
-| Flowable REST | `flowable/flowable-rest:7.1.0` | Apache-2.0 | Dịch vụ độc lập (spike Task 6 xác nhận image OSS) | `sha256:b7ae287502cd5c243b577a0ca2894172e1c18cd75aea4fd67dc7d58f1b40db44` | Chưa |
-| PostgreSQL | `postgres:17-alpine` | PostgreSQL | Dịch vụ độc lập (core-db, kc-db, flowable-db) | `sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24` | Chưa |
-| SeaweedFS | `chrislusf/seaweedfs:3.80` | Apache-2.0 | Dịch vụ độc lập | `sha256:1055999e08eed1789b0ae45d235126e4495e23d3fb9d6396293fd42539b1ae6a` | Chưa |
-| ClamAV | `clamav/clamav:1.4` | GPL-2.0-only | Dịch vụ độc lập, nói chuyện qua socket clamd (G2) | `sha256:3bba6dd5ac6663d55b80f86a3126e146612d93b593cc2617188d13f637d91260` | Chưa |
-| OpenBao | `openbao/openbao:2.2.0` | MPL-2.0 | Dịch vụ độc lập | `sha256:19612d67a4a95d05a7b77c6ebc6c2ac5dac67a8712d8df2e4c31ad28bee7edaa` | Chưa |
+| Caddy | `caddy:2.10` | Apache-2.0 | Dịch vụ độc lập | `sha256:c3d7ee5d2b11f9dc54f947f68a734c84e9c9666c92c88a7f30b9cba5da182adb` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: caddyserver/caddy tag v2.10.0, `LICENSE`; chưa đối chiếu từng lớp của image) |
+| Apache APISIX | `apache/apisix:3.12.0-debian` | Apache-2.0 | Dịch vụ độc lập | `sha256:83e70a2a1aff751c17cbf7f876e53fd37fbfcd4f0bc13748effc2cd8c86802ab` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: apache/apisix tag 3.12.0, `LICENSE`; chưa đối chiếu từng lớp của image) |
+| Keycloak | `quay.io/keycloak/keycloak:26.3` | Apache-2.0 | Dịch vụ độc lập | `sha256:357829ec7c4693397533035092ad13b0644bcc95ded311f33a3738c4d9e9bdba` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: keycloak/keycloak tag 26.3.0, `LICENSE.txt`; chưa đối chiếu từng lớp của image) |
+| Flowable REST | `flowable/flowable-rest:7.1.0` | Apache-2.0 | Dịch vụ độc lập (spike Task 6 xác nhận image OSS) | `sha256:b7ae287502cd5c243b577a0ca2894172e1c18cd75aea4fd67dc7d58f1b40db44` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: flowable/flowable-engine tag flowable-7.1.0, `LICENSE`; chưa đối chiếu từng lớp của image) |
+| PostgreSQL | `postgres:17-alpine` | PostgreSQL | Dịch vụ độc lập (core-db, kc-db, flowable-db) | `sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: postgres/postgres nhánh REL_17_STABLE, `COPYRIGHT`; chưa đối chiếu từng lớp của image) |
+| SeaweedFS | `chrislusf/seaweedfs:3.80` | Apache-2.0 | Dịch vụ độc lập | `sha256:1055999e08eed1789b0ae45d235126e4495e23d3fb9d6396293fd42539b1ae6a` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: seaweedfs/seaweedfs tag 3.80, `LICENSE`; chưa đối chiếu từng lớp của image) |
+| ClamAV | `clamav/clamav:1.4` | GPL-2.0-only | Dịch vụ độc lập, nói chuyện qua socket clamd (G2) | `sha256:3bba6dd5ac6663d55b80f86a3126e146612d93b593cc2617188d13f637d91260` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: Cisco-Talos/clamav tag clamav-1.4.0, `COPYING.txt` (GPL phiên bản 2); chưa đối chiếu từng lớp của image) |
+| OpenBao | `openbao/openbao:2.2.0` | MPL-2.0 | Dịch vụ độc lập | `sha256:19612d67a4a95d05a7b77c6ebc6c2ac5dac67a8712d8df2e4c31ad28bee7edaa` | Có (25/11/2026, tệp giấy phép ở kho nguồn gốc: openbao/openbao tag v2.2.0, `LICENSE`; chưa đối chiếu từng lớp của image) |
 | BusyBox | `busybox:1.37` | GPL-2.0-only | Công cụ (probe mạng, AT-01) | `sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e` | Chưa |
 | Python | `python:3.12-slim` | PSF-2.0 (+ Debian) | Image nền: `core/Dockerfile` (trust-core-api, trust-core-worker), `fake-av` | `sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1` | Chưa |
+
+## Mô hình AI và dịch vụ suy luận (chạy độc lập, không nằm trong kho mã)
+Trợ lý `dxos-tro-ly` (`docs/tac-tu-ai.md`) gọi một mô hình qua HTTP. Cả dịch vụ suy luận lẫn trọng số mô hình đều do người vận hành
+tự cài, không nhúng và không phân phối kèm kho này (giải đáp G2, G4, G6 của BTC). Bảng ghi mặc định của dự án để kê khai minh bạch.
+
+| Thành phần | Phiên bản đã thử | Giấy phép | Cách dùng | Đã kiểm chứng |
+|---|---|---|---|---|
+| Ollama | 0.32.5 | MIT | Dịch vụ độc lập phục vụ mô hình (`/api/chat`) | Có (27/11/2026, kho `ollama/ollama`, tệp `LICENSE`) |
+| Gemma 4 (`gemma4:e4b`) | bản trên thư viện Ollama, kéo 08/2026 | Apache-2.0 | Trọng số mô hình mặc định của trợ lý; người vận hành tự tải (`ollama pull`) | Có (27/11/2026, thông báo của Google Open Source Blog 03/2026: Gemma 4 phát hành theo Apache-2.0) |
+
+Không dùng mô hình có giấy phép riêng không được OSI công nhận (Llama, Gemma 1–3) làm mặc định.
 
 ## Image của dự án (phát hành trên GHCR)
 Image do workflow `release` build từ `core/Dockerfile` ở commit của tag và đẩy lên GHCR (Plan 02 Task 15). Image nền và

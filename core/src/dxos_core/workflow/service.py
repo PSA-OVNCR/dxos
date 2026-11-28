@@ -123,6 +123,8 @@ async def start(ctx: Ctx, deps: WorkflowDeps, app: str, col: str, rid: str, if_m
     m, spec = await load_target(ctx, app, col)                # không có bản ACTIVE → 404 app-not-active
     row = await fetch_record(ctx, m, col, rid)
     await enforce_or_problem(ctx, "update", m, col, row["owner_sub"], str(row["id"]))
+    await pdp.refuse_agent(ctx.conn, ctx.principal, m, action="start", subject=str(row["id"]),
+                           hmac_key=ctx.hmac_key)
     if m.workflow is None:
         raise _conflict("no-workflow", "Application has no workflow")
     await _check_startable(ctx.conn, row, spec)
@@ -313,6 +315,7 @@ async def complete(ctx: Ctx, deps: WorkflowDeps, app: str, task_id: str, body: A
     task_spec = m.workflow.tasks[task.task_key]
     # 5. Quyền đọc bản ghi (chính sách hiện hành), rồi role của task (bản đã ghim).
     await enforce_or_problem(ctx, "read", active, row["collection"], row["owner_sub"], str(rid))
+    await pdp.refuse_agent(conn, p, m, action="complete", subject=str(rid), hmac_key=ctx.hmac_key)
     if task_spec.role not in app_roles(p, app):
         await pdp.deny(conn, p, m, action="complete", reason="not_task_role", subject=str(rid),
                        hmac_key=ctx.hmac_key)
@@ -400,6 +403,8 @@ async def pii_review(ctx: Ctx, app: str, col: str, rid: str, if_match: str | Non
     m, spec = await load_target(ctx, app, col)
     row = await fetch_record(ctx, m, col, rid)
     await enforce_or_problem(ctx, "read", m, col, row["owner_sub"], str(row["id"]))
+    await pdp.refuse_agent(ctx.conn, ctx.principal, m, action="pii_review", subject=str(row["id"]),
+                           hmac_key=ctx.hmac_key)
     if not pdp.decide(ctx.principal, "reveal_pii", m, col, None).allow:
         await pdp.deny(ctx.conn, ctx.principal, m, action="pii_review", reason="not_pii_reviewer",
                        subject=str(row["id"]), hmac_key=ctx.hmac_key)

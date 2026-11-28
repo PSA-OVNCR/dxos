@@ -310,6 +310,21 @@ def test_demo_pdfs_are_reproducible():
         assert data == (ROOT / "demo/sao-mai" / name).read_bytes(), name
 
 
+def test_app_c_sample_is_reproducible_and_the_scan_needs_ocr():
+    pytest.importorskip("dxos_core")
+    from dxos_core.pii import detect_text
+    from dxos_core.pii.job import extract
+
+    built = make_demo_pdfs.build_app_c()
+    assert set(built) == {"cong-van-den.pdf", "cong-van-den-scan.pdf"}
+    for name, data in built.items():
+        assert data == (ROOT / "demo/van-ban-den" / name).read_bytes(), name
+    text, boxes = extract(built["cong-van-den.pdf"])
+    assert {f.type for f in detect_text(text, boxes, ("CCCD", "PHONE"))} == {"CCCD", "PHONE"}
+    assert text.count("hu cau") >= 4 and "125/UBND-VP" in text
+    assert extract(built["cong-van-den-scan.pdf"])[0].strip() == ""     # không lớp chữ: lõi phải OCR
+
+
 def test_demo_pdfs_carry_fictional_pii_for_detection():
     pytest.importorskip("dxos_core")
     from dxos_core.pii import detect_text

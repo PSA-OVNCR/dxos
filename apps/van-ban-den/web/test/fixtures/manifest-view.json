@@ -1,0 +1,157 @@
+{
+  "app": {
+    "id": "van-ban-den",
+    "version": "1.1.0",
+    "name": "Tiếp nhận văn bản đến"
+  },
+  "roles": [
+    "van_thu",
+    "lanh_dao",
+    "tro_ly_ai"
+  ],
+  "collections": {
+    "van_ban_den": {
+      "fields": {
+        "so_den": {
+          "type": "sequence",
+          "required": false,
+          "public": true,
+          "pii": null,
+          "format": "{n}/VBĐ",
+          "label": "Số đến"
+        },
+        "co_quan_ban_hanh": {
+          "type": "string",
+          "required": false,
+          "public": true,
+          "pii": null,
+          "format": null,
+          "label": "Cơ quan ban hành"
+        },
+        "so_ky_hieu": {
+          "type": "string",
+          "required": false,
+          "public": true,
+          "pii": null,
+          "format": null,
+          "label": "Số, ký hiệu văn bản"
+        },
+        "ngay_van_ban": {
+          "type": "date",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Ngày văn bản"
+        },
+        "trich_yeu": {
+          "type": "string",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Trích yếu nội dung"
+        },
+        "lien_ket_doi_soat": {
+          "type": "string",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Liên kết đối soát của nơi gửi"
+        },
+        "don_vi_nhan": {
+          "type": "string",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Đơn vị hoặc người nhận"
+        },
+        "han_giai_quyet": {
+          "type": "date",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Hạn giải quyết"
+        },
+        "ghi_chu_tro_ly": {
+          "type": "string",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Ghi chú của trợ lý AI (đề xuất, chưa được người xác nhận)"
+        }
+      },
+      "attachments": {
+        "kinds": [
+          "pdf"
+        ],
+        "max_mb": 15,
+        "min": 1
+      },
+      "access": {
+        "read": [
+          "owner",
+          "role:van_thu",
+          "role:lanh_dao"
+        ],
+        "create": [
+          "role:van_thu",
+          "role:tro_ly_ai"
+        ],
+        "update": [
+          "owner",
+          "role:van_thu"
+        ]
+      }
+    }
+  },
+  "workflow": {
+    "tasks": {
+      "chi_dao": {
+        "role": "lanh_dao",
+        "guards": [
+          "attachments_clean",
+          "pii_reviewed",
+          "field_required:trich_yeu",
+          "field_required:co_quan_ban_hanh",
+          "field_required:don_vi_nhan"
+        ]
+      }
+    },
+    "decisions": {
+      "chi_dao": [
+        "approve",
+        "reject"
+      ]
+    }
+  },
+  "policies": {
+    "pii": {
+      "reveal_roles": [
+        "van_thu",
+        "lanh_dao"
+      ],
+      "erase_roles": [
+        "van_thu"
+      ]
+    },
+    "seal": {
+      "public_fields": [
+        "so_den",
+        "co_quan_ban_hanh",
+        "so_ky_hieu"
+      ],
+      "revoke_roles": [
+        "lanh_dao"
+      ]
+    },
+    "verify": {
+      "public": true,
+      "require_file": true
+    }
+  }
+}

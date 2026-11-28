@@ -20,9 +20,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "ops/build_web.sh"
 SHA = "0123456789abcdef0123456789abcdef01234567"
-ALL_OUT = ["BUILD-INFO.json", "admin-ui", "chung-nhan", "phong-ho-so", "so-muon-sach", "verify"]
+ALL_OUT = ["BUILD-INFO.json", "admin-ui", "chung-nhan", "phong-ho-so", "so-muon-sach", "van-ban-den",
+           "verify"]
 PREV_INFO = '{"commit": "1111111", "built_at": "2026-10-01T00:00:00Z"}\n'
 DISTS = {"phong-ho-so": "apps/phong-ho-so/web/dist", "chung-nhan": "apps/chung-nhan/web/dist",
+         "van-ban-den": "apps/van-ban-den/web/dist",
          "so-muon-sach": "examples/so-muon-sach/web/dist", "verify": "verify-portal/app/dist",
          "admin-ui": "admin-ui/dist"}
 
@@ -33,7 +35,8 @@ case "$1" in
   ci) [ "${FAKE_FAIL:-}" = ci ] && { echo "npm ci lỗi" >&2; exit 7; } ; exit 0 ;;
   run)
     [ "${FAKE_FAIL:-}" = build ] && { echo "build lỗi" >&2; exit 9; }
-    for d in apps/phong-ho-so/web apps/chung-nhan/web examples/so-muon-sach/web verify-portal/app admin-ui; do
+    for d in apps/phong-ho-so/web apps/chung-nhan/web apps/van-ban-den/web examples/so-muon-sach/web \
+             verify-portal/app admin-ui; do
       [ "${FAKE_SKIP_DIST:-}" = "$d" ] && continue
       mkdir -p "$d/dist/assets"
       echo "<!doctype html><title>$d</title>" > "$d/dist/index.html"

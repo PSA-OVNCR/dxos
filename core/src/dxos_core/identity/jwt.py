@@ -8,6 +8,8 @@
   (Keycloak xoay khóa) để kẻ gửi token rác không biến lõi thành công cụ dội vào Keycloak.
 - Vai trò lấy từ ``realm_access.roles`` (D3); ``dxos-admin`` là quản trị nền tảng, không mặc nhiên đọc
   được dữ liệu app (D4, xử lý ở PDP).
+- ``dxos-agent`` đánh dấu **tác tử AI** (``docs/tac-tu-ai.md``): một tác tử không bao giờ là quản trị, dù
+  token có thêm ``dxos-admin``; PDP áp chính sách sàn F9 cho nó. Nhãn của tác tử lấy từ ``azp`` (client id).
 """
 
 import asyncio
@@ -20,6 +22,8 @@ import httpx
 import jwt
 
 ADMIN_ROLE = "dxos-admin"
+AGENT_ROLE = "dxos-agent"
+_AGENT_LABEL = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _ALGORITHMS = ["RS256"]
 _FORCED_REFRESH_MIN_INTERVAL_S = 30.0
 _APP_ROLE = re.compile(r"^app:([a-z][a-z0-9-]{1,62}):([a-z][a-z0-9_]{0,62})$")
@@ -30,6 +34,8 @@ class Principal:
     sub: str
     roles: frozenset[str]
     is_admin: bool
+    is_agent: bool = False
+    agent_label: str | None = None
 
 
 class AuthError(Exception):
@@ -112,4 +118,8 @@ class JwksVerifier:
         raw_roles = (claims.get("realm_access") or {}).get("roles")
         roles = frozenset(r for r in raw_roles if isinstance(r, str)) if isinstance(raw_roles, list) \
             else frozenset()
-        return Principal(sub=sub, roles=roles, is_admin=ADMIN_ROLE in roles)
+        is_agent = AGENT_ROLE in roles
+        azp = claims.get("azp")
+        label = azp if is_agent and isinstance(azp, str) and _AGENT_LABEL.fullmatch(azp) else None
+        return Principal(sub=sub, roles=roles, is_admin=ADMIN_ROLE in roles and not is_agent,
+                         is_agent=is_agent, agent_label=label)

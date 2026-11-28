@@ -67,6 +67,9 @@ flowchart TB
 - **Chính sách sàn F1–F8** không manifest nào nới được: mọi tệp qua kiểm dịch; bản ghi đã niêm phong bất biến
   (trừ xóa trường PII có bằng chứng); mọi lần bị từ chối thành lá `policy.denied`; PII che mặc định; endpoint công khai chỉ trả trường
   `public`; không có API xóa hay sửa ledger; ClamAV/OpenBao/PDP lỗi thì từ chối.
+- **F9 (27/11/2026)**: danh tính mang vai trò `dxos-agent` là **tác tử AI**: không bao giờ là quản trị, không trình duyệt, không duyệt,
+  không rà hay xem bản rõ dữ liệu cá nhân, không thu hồi, không xóa dữ liệu cá nhân; nó chỉ đọc được chữ đã che
+  (`GET /api/v1/objects/{sha256}/text`). Chi tiết: [docs/tac-tu-ai.md](docs/tac-tu-ai.md).
 - **Guard** chỉ lấy từ danh mục chung của lõi (`attachments_clean`, `pii_reviewed`, `not_same_actor`, `role_in`,
   `field_required`, `record_not_sealed`, `assignee_is_caller`). Thêm guard mới là đổi lõi, và chỉ thêm guard **chung**.
 
@@ -121,7 +124,7 @@ sequenceDiagram
   API->>L: upload.staged
   API-->>APP: 202 STAGING
   W->>S3: GET staging/{upload_id}
-  W->>W: kiểm %PDF, kích thước, có lớp chữ
+  W->>W: kiểm %PDF, kích thước, có lớp chữ (hoặc OCR bật)
   W->>AV: INSTREAM
   alt phát hiện mã độc
     W->>S3: chuyển sang quarantine/
@@ -166,6 +169,10 @@ chạy bằng GitHub Actions trong repo neo là bản nội bộ; muốn chống
 Điều 22 khoản 1 điểm a). Trong nội bộ, nó xác nhận văn bản đã được duyệt và chưa bị sửa. Niêm phong **chưa** được chứng nhận "bảo đảm an toàn",
 nên **không** tương đương chữ ký tay và **không phải** chữ ký số; với người ngoài, cổng đối soát chỉ là công cụ **kiểm tra toàn vẹn về kỹ thuật**.
 Diễn giải của đội, không phải tư vấn pháp lý: [docs/legal-mapping.md](docs/legal-mapping.md).
+
+**Dòng đời của bản ghi.** `GET …/records/{rid}/lineage` dựng lại chuỗi bước của một bản ghi (tạo, tải tệp, kiểm dịch, dò dữ liệu
+cá nhân, duyệt, niêm phong, thu hồi) từ chính các lá của sổ cái, mỗi bước kèm mức bằng chứng: mới ghi sổ, đã nằm trong STH đã ký, hay đã
+nằm trong STH đã neo. Không có bảng nhật ký thứ hai để lệch với sổ cái. Phạm vi và những gì cố ý không trả: [docs/pha-he.md](docs/pha-he.md).
 
 ## Ranh giới tin cậy
 

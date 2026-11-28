@@ -28,6 +28,9 @@ nằm ở README và `docs/progress/` trong kho.
 
 - [Hướng dẫn viết một app trong 30 phút](tutorial-app-30-phut.md) (không sửa mã lõi).
 - [Hướng dẫn manifest](manifest-guide.md).
+- [Dòng đời (phả hệ) của bản ghi dựng từ sổ cái](pha-he.md).
+- [Nhận dạng chữ (OCR) cho PDF scan](ocr.md).
+- [Tác tử AI bị lõi quản lý, ứng dụng C và trợ lý `dxos-tro-ly`](tac-tu-ai.md).
 - [Checklist cho người thử ngoài đội (AT-26)](at26-checklist.md).
 
 ## Vận hành
@@ -48,3 +51,8 @@ nằm ở README và `docs/progress/` trong kho.
 
 - [Ma trận nghiệm thu AT-01..AT-28](acceptance.md).
 - [Ánh xạ cơ chế với điều khoản pháp luật, những gì không đạt](legal-mapping.md): diễn giải kỹ thuật của đội, không phải tư vấn pháp lý.
+
+## Cộng đồng
+
+- [Việc đang mở, kể cả việc người ngoài đội làm được](viec-can-lam.md).
+- [Cách dự án được làm ra, và phần dùng trợ lý AI](cach-lam-va-ai.md).

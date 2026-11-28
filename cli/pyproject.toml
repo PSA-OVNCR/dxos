@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dxos-cli"
 version = "0.9.0"
-description = "dxos: CLI quản trị DX-OS Trust Core (đăng nhập device flow, cài/duyệt/vô hiệu hóa ứng dụng, health, ledger, neo)"
+description = "dxos: CLI quản trị DX-OS Trust Core (đăng nhập device flow, cài/duyệt/vô hiệu hóa ứng dụng, health, ledger, neo) và dxos-tro-ly (trợ lý AI tiếp nhận văn bản đến)"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 # Không phụ thuộc dxos-core: CLI là wheel riêng, chỉ nói chuyện với API quản trị qua HTTPS.
@@ -18,6 +18,8 @@ dependencies = [
 
 [project.scripts]
 dxos = "dxos_cli.main:main"
+# Trợ lý AI tiếp nhận văn bản đến (docs/tac-tu-ai.md): một tác tử DX-OS, chỉ dùng httpx.
+dxos-tro-ly = "dxos_cli.tro_ly:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

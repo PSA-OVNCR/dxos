@@ -1,0 +1,13 @@
+/*
+SPDX-FileCopyrightText: 2026 PSA_OVNCR
+SPDX-License-Identifier: Apache-2.0
+*/
+/* Phần riêng của App C; nền chung là dxos-sdk-js/style.css. Không dùng style nội tuyến: CSP style-src 'self'. */
+.dx-incoming { margin: 0.75rem 0; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-left-width: 4px; border-radius: 0.4rem; background: var(--card); }
+.dx-incoming p { margin: 0.15rem 0; }
+.dx-incoming[data-tone="ok"] { border-color: var(--accent); }
+.dx-incoming[data-tone="bad"] { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.dx-incoming dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.1rem 0.8rem; margin: 0.4rem 0 0; }
+.dx-incoming dt { color: var(--muted); }
+.dx-incoming dd { margin: 0; overflow-wrap: anywhere; }
+.dx-scroll { overflow-x: auto; }

@@ -23,7 +23,8 @@ from dxos_core.identity.jwt import Principal
 from dxos_core.ledger.log import append
 from dxos_core.objects.ingest import list_uploads, register_upload, upload_status
 from dxos_core.objects.storage import IntegrityError
-from dxos_core.pii.job import detectable
+from dxos_core.pii.job import detectable, ocr_config
+from dxos_core.pii.masked_text import masked_text
 from dxos_core.policy import pdp
 from dxos_core.policy.pdp import decide
 from dxos_core.records import service
@@ -223,3 +224,53 @@ async def get_object(sha256: str, request: Request, variant: str = "original",
     return Response(content=data, media_type=obj["mime_sniffed"], headers={
         "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store",
         "Content-Disposition": f'attachment; filename="{name}.pdf"'})
+
+
+@router.get("/api/v1/objects/{sha256}/text")
+async def get_object_text(sha256: str, request: Request,
+                          ctx: service.Ctx = Depends(ctx_dep)) -> JSONResponse:  # noqa: B008
+    """Chữ của tệp CLEAN, **đã che dữ liệu cá nhân** (``pii.masked_text``, ``docs/tac-tu-ai.md``): đường để
+    tác tử AI đọc văn bản mà không bao giờ thấy bản rõ. Cần ``read`` một bản ghi tham chiếu tệp, như
+    ``variant=redacted``; không cần ``reveal_pii`` vì chữ luôn bị che. Tối đa 20 trang đầu; trang scan được
+    OCR nếu lõi bật OCR. Mỗi lần đọc ghi lá ``object.read`` kèm ``variant: text``."""
+    if not _SHA.fullmatch(sha256):
+        raise ProblemError(404, "not-found", "Not Found")
+    obj = await ctx.conn.fetchrow("SELECT status FROM objects WHERE sha256=$1", sha256)
+    if obj is None or obj["status"] != "CLEAN":
+        raise ProblemError(404, "not-found", "Not Found")
+    refs = await ctx.conn.fetch(
+        "SELECT r.id, r.app_id, r.collection, r.owner_sub"
+        " FROM object_refs o JOIN records r ON r.id = o.record_id"
+        " WHERE o.sha256=$1 AND o.role='original' ORDER BY r.created_at", sha256)
+    manifests: dict = {}
+    chosen = None
+    for ref in refs:
+        if ref["app_id"] not in manifests:
+            manifests[ref["app_id"]] = await get_active(ctx.conn, ref["app_id"])
+        m = manifests[ref["app_id"]]
+        if m and decide(ctx.principal, "read", m, ref["collection"], ref["owner_sub"]).allow:
+            chosen = (ref, m)
+            break
+    if chosen is None:
+        first = next(((r, manifests[r["app_id"]]) for r in refs if manifests.get(r["app_id"])), None)
+        if first is not None:   # ghi policy.denied rồi trả 404
+            ref0, m0 = first
+            await service.enforce_or_problem(ctx, "read", m0, ref0["collection"], ref0["owner_sub"], sha256)
+        raise ProblemError(404, "not-found", "Not Found")
+    ref, m = chosen
+    try:
+        data = await asyncio.to_thread(request.app.state.store.read_object, sha256)
+    except IntegrityError as exc:
+        raise ProblemError(500, "integrity-error", "Stored object failed its integrity check") from exc
+    except (ClientError, BotoCoreError) as exc:
+        raise ProblemError(503, "storage-unavailable", "Object storage unavailable") from exc
+    result = await asyncio.to_thread(masked_text, data, ocr_config(request.app.state.settings))
+    await append(ctx.conn, type="object.read", subject=sha256,
+                 body={"sha256": sha256, "record_id": str(ref["id"]), "variant": "text"},
+                 hmac_key=ctx.hmac_key, app_id=m.app.id, actor_sub=ctx.principal.sub)
+    body = {"sha256": sha256, "record_id": str(ref["id"]),
+            "pages": [{"page": p.page, "text": p.text, "ocr": p.ocr} for p in result.pages],
+            "masked_chars": result.masked_chars, "truncated": result.truncated,
+            "ocr_failed": result.ocr_failed}
+    return JSONResponse(body, headers={"Cache-Control": "private, no-store"})
+

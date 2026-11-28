@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 // Ẩn nút theo chủ sở hữu/trạng thái chỉ là tiện dụng; lõi quyết định và mọi lỗi của lõi hiện bằng ProblemMessage.
 // Không có yêu cầu ghi nào được tự thử lại; lỗi 409/412 thì báo và gợi ý tải lại.
 import { ApiError, hasRole, type AttachmentItem, type DxRecord, type ObjectVariant, type UploadStatus } from 'dxos-sdk-js'
-import { originalLocked, PiiFileStatus, PiiPanel, ProblemMessage, QuarantineStatus, RecordForm, SealPanel, usePoll } from 'dxos-sdk-js/vue'
+import { LineagePanel, originalLocked, PiiFileStatus, PiiPanel, ProblemMessage, QuarantineStatus, RecordForm, SealPanel, usePoll } from 'dxos-sdk-js/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ViewerDialog from '../components/ViewerDialog.vue'
 import { pdfFileName, saveBlob } from '../download'
@@ -367,5 +367,6 @@ async function onFile(ev: Event): Promise<void> {
         </small>
       </div>
     </section>
+    <LineagePanel :app="APP" :col="COL" :record="record" />
   </template>
 </template>

@@ -24,6 +24,7 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as raw
 
 OUT = Path(__file__).resolve().parents[1] / "fixtures" / "files" / "pii-fictional.pdf"
+OUT_SCANNED = OUT.with_name("scanned-pii.pdf")
 
 # Số hư cấu. CCCD: 079 là mã tỉnh trong khoảng 001-096 mà bộ dò chấp nhận.
 CCCD = "079203012345"
@@ -139,6 +140,16 @@ def build_noise_pages_pdf(pages: int, px: int, pt: int) -> bytes:
     return out.getvalue()
 
 
+def build_scanned_pii_pdf() -> bytes:
+    """Bản "scan" của ``pii-fictional.pdf``: mỗi trang thành một ảnh 200 dpi, không còn lớp chữ (dựng bằng
+    chính ``redact_pdf`` với danh sách phát hiện rỗng). Dùng thử OCR (``docs/ocr.md``); số vẫn hư cấu."""
+    from dxos_core.pii.redact import redact_pdf
+
+    return redact_pdf(build_pii_pdf(), [], dpi=200)
+
+
 if __name__ == "__main__":
     OUT.write_bytes(build_pii_pdf())
     print(f"đã ghi {OUT}")
+    OUT_SCANNED.write_bytes(build_scanned_pii_pdf())
+    print(f"đã ghi {OUT_SCANNED}")

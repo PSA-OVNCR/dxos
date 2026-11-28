@@ -38,6 +38,8 @@ export interface AttachmentPii {
   findings: number
   counts: Record<string, number>
   redacted: boolean
+  /** Có và bằng true khi chữ của ít nhất một trang lấy bằng OCR (bản scan, docs/ocr.md). */
+  ocr?: boolean
 }
 
 export interface AttachmentItem {
@@ -73,6 +75,27 @@ export interface SealInfo {
   key_version: number | null
   public_fields: Record<string, unknown>
   verify_url: string
+}
+
+/** Một mục trong dòng đời bản ghi: một lá của sổ cái (không có băm thân lá, không có danh tính). */
+export interface LineageItem {
+  idx: number
+  ts: string
+  type: string
+  about: 'record' | 'file' | 'seal'
+  actor_ref: string | null
+  /** Nhãn của tác tử AI nếu bước này do tác tử làm (docs/tac-tu-ai.md), không thì null. */
+  agent: string | null
+  signed: boolean
+  anchored: boolean
+}
+
+export interface Lineage {
+  record_id: string
+  items: LineageItem[]
+  truncated: boolean
+  signed_tree_size: number
+  anchored_tree_size: number
 }
 
 export interface ManifestView {

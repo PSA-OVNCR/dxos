@@ -149,3 +149,18 @@ ul.dx-tasks { list-style: none; padding: 0; }
 .dx-dialog.dx-viewer { max-width: 56rem; }
 .dx-viewer .dx-viewer-page { display: block; max-width: 100%; height: auto; margin: 0.5rem 0; border: 1px solid var(--line); background: #fff; }
 .dx-viewer .dx-viewer-nav { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin: 0.5rem 0; }
+
+details.dx-lineage { margin: 1.25rem 0; padding: 0.6rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; }
+.dx-lineage summary { cursor: pointer; font-weight: 600; }
+ol.dx-lineage-list { list-style: none; margin: 0.75rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--line); }
+.dx-lineage-list li { position: relative; padding: 0.35rem 0 0.35rem 0.5rem; }
+.dx-lineage-list li::before {
+  content: ""; position: absolute; left: -1.4rem; top: 0.85rem; width: 0.6rem; height: 0.6rem;
+  border-radius: 50%; background: var(--accent);
+}
+.dx-lineage-list p { margin: 0.05rem 0; }
+.dx-lineage-list [data-proof="anchored"] { border-color: var(--accent); color: var(--accent); }
+
+.dx-ai { margin-left: 0.4rem; border-color: var(--accent); color: var(--accent); }
+.dx-ai-note { margin: 1rem 0; padding: 0.6rem 0.9rem; border: 1px solid var(--accent); border-left-width: 4px; border-radius: 0.4rem; background: var(--card); }
+.dx-ai-note p { margin: 0.15rem 0; }

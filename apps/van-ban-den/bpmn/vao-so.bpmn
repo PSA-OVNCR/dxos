@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 PSA_OVNCR
+SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Quy trình vào sổ văn bản đến của ứng dụng C "Tiếp nhận văn bản đến": viết tay, chỉ dùng tập con BPMN mà lõi cho phép (P2-D2). -->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             id="van-ban-den-vao-so-definitions" targetNamespace="urn:dxos:van-ban-den">
+  <process id="van-ban-den.vao-so" name="Vào sổ và chỉ đạo văn bản đến" isExecutable="true">
+    <startEvent id="start" name="Bắt đầu"/>
+    <sequenceFlow id="f_start" sourceRef="start" targetRef="chi_dao"/>
+    <userTask id="chi_dao" name="Cho ý kiến chỉ đạo" flowable:candidateGroups="app:van-ban-den:lanh_dao"/>
+    <sequenceFlow id="f_chi_dao" sourceRef="chi_dao" targetRef="gw_chi_dao"/>
+    <exclusiveGateway id="gw_chi_dao" name="Ý kiến lãnh đạo"/>
+    <sequenceFlow id="f_chi_dao_ok" sourceRef="gw_chi_dao" targetRef="approved">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'approve'}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f_chi_dao_no" sourceRef="gw_chi_dao" targetRef="rejected">
+      <conditionExpression xsi:type="tFormalExpression">${decision == 'reject'}</conditionExpression>
+    </sequenceFlow>
+    <endEvent id="approved" name="Đã vào sổ"/>
+    <endEvent id="rejected" name="Trả lại"/>
+  </process>
+  <bpmndi:BPMNDiagram id="diagram">
+    <bpmndi:BPMNPlane id="plane" bpmnElement="van-ban-den.vao-so">
+      <bpmndi:BPMNShape id="s_start" bpmnElement="start"><dc:Bounds x="20" y="102" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_chi_dao" bpmnElement="chi_dao"><dc:Bounds x="100" y="80" width="100" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_gw_chi_dao" bpmnElement="gw_chi_dao" isMarkerVisible="true"><dc:Bounds x="245" y="95" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_approved" bpmnElement="approved"><dc:Bounds x="340" y="102" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_rejected" bpmnElement="rejected"><dc:Bounds x="340" y="222" width="36" height="36"/>
+        <bpmndi:BPMNLabel id="l_rejected"><dc:Bounds x="330" y="262" width="56" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="e_start" bpmnElement="f_start"><di:waypoint x="56" y="120"/><di:waypoint x="100" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="e_chi_dao" bpmnElement="f_chi_dao"><di:waypoint x="200" y="120"/><di:waypoint x="245" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="e_chi_dao_ok" bpmnElement="f_chi_dao_ok"><di:waypoint x="295" y="120"/><di:waypoint x="340" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="e_chi_dao_no" bpmnElement="f_chi_dao_no"><di:waypoint x="270" y="145"/><di:waypoint x="270" y="240"/><di:waypoint x="340" y="240"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

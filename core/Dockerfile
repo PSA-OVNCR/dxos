@@ -16,8 +16,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # git + ssh: worker đẩy STH lên repo neo (Task 16). Chạy như chương trình độc lập, không nhúng mã (G2).
 # tzdata: dữ liệu múi giờ cho DXOS_TIMEZONE (zoneinfo; image slim mới không còn sẵn), Plan 02 Task 2.
+# tesseract-ocr (+ dữ liệu vie, eng): OCR cho PDF scan (docs/ocr.md); worker gọi như chương trình độc lập (G2),
+# Apache-2.0. Chỉ có tác dụng khi DXOS_OCR_LANGS khác rỗng.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git openssh-client tzdata \
+    tesseract-ocr tesseract-ocr-vie tesseract-ocr-eng \
  && rm -rf /var/lib/apt/lists/*
 
 # constraints.txt ghim phiên bản mọi phụ thuộc runtime (Plan 04 Task 1); build ra cùng bộ gói mà CI đã kiểm.

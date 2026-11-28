@@ -32,6 +32,12 @@ Ba cột đầu chép từ bảng "Căn cứ đã đối chiếu" của spec 25.
 | Nghị định 30/2020/NĐ-CP | Đ5 | Văn bản điện tử có giá trị như bản gốc giấy khi được **ký số**. App A không đạt mức này | [Nghị định 30/2020/NĐ-CP](https://thuvienphapluat.vn/van-ban/bo-may-hanh-chinh/decree-30-2020-nd-cp-records-management-472077.aspx) | 21/10/2026 |
 | Nghị định 30/2020/NĐ-CP | Đ15 k1 | Số văn bản bắt đầu từ 01 mỗi năm, duy nhất trong năm (25.4) | [Nghị định 30/2020/NĐ-CP](https://thuvienphapluat.vn/van-ban/bo-may-hanh-chinh/decree-30-2020-nd-cp-records-management-472077.aspx) | 21/10/2026 |
 | Nghị định 30/2020/NĐ-CP | Đ21 k2 điểm a | Văn thư kiểm tra tính xác thực và toàn vẹn của văn bản điện tử đến (25.4) | [Nghị định 30/2020/NĐ-CP](https://thuvienphapluat.vn/van-ban/bo-may-hanh-chinh/decree-30-2020-nd-cp-records-management-472077.aspx) | 21/10/2026 |
+| Nghị định 30/2020/NĐ-CP | Đ21 k2 điểm a, b | Văn thư kiểm tra tính xác thực và toàn vẹn của văn bản điện tử đến; không đạt thì trả lại nơi gửi, có dấu hiệu bất thường thì báo người có trách nhiệm (App C, [mục dưới](#ứng-dụng-c-và-tác-tử-ai)) | [Nghị định 30/2020/NĐ-CP](https://thuvienphapluat.vn/van-ban/bo-may-hanh-chinh/Nghi-dinh-30-2020-ND-CP-cong-tac-van-thu-436532.aspx) | 28/11/2026 |
+| Nghị định 30/2020/NĐ-CP | Đ22 k2, k3 điểm b | Số đến lấy liên tiếp trong năm; văn bản đến đăng ký vào Hệ thống phải in được ra giấy đủ các trường theo mẫu sổ để ký nhận, đóng sổ | [Nghị định 30/2020/NĐ-CP](https://thuvienphapluat.vn/van-ban/bo-may-hanh-chinh/Nghi-dinh-30-2020-ND-CP-cong-tac-van-thu-436532.aspx) | 28/11/2026 |
+| Nghị định 30/2020/NĐ-CP | Đ23 k4 | Người có thẩm quyền ghi trên Hệ thống: đơn vị hoặc người nhận, ý kiến chỉ đạo, trạng thái xử lý, thời hạn giải quyết | [Nghị định 30/2020/NĐ-CP](https://thuvienphapluat.vn/van-ban/bo-may-hanh-chinh/Nghi-dinh-30-2020-ND-CP-cong-tac-van-thu-436532.aspx) | 28/11/2026 |
+| Luật Trí tuệ nhân tạo 2025 (134/2025/QH15) | Đ4 k2 | Nguyên tắc: duy trì sự kiểm soát và can thiệp của con người với mọi quyết định, hành động của hệ thống AI | [Luật 134/2025/QH15](https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx), [bản tiếng Anh](https://english.luatvietnam.vn/law-no-134-2025-qh15-dated-december-10-2025-of-the-national-assembly-on-artificial-intelligence-422299-doc1.html) | 28/11/2026 (bản tiếng Anh) |
+| Luật Trí tuệ nhân tạo 2025 (134/2025/QH15) | Đ7 k4 | Cấm cản trở, vô hiệu hóa hoặc làm sai lệch cơ chế giám sát, can thiệp, kiểm soát của con người với hệ thống AI | [Luật 134/2025/QH15](https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx), [bản tiếng Anh](https://english.luatvietnam.vn/law-no-134-2025-qh15-dated-december-10-2025-of-the-national-assembly-on-artificial-intelligence-422299-doc1.html) | 28/11/2026 (bản tiếng Anh) |
+| Luật Trí tuệ nhân tạo 2025 (134/2025/QH15) | Đ11 | Minh bạch: người dùng nhận biết được đang tương tác với AI (k1); đánh dấu âm thanh, hình ảnh, video do AI tạo (k2); thông báo khi công bố nội dung do AI tạo, kể cả văn bản, nếu dễ gây nhầm lẫn (k3). **Số khoản chưa đối chiếu với bản tiếng Việt** | [Luật 134/2025/QH15](https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx), [bản tiếng Anh](https://english.luatvietnam.vn/law-no-134-2025-qh15-dated-december-10-2025-of-the-national-assembly-on-artificial-intelligence-422299-doc1.html) | 28/11/2026 (bản tóm tắt) |
 | Luật Bảo vệ dữ liệu cá nhân 2025 (91/2025/QH15) | Đ4 k1 điểm d; Đ14 k1–k6; Đ19 k1 | Quyền yêu cầu xóa; các trường hợp xóa và ngoại lệ; xóa an toàn; thông báo khi không xóa được (25.2) | [Luật 91/2025/QH15](https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Law-91-2025-QH15-Personal-Data-Protection-665440.aspx) | 21/10/2026 |
 
 Hai link của Nghị định 23/2025 và 30/2020 là bản tiếng Anh trên thuvienphapluat.vn, đúng như spec 25.6 ghi; spec chưa
@@ -51,6 +57,20 @@ Cột "Cơ chế" chép nguyên văn spec 25.1.
 Theo câu thống nhất, niêm phong do **tổ chức vận hành** tạo lập: tên tổ chức (`DXOS_ORG_NAME`) nằm trong tuyên bố khóa
 `keys/seal-key/v<n>.json` đã neo (spec 25.3). Tuyên bố khóa không tự ký và không được gọi là chứng thư chữ ký điện tử.
 
+## Ứng dụng C và tác tử AI
+
+App C "Tiếp nhận văn bản đến" ([apps/van-ban-den](../apps/van-ban-den/manifest.yaml)) và trợ lý AI
+([docs/tac-tu-ai.md](tac-tu-ai.md)). Như App A, App C chỉ **vận dụng** Nghị định 30/2020 (Điều 2).
+
+| Điều | Cơ chế | Kiểm ở |
+|---|---|---|
+| NĐ 30/2020 Đ21 k2 điểm a | Văn thư dán liên kết đối soát (hoặc mã niêm phong) của văn bản đến; ứng dụng kiểm sha256 của tệp nhận được có nằm trong niêm phong của nơi gửi không, qua cổng đối soát công khai (`/verify/v1/seals/{id}:check`) | `apps/van-ban-den/web/test/incoming.test.ts`; trình duyệt thật: `tests/web/live/app-c.spec.ts` |
+| NĐ 30/2020 Đ21 k2 điểm b | "Không khớp", "đã thu hồi" hay "không đạt" hiện đỏ và ghi rõ không trình, báo nơi gửi | như trên |
+| NĐ 30/2020 Đ22 k2, k3 điểm b | Số đến do lõi cấp liên tiếp, đặt lại hằng năm (`reset: yearly`); trang "Sổ đăng ký văn bản đến" in được | `incoming.test.ts` |
+| NĐ 30/2020 Đ23 k4 | Văn thư ghi "Đơn vị hoặc người nhận" và "Hạn giải quyết" trước khi trình; lãnh đạo thấy cả hai trong hộp việc, đồng ý hoặc trả lại. Guard `field_required:don_vi_nhan` | `tests/apps/test_app_van_ban_den.py` |
+| Luật 134/2025 Đ4 k2, Đ7 k4 | Chính sách sàn F9 nằm ở lõi: tác tử không trình, không duyệt, không rà dữ liệu cá nhân, không thu hồi, không xóa, dù manifest cấp vai trò gì. Không có cấu hình nào tắt được F9; mọi quyết định do người | `core/tests/integration/test_agent_floor.py` |
+| Luật 134/2025 Đ11 | Hồ sơ do trợ lý tạo mang nhãn "Đề xuất của trợ lý AI, chưa được người xác nhận" tới khi văn thư lưu; khối "Dòng đời" ghi *trợ lý AI "<tên client>"* cho mỗi bước do tác tử làm. Đội **không** công bố nội dung do AI tạo ra ngoài: đề xuất chỉ là nháp nội bộ | `apps/van-ban-den/web/test/app.test.ts`, `sdk/js/test/lineage.test.ts` |
+
 ## Không đạt
 
 Những điều niêm phong số và App A **không** đạt được, nói rõ để không ai hiểu quá:
@@ -67,6 +87,15 @@ Những điều niêm phong số và App A **không** đạt được, nói rõ 
 - **App A chỉ "vận dụng" Nghị định 30/2020.** Nghị định áp dụng cho cơ quan, tổ chức nhà nước và doanh nghiệp nhà
   nước (Điều 2); tổ chức hư cấu "Công ty TNHH Sao Mai" là công ty tư nhân nên không thuộc diện. App A mượn cách đánh số
   (Điều 15 khoản 1) và cách văn thư kiểm văn bản đến (Điều 21 khoản 2 điểm a), không hơn.
+- **App C không kiểm chữ ký số.** Văn bản điện tử của cơ quan nhà nước thường được ký số (Nghị định 30/2020 Điều 5);
+  App C chỉ kiểm niêm phong DX-OS, và chỉ tự kiểm niêm phong do chính máy chủ này cấp (CSP chỉ cho kết nối cùng
+  máy chủ). Niêm phong của DX-OS khác: văn thư mở trang đối soát của nơi gửi. Văn bản không có niêm phong: văn thư
+  kiểm theo cách hiện có của cơ quan.
+- **Ý kiến chỉ đạo dạng chữ chưa được lưu.** Điều 23 khoản 4 muốn lãnh đạo ghi ý kiến chỉ đạo trên Hệ thống. Lõi chỉ
+  lưu quyết định (đồng ý, trả lại), không lưu lời bình (P2-D24), và bản ghi bị khóa khi đang trong quy trình. App C
+  vì vậy để văn thư ghi đơn vị nhận và hạn giải quyết trước khi trình, lãnh đạo đồng ý hoặc trả lại.
+- **Chưa xếp loại rủi ro theo Luật Trí tuệ nhân tạo.** Đội không tự kết luận trợ lý của App C thuộc mức rủi ro nào; bảng
+  trên chỉ nói các cơ chế đáp ứng nguyên tắc giám sát của con người và minh bạch.
 - **Điều kiện (c) có giới hạn.** Khi máy chủ bị chiếm quyền root, điều kiện "chỉ thuộc kiểm soát của chủ thể ký lúc
   ký" không còn bảo đảm cho các niêm phong sau thời điểm đó (spec 4.2 E3, 11.6 X3).
 
@@ -108,3 +137,5 @@ nhận đã đọc.
 | Nghị định 23/2025/NĐ-CP, Điều 4, Điều 5, Điều 7 khoản 4 | | |
 | Nghị định 30/2020/NĐ-CP, Điều 2, Điều 5, Điều 15 khoản 1, Điều 21 khoản 2 điểm a | | |
 | Luật Bảo vệ dữ liệu cá nhân 2025 (91/2025/QH15), Điều 4 khoản 1 điểm d, Điều 14, Điều 19 khoản 1 | | |
+| Nghị định 30/2020/NĐ-CP, Điều 21 khoản 2, Điều 22, Điều 23 khoản 4 | | |
+| Luật Trí tuệ nhân tạo 2025 (134/2025/QH15), Điều 4 khoản 2, Điều 7 khoản 4, Điều 11 (bản tiếng Việt) | | |

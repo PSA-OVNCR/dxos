@@ -4,6 +4,33 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 
 ## [Unreleased]
 
+### Added
+- **Dòng đời (phả hệ) của bản ghi dựng từ sổ cái**: `GET /api/v1/apps/{app}/collections/{col}/records/{rid}/lineage` trả các lá
+  sổ cái của bản ghi, của tệp đính kèm và của niêm phong theo thứ tự, kèm mức bằng chứng (`signed`: đã nằm trong đầu cây đã ký;
+  `anchored`: đã nằm trong đầu cây đã neo). Quyền như đọc bản ghi; không trả `policy.denied`, `object.read`, băm thân lá hay băm lá.
+  SDK có `client.lineage()` và thành phần `LineagePanel`; App A và App B hiện khối "Dòng đời của bản ghi". Không thêm bảng, không
+  thêm migration, không thêm phụ thuộc. Tài liệu: `docs/pha-he.md`. Đã chạy integration test trên PostgreSQL và Flowable thật
+  (25/11/2026); **chưa chạy trên trình duyệt thật với stack đầy đủ**.
+- **OCR cho PDF scan** (`docs/ocr.md`): trang không có lớp chữ được dựng thành ảnh và nhận dạng bằng Tesseract (chương trình
+  độc lập trong image `trust-core`, Apache-2.0, dữ liệu `vie` và `eng`) trước khi dò dữ liệu cá nhân; hộp nhận dạng đổi sang toạ độ
+  của bộ dò nên bản che và khóa bản gốc dùng lại nguyên vẹn. Bật bằng `DXOS_OCR_LANGS` (compose mặc định `vie+eng`); khi bật, bước
+  kiểm PDF nhận tệp không có lớp chữ. OCR lỗi hoặc quá `DXOS_OCR_MAX_PAGES` trang thì lần dò là `FAILED` (bản gốc khóa, cần người
+  rà). `pii_scans.detector` là `dxos-pii/1+ocr` và danh sách tệp có `"ocr": true` khi có dùng OCR; giao diện ghi "Bản scan".
+  Đã chạy Tesseract thật trên tệp mẫu (cả ba loại số, kể cả trang xoay) và integration test với Tesseract giả; **chưa chạy trên
+  stack đầy đủ**.
+- **Tác tử AI bị lõi quản lý** (`docs/tac-tu-ai.md`): vai trò realm `dxos-agent` đánh dấu tác tử (không bao giờ là quản trị);
+  chính sách sàn **F9** (`pdp.refuse_agent`) trả 403 `agent-forbidden` và ghi `policy.denied` lý do `agent_floor` khi tác tử
+  trình, duyệt, rà dữ liệu cá nhân, thu hồi hay xóa dữ liệu cá nhân, bất kể manifest; `reveal_pii` luôn từ chối tác tử. Migration
+  010 `agent_actors` (chỉ-thêm) ghi `actor_ref` của tác tử; dòng đời bản ghi có trường `agent`. API mới
+  `GET /api/v1/objects/{sha256}/text`: chữ của tệp đã che dữ liệu cá nhân (phát hiện của bộ dò cộng mọi dãy từ 9 chữ số), có OCR
+  cho trang scan, ghi `object.read` kèm `variant: text`.
+- **Ứng dụng C "Tiếp nhận văn bản đến"** (`apps/van-ban-den`, cài bằng manifest) và **trợ lý `dxos-tro-ly`** trong gói `dxos-cli`:
+  tạo hồ sơ nháp, tải văn bản, đọc chữ đã che, nhờ mô hình cục bộ qua Ollama (mặc định `gemma4:e4b`, Apache-2.0) đề xuất cơ quan
+  ban hành, số ký hiệu, ngày, trích yếu; `thu-vuot-quyen` trình diễn lõi từ chối tác tử. Giao diện web `/apps/van-ban-den/`: nhãn
+  "Đề xuất của trợ lý AI", văn thư phải lưu xác nhận mới trình được, hộp việc của lãnh đạo.
+- README viết lại theo thứ tự vấn đề, ảnh chụp, điểm khác biệt, đối chiếu với đề, tự dựng; phần trạng thái từng mốc chuyển xuống cuối.
+- `docs/cach-lam-va-ai.md` (cách dự án được làm ra, phần dùng trợ lý AI) và `docs/viec-can-lam.md` (danh sách việc mở, để chuyển thành Issues).
+
 ## [0.9.0] - 2026-10-23
 Mốc M4: các việc SHOULD S1 (phát hiện PII và bản che), S2 (Viewer có watermark), S3 (trang quản trị web), S4 (tag ký, tự quay
 lui, sao lưu mã hóa và diễn tập khôi phục) và các chỗ trống PoF (ghim phụ thuộc, quét giấy phép, kiến trúc, dữ liệu demo).

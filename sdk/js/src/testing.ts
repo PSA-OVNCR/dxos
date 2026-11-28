@@ -116,7 +116,7 @@ export const apiErr = problem
 
 export const CLIENT_METHODS = [
   'whoami', 'manifest', 'list', 'listAll', 'get', 'create', 'bulk', 'patch', 'upload', 'uploadStatus',
-  'attachments', 'downloadObject', 'start', 'tasks', 'complete', 'piiReview', 'revoke', 'erasePii', 'seal',
+  'attachments', 'downloadObject', 'start', 'tasks', 'complete', 'piiReview', 'revoke', 'erasePii', 'seal', 'lineage',
   'publicSeal', 'checkHash', 'bundle', 'viewerAvailable', 'viewInfo', 'viewPage',
 ] as const satisfies readonly (keyof DxosClient)[]
 

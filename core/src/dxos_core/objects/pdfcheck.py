@@ -26,7 +26,9 @@ def _result(reason: Reason) -> PdfCheck:
     return PdfCheck(reason == "OK", reason)
 
 
-def check_pdf(data: bytes, max_bytes: int) -> PdfCheck:
+def check_pdf(data: bytes, max_bytes: int, *, allow_image_only: bool = False) -> PdfCheck:
+    """``allow_image_only``: khi worker bật OCR (``DXOS_OCR_LANGS``), PDF không có lớp chữ (bản scan) được
+    nhận; chữ của nó lấy bằng OCR ở bước dò dữ liệu cá nhân (``pii.ocr``). Tắt thì vẫn ``NO_TEXT_LAYER``."""
     if not data:
         return _result("EMPTY")
     if len(data) > max_bytes:
@@ -55,7 +57,7 @@ def check_pdf(data: bytes, max_bytes: int) -> PdfCheck:
                         text.close()
                 finally:
                     page.close()
-            return _result("NO_TEXT_LAYER")
+            return _result("OK" if allow_image_only else "NO_TEXT_LAYER")
         except pdfium.PdfiumError:
             return _result("PARSE_ERROR")
         finally:

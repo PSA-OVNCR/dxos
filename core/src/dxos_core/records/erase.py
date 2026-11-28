@@ -66,6 +66,8 @@ async def erase_pii(ctx: Ctx, app: str, col: str, rid: str, body: Any, if_match:
     m, spec = await load_target(ctx, app, col)               # không có bản ACTIVE → 404 app-not-active
     row = await fetch_record(ctx, m, col, rid)
     await enforce_or_problem(ctx, "read", m, col, row["owner_sub"], str(row["id"]))
+    await pdp.refuse_agent(ctx.conn, ctx.principal, m, action="erase_pii", subject=str(row["id"]),
+                           hmac_key=ctx.hmac_key)
     if not set(m.policies.pii.erase_roles) & app_roles(ctx.principal, m.app.id):
         await pdp.deny(ctx.conn, ctx.principal, m, action="erase_pii", reason="not_eraser",
                        subject=str(row["id"]), hmac_key=ctx.hmac_key)

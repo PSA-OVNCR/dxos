@@ -13,7 +13,7 @@ export const CORE_SLUGS = [
   'not-acceptable', 'not-found', 'payload-too-large', 'precondition-failed', 'precondition-required',
   'rate-limited', 'unauthorized', 'unavailable', 'unsupported-media-type',
   // định danh, tình trạng hệ thống
-  'app-not-active', 'idp-unavailable', 'length-required', 'not-ready', 'unauthenticated',
+  'agent-forbidden', 'app-not-active', 'idp-unavailable', 'length-required', 'not-ready', 'unauthenticated',
   // bản ghi, tệp
   'integrity-error', 'record-in-workflow', 'record-not-open', 'record-sealed', 'schema', 'seal-pending',
   'storage-unavailable', 'version-conflict',
@@ -48,6 +48,7 @@ const BY_SLUG: Record<(typeof CORE_SLUGS)[number], string> = {
   unavailable: `Dịch vụ tạm thời không sẵn sàng, ${TRY_LATER}`,
   'unsupported-media-type': 'Định dạng dữ liệu gửi lên không được hỗ trợ',
 
+  'agent-forbidden': 'Trợ lý AI không được thực hiện thao tác này; cần người có thẩm quyền',
   'app-not-active': 'Ứng dụng chưa được kích hoạt hoặc không tồn tại',
   'idp-unavailable': `Dịch vụ đăng nhập tạm thời không sẵn sàng, ${TRY_LATER}`,
   'length-required': 'Yêu cầu thiếu độ dài nội dung, hãy thử lại',

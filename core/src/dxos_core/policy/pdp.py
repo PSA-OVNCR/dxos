@@ -3,6 +3,7 @@
 """PDP: quyết định quyền theo manifest (spec 9.4 điểm 3; Plan 01 Task 12).
 
 Thứ tự trong ``decide``:
+0. ``reveal_pii`` của **tác tử AI** → ``agent_floor`` (F9, ``docs/tac-tu-ai.md``): AI không thấy bản rõ.
 1. Người gọi không có vai trò nào của app → ``admin_no_data_access`` (nếu là dxos-admin, D4)
    hoặc ``no_app_role``.
 2. Collection không có trong manifest → ``unknown_collection``.
@@ -11,6 +12,8 @@ Thứ tự trong ``decide``:
    Vai trò được xét trước ``owner``: với ``list``, lý do ``owner`` nghĩa là chỉ được thấy bản ghi của mình.
 
 ``deny`` ghi một lần từ chối không do ``decide`` quyết định (guard, role của task, KMS...), Plan 02 Task 6.
+``refuse_agent`` là chính sách sàn F9: tác tử AI không trình duyệt, không duyệt, không rà dữ liệu cá nhân,
+không thu hồi niêm phong, không xóa dữ liệu cá nhân; không manifest nào nới được.
 """
 
 from dataclasses import dataclass
@@ -18,6 +21,7 @@ from typing import Literal
 
 import asyncpg
 
+from dxos_core.errors import ProblemError
 from dxos_core.identity.jwt import Principal, app_roles
 from dxos_core.ledger.log import append
 from dxos_core.registry.model import Manifest
@@ -41,6 +45,8 @@ class Forbidden(Exception):
 
 
 def decide(p: Principal, action: Action, m: Manifest, collection: str, record_owner: str | None) -> Decision:
+    if action == "reveal_pii" and p.is_agent:
+        return Decision(False, "agent_floor")
     roles = app_roles(p, m.app.id)
     if not roles:
         return Decision(False, "admin_no_data_access" if p.is_admin else "no_app_role")
@@ -96,3 +102,19 @@ async def deny(conn: asyncpg.Connection, p: Principal, m: Manifest | str, *, act
         raise RuntimeError("deny() trong một transaction: lá policy.denied có thể bị rollback")
     await append(conn, type="policy.denied", subject=subject, body={"action": action, "reason": reason},
                  hmac_key=hmac_key, app_id=m if isinstance(m, str) else m.app.id, actor_sub=p.sub)
+
+
+AGENT_FLOOR = "agent_floor"
+
+
+async def refuse_agent(conn: asyncpg.Connection, p: Principal, m: Manifest | str, *, action: str,
+                       subject: str, hmac_key: bytes) -> None:
+    """Chính sách sàn F9 (``docs/tac-tu-ai.md``): nếu người gọi là tác tử AI thì ghi ``policy.denied`` lý do
+    ``agent_floor`` rồi trả 403 ``agent-forbidden``. Gọi **ngoài** transaction như ``deny``. Không phụ thuộc
+    manifest: dù app cấp cho tác tử vai trò của task, nó vẫn không được quyết."""
+    if not p.is_agent:
+        return
+    await deny(conn, p, m, action=action, reason="agent_floor", subject=subject, hmac_key=hmac_key)
+    raise ProblemError(403, "agent-forbidden", "Forbidden for AI agents",
+                       "AI agents may draft and read masked text; decisions need a person",
+                       reason=AGENT_FLOOR)
