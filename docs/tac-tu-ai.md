@@ -50,17 +50,21 @@ Luồng:
 3. Trợ lý đọc chữ đã che, gửi cho mô hình ngôn ngữ chạy cục bộ (Ollama, mặc định `gemma4:e4b`), nhận JSON: cơ quan ban hành, số ký
    hiệu, ngày văn bản, trích yếu. Trợ lý kiểm định dạng (chỉ các khóa biết trước, cắt độ dài, ngày phải là ngày thật, bỏ giá trị chứa
    `█`) rồi ghi vào hồ sơ nháp kèm *ghi chú của trợ lý AI: chưa được người xác nhận*.
-4. Văn thư mở hồ sơ, sửa đề xuất, bấm **Lưu** (từ đó nội dung là của người, nút **Trình lãnh đạo** mới mở), **trình**, rồi bấm
-   **Xác nhận đã rà dữ liệu cá nhân** (nút chỉ có khi quy trình đang chạy; guard `pii_reviewed` nằm ở bước chỉ đạo). Lãnh đạo cho
-   ý kiến chỉ đạo (guard còn đòi có trích yếu và cơ quan ban hành). Khi đồng ý, hồ sơ được niêm phong làm biên nhận "đã vào sổ".
-   Kiểm trên trình duyệt thật: `tests/web/live/app-c.spec.ts` (chạy trên bản demo 27/11/2026).
+4. Văn thư mở hồ sơ, sửa đề xuất, ghi **đơn vị hoặc người nhận** và **hạn giải quyết**. Văn bản có niêm phong DX-OS thì dán liên
+   kết đối soát: khối **Xác thực văn bản đến** báo tệp nhận được có đúng là tệp nơi gửi đã niêm phong không (Nghị định 30/2020,
+   Điều 21 khoản 2; [apps/van-ban-den/README.md](../apps/van-ban-den/README.md)). Phần này là mã tất định, **không** do AI. Bấm
+   **Lưu** (từ đó nội dung là của người, nút **Trình lãnh đạo** mới mở), **trình**, rồi bấm **Xác nhận đã rà dữ liệu cá nhân** (nút
+   chỉ có khi quy trình đang chạy; guard `pii_reviewed` nằm ở bước chỉ đạo). Lãnh đạo thấy phân phối văn thư đề xuất, đồng ý hoặc
+   trả lại (guard còn đòi có trích yếu, cơ quan ban hành và đơn vị nhận). Khi đồng ý, hồ sơ được niêm phong làm biên nhận "đã vào
+   sổ" và có dòng trong **Sổ đăng ký văn bản đến**. Kiểm trên trình duyệt thật: `tests/web/live/app-c.spec.ts` (bản demo, 27/11 và
+   28/11/2026).
 5. `dxos-tro-ly … thu-vuot-quyen <mã hồ sơ>` cố ý thử trình bằng danh tính trợ lý: lõi trả `403 agent-forbidden (agent_floor)`.
 
 Mô hình không có công cụ nào để gọi; nó chỉ trả JSON. Mọi chỉ dẫn nằm trong văn bản được coi là nội dung cần tóm tắt.
 
 ## Cài đặt (việc của quản trị, làm một lần)
 
-Sau khi cài ứng dụng C bằng hai quản trị viên (`dxos app install apps/van-ban-den`, người khác `dxos app approve van-ban-den 1.0.0`),
+Sau khi cài ứng dụng C bằng hai quản trị viên (`dxos app install apps/van-ban-den`, người khác `dxos app approve van-ban-den 1.1.0`),
 trong console Keycloak, realm `dxos`:
 
 1. **Realm roles → Create role** `dxos-agent` (mô tả: "Tác tử AI, chính sách sàn F9").
@@ -102,4 +106,5 @@ giấy phép OSI (tránh các mô hình có giấy phép riêng như Llama, Gemm
   `gemma4:e4b` thật trên Ollama cục bộ với chữ đã che (kết quả ở `docs/progress/2026-11-27-ocr-va-tac-tu-ai.md`).
 - Giao diện web của ứng dụng C (`apps/van-ban-den/web`) có test Vitest: nhãn đề xuất của AI, khóa nút trình tới khi văn thư lưu,
   lưu thì xóa ghi chú của trợ lý, hộp việc của lãnh đạo.
-- **Chưa** chạy trên stack đầy đủ với Keycloak thật (client của tác tử theo mục Cài đặt) và trình duyệt thật.
+- Đã chạy trên bản demo công khai với Keycloak thật và trình duyệt thật (27/11/2026, `tests/web/live/app-c.spec.ts`).
+- Chất lượng trích thông tin đo trên 12 công văn scan hư cấu: mục [Đo chất lượng](#đo-chất-lượng) dưới đây.

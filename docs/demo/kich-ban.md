@@ -77,8 +77,15 @@ trên sân khấu). Trên màn hình: hồ sơ nháp có trích yếu do AI đ�
 rồi chạy `dxos-tro-ly … thu-vuot-quyen <mã hồ sơ>` trực tiếp: lõi trả `403 agent-forbidden (agent_floor)`. Câu nói: "AI làm thư ký,
 lõi giữ quyền quyết; prompt injection không vượt được chính sách của lõi" ([docs/tac-tu-ai.md](../tac-tu-ai.md)).
 
-Khối "Dòng đời của bản ghi" mới có integration test và Vitest, **chưa chạy trên trình duyệt thật**: kiểm trước lần tập đầu, không thì
-bỏ cảnh đó.
+**Cảnh văn bản đến (tùy chọn, khoảng 1 phút, ngay sau bước 3; chưa tập).** Nối App A với App C: văn bản App A vừa ban hành được
+"gửi" sang đơn vị nhận. Chuẩn bị trước: tải tệp gốc của văn bản đó từ App A và cho `dxos-tro-ly tiep-nhan` tiếp nhận (2–3 phút).
+Trên sân khấu, văn thư App C dán liên kết đối soát của văn bản vào ô "Liên kết đối soát của nơi gửi" rồi lưu: khối **"Xác thực văn
+bản đến"** báo "Khớp", kèm nơi niêm phong và số, ký hiệu. Dán liên kết của một văn bản khác: "Không khớp", không trình (Nghị định
+30/2020, Điều 21 khoản 2). Ghi đơn vị nhận, hạn giải quyết, trình; lãnh đạo đồng ý; mở **"Sổ đăng ký văn bản đến"** và bấm "In sổ".
+Câu nói: "người nhận không phải tin người gửi, cũng không phải tin AI: tự kiểm được".
+
+Khối "Dòng đời của bản ghi" đã chạy trên trình duyệt thật ở bản demo (27/11/2026, `tests/web/live/app-c.spec.ts`); người trong đội vẫn
+nên tự bấm một lượt trước lần tập đầu.
 
 ### Ghi chú theo hồ sơ máy
 
