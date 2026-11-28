@@ -63,11 +63,42 @@ def test_page_loads_nothing_from_other_origins():
     assert "innerHTML" not in JS                                     # giá trị từ API chỉ gán bằng textContent
 
 
+def _spa_routes(router: Path) -> set[str]:
+    """Các đường dẫn tĩnh khai trong router của một SPA (bỏ tham số :id và route bắt-tất-cả)."""
+    paths = set(re.findall(r"path: *'([^']*)'", router.read_text(encoding="utf-8")))
+    return {p for p in paths if ":" not in p}
+
+
+# Mọi SPA mà ops/build_web.sh phát ở /apps/<tên>/ (trừ admin-ui: chỉ ở host quản trị, không dẫn từ trang
+# công khai).
+APPS = {"phong-ho-so": ROOT / "apps/phong-ho-so/web/src/router.ts",
+        "chung-nhan": ROOT / "apps/chung-nhan/web/src/router.ts",
+        "van-ban-den": ROOT / "apps/van-ban-den/web/src/router.ts",
+        "so-muon-sach": ROOT / "examples/so-muon-sach/web/src/router.ts"}
+
+
 def test_page_links_to_every_app_and_marks_demo_data():
-    for href in ("/apps/phong-ho-so/", "/apps/chung-nhan/", "/apps/verify/", "/apps/verify-lite/"):
+    for href in ("/apps/verify/", "/apps/verify-lite/", *(f"/apps/{name}/" for name in APPS)):
         assert f'href="{href}"' in HTML, href
+    assert 'href="/ui/' not in HTML                     # trang quản trị không lộ ở host công khai
     assert "toàn bộ dữ liệu là hư cấu" in HTML
     assert '<html lang="vi">' in HTML
+
+
+def test_every_app_published_by_build_web_has_a_link():
+    build_web = (ROOT / "ops/build_web.sh").read_text(encoding="utf-8")
+    dist_map = re.search(r'DIST_MAP="([^"]+)"', build_web).group(1)
+    names = {item.split(":", 1)[0] for item in dist_map.split()} - {"admin-ui"}
+    for name in names:
+        assert f'href="/apps/{name}/' in HTML, name
+
+
+def test_shortcuts_point_at_routes_that_exist():
+    # Các SPA dùng hash router: lối tắt có dạng /apps/<app>/#/<route>; route phải có trong router.ts của app.
+    shortcuts = re.findall(r'href="/apps/([a-z-]+)/#(/[^"]*)"', HTML)
+    assert shortcuts
+    for app, route in shortcuts:
+        assert route in _spa_routes(APPS[app]), (app, route)
 
 
 def test_search_box_opens_the_verify_portal_with_the_seal_id_in_the_fragment():

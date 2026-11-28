@@ -48,9 +48,10 @@ SPDX-License-Identifier: Apache-2.0
     <ul class="menu-list">
       <li><a href="/" aria-current="page">Trang chủ</a></li>
       <li><a href="/apps/phong-ho-so/">Phòng hồ sơ số</a></li>
+      <li><a href="/apps/van-ban-den/">Văn bản đến</a></li>
       <li><a href="/apps/chung-nhan/">Chứng nhận số</a></li>
       <li><a href="/apps/verify/">Cổng đối soát</a></li>
-      <li><a href="#quy-trinh">Quy trình kiểm chứng</a></li>
+      <li><a href="#lap-trinh-vien">Lập trình viên</a></li>
     </ul>
   </div>
 </nav>
@@ -72,39 +73,81 @@ SPDX-License-Identifier: Apache-2.0
 
   <section class="section wrap" aria-labelledby="ung-dung">
     <div class="section-head">
-      <h2 id="ung-dung">Ứng dụng trên nền tảng</h2>
-      <p>Các ứng dụng dùng chung một lõi: đăng nhập một lần, kiểm dịch tệp, quy trình duyệt và sổ cái công khai.</p>
+      <h2 id="ung-dung">Ứng dụng nghiệp vụ</h2>
+      <p>Ba ứng dụng cài lên lõi bằng manifest, dùng chung đăng nhập một lần, kiểm dịch tệp, quy trình duyệt và sổ cái công khai. Cần tài khoản do quản trị viên cấp.</p>
     </div>
     <ul class="tiles">
       <li class="tile">
         <span class="tile-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>
         </span>
-        <h3><a href="/apps/phong-ho-so/">Phòng hồ sơ số</a></h3>
-        <p>Soạn, trình duyệt và ban hành văn bản. Tệp đính kèm được kiểm dịch, dữ liệu cá nhân được che, văn bản ban hành có mã QR niêm phong.</p>
-        <span class="tile-go" aria-hidden="true">Truy cập</span>
+        <h3>Phòng hồ sơ số</h3>
+        <p>Soạn, trình duyệt và ban hành văn bản đi. Tệp đính kèm được kiểm dịch, dữ liệu cá nhân được che, văn bản ban hành có mã QR niêm phong.</p>
+        <p class="tile-roles"><span>Dành cho:</span> Chuyên viên, Trưởng phòng, Giám đốc, Văn thư, Nhân viên</p>
+        <ul class="tile-links" aria-label="Lối tắt Phòng hồ sơ số">
+          <li><a href="/apps/phong-ho-so/#/">Danh sách văn bản</a></li>
+          <li><a href="/apps/phong-ho-so/#/hop-viec">Hộp việc</a></li>
+          <li><a href="/apps/phong-ho-so/#/so-dang-ky">Sổ đăng ký văn bản đi</a></li>
+        </ul>
+        <a class="tile-btn" href="/apps/phong-ho-so/">Mở Phòng hồ sơ số</a>
+      </li>
+      <li class="tile">
+        <span class="tile-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M4 5h11l5 5v9H4z"/><path d="M15 5v5h5"/><path d="M8 14l3 3 5-6"/></svg>
+        </span>
+        <h3>Tiếp nhận văn bản đến</h3>
+        <p>Trợ lý AI đọc văn bản quét và điền sẵn hồ sơ từ chữ đã che dữ liệu cá nhân; văn thư kiểm tra, vào sổ đến, lãnh đạo chỉ đạo.</p>
+        <p class="tile-roles"><span>Dành cho:</span> Văn thư, Lãnh đạo</p>
+        <ul class="tile-links" aria-label="Lối tắt Tiếp nhận văn bản đến">
+          <li><a href="/apps/van-ban-den/#/">Văn bản đến</a></li>
+          <li><a href="/apps/van-ban-den/#/chi-dao">Chỉ đạo</a></li>
+          <li><a href="/apps/van-ban-den/#/so-den">Sổ văn bản đến</a></li>
+        </ul>
+        <a class="tile-btn" href="/apps/van-ban-den/">Mở Văn bản đến</a>
       </li>
       <li class="tile">
         <span class="tile-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg>
         </span>
-        <h3><a href="/apps/chung-nhan/">Chứng nhận số</a></h3>
-        <p>Đơn vị cấp chứng nhận cho thành viên theo lô; người nhận và bên thứ ba quét QR để kiểm tra.</p>
-        <span class="tile-go" aria-hidden="true">Truy cập</span>
-      </li>
-      <li class="tile">
-        <span class="tile-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>
-        </span>
-        <h3><a href="/apps/verify/">Cổng đối soát</a></h3>
-        <p>Đối chiếu mã niêm phong và tệp văn bản ngay trên trình duyệt; tệp không rời khỏi máy bạn.</p>
-        <span class="tile-go" aria-hidden="true">Truy cập</span>
+        <h3>Chứng nhận số</h3>
+        <p>Câu lạc bộ nhập danh sách từ CSV, duyệt theo lô và cấp chứng nhận có QR; người nhận và bên thứ ba tự kiểm tra.</p>
+        <p class="tile-roles"><span>Dành cho:</span> Cán bộ CLB, Trưởng CLB</p>
+        <ul class="tile-links" aria-label="Lối tắt Chứng nhận số">
+          <li><a href="/apps/chung-nhan/#/">Danh sách chứng nhận</a></li>
+          <li><a href="/apps/chung-nhan/#/nhap-csv">Nhập từ CSV</a></li>
+          <li><a href="/apps/chung-nhan/#/duyet-lo">Duyệt theo lô</a></li>
+        </ul>
+        <a class="tile-btn" href="/apps/chung-nhan/">Mở Chứng nhận số</a>
       </li>
     </ul>
-    <p class="note">Mạng chậm hoặc trình duyệt cũ? Dùng <a href="/apps/verify-lite/">trang đối soát tối giản</a>.</p>
   </section>
 
-  <section class="section section-alt" aria-labelledby="so-cai-tieu-de">
+  <section class="section section-alt" aria-label="Tra cứu công khai và tài nguyên cho lập trình viên">
+    <div class="wrap duo">
+      <div class="panel">
+        <h2 id="cong-khai">Tra cứu công khai</h2>
+        <p class="panel-lead">Không cần đăng nhập, ai cũng dùng được.</p>
+        <ul class="links">
+          <li><a href="/apps/verify/">Cổng đối soát</a><span>Đối chiếu mã niêm phong và tệp văn bản ngay trên trình duyệt; tệp không rời khỏi máy bạn.</span></li>
+          <li><a href="/apps/verify-lite/">Trang đối soát tối giản</a><span>Cho mạng chậm hoặc trình duyệt cũ.</span></li>
+          <li><a href="/verify/v1/sth/latest">Đầu cây sổ cái mới nhất (JSON)</a><span>Số mục, gốc Merkle và chữ ký của sổ cái.</span></li>
+          <li><a href="/verify/v1/keys">Khóa công khai (JSON)</a><span>Khóa niêm phong và khóa ký đầu cây để kiểm độc lập.</span></li>
+        </ul>
+      </div>
+      <div class="panel" id="lap-trinh-vien">
+        <h2>Dành cho lập trình viên</h2>
+        <p class="panel-lead">Viết ứng dụng mới trên lõi mà không sửa lõi.</p>
+        <ul class="links">
+          <li><a href="/apps/so-muon-sach/">Sổ mượn sách</a><span>Ứng dụng mẫu của hướng dẫn 30 phút: phiếu mượn, hộp việc của thủ thư.</span></li>
+          <li><a href="https://github.com/PSA-OVNCR/dxos/blob/main/docs/tutorial-app-30-phut.md" rel="noopener">Hướng dẫn viết app trong 30 phút</a><span>Từ manifest tới giao diện, cài bằng quản trị bốn mắt.</span></li>
+          <li><a href="https://github.com/PSA-OVNCR/dxos/blob/main/docs/api/contract-tier2.md" rel="noopener">Hợp đồng API Tầng 2</a><span>Các endpoint ứng dụng được gọi và mã lỗi.</span></li>
+          <li><a href="https://github.com/PSA-OVNCR/dxos" rel="noopener">Mã nguồn trên GitHub</a><span>Apache-2.0, kèm SDK TypeScript và công cụ witness.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="so-cai-tieu-de">
     <div class="wrap">
       <div class="ledger" id="so-cai" data-state="idle">
         <div class="ledger-head">
@@ -148,8 +191,10 @@ SPDX-License-Identifier: Apache-2.0
       <p class="foot-title">Ứng dụng</p>
       <ul>
         <li><a href="/apps/phong-ho-so/">Phòng hồ sơ số</a></li>
+        <li><a href="/apps/van-ban-den/">Tiếp nhận văn bản đến</a></li>
         <li><a href="/apps/chung-nhan/">Chứng nhận số</a></li>
         <li><a href="/apps/verify/">Cổng đối soát</a></li>
+        <li><a href="/apps/so-muon-sach/">Sổ mượn sách (ứng dụng mẫu)</a></li>
       </ul>
     </div>
     <div>
