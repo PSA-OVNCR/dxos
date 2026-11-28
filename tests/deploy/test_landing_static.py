@@ -16,7 +16,7 @@ CSS = (PAGE / "landing.css").read_text(encoding="utf-8")
 JS = (PAGE / "landing.js").read_text(encoding="utf-8")
 CADDYFILE = (ROOT / "deploy/caddy/Caddyfile").read_text(encoding="utf-8")
 LANDING_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-               "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+               "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 
 def _block(text: str, opener: str) -> str:
@@ -68,6 +68,19 @@ def test_page_links_to_every_app_and_marks_demo_data():
         assert f'href="{href}"' in HTML, href
     assert "toàn bộ dữ liệu là hư cấu" in HTML
     assert '<html lang="vi">' in HTML
+
+
+def test_search_box_opens_the_verify_portal_with_the_seal_id_in_the_fragment():
+    # Cổng đối soát đọc mã từ "#": JS chuẩn hóa rồi mở /apps/verify/#<mã>; không JS thì form GET vẫn tới cổng.
+    assert re.search(r'<form class="search" id="tim-ma" action="/apps/verify/" method="get"', HTML)
+    assert 'id="ma-niem-phong"' in HTML and 'id="tim-ma-loi"' in HTML
+    # Nhãn nhìn thấy được, không chỉ dựa vào placeholder.
+    assert '<label class="search-label" for="ma-niem-phong">Mã niêm phong</label>' in HTML
+    assert "var SEAL_ID = /^[A-Z2-7]{26}$/;" in JS
+    assert 'window.location.assign("/apps/verify/#" + id)' in JS
+    # Mã ví dụ trong placeholder phải là mã hợp lệ.
+    example = re.search(r"ví dụ ([A-Z0-9]+)", HTML).group(1)
+    assert re.fullmatch(r"[A-Z2-7]{26}", example), example
 
 
 def test_css_respects_dark_mode_and_reduced_motion():

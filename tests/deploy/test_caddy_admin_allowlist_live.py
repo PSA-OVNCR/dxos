@@ -243,8 +243,9 @@ def test_public_host_has_no_ui_and_no_copy_of_the_admin_build(run_caddy):
 
 
 # Trang chủ công khai (deploy/landing): chỉ host công khai, CSP riêng, không cache.
+# form-action 'self': ô tra cứu là form GET tới /apps/verify/ khi không có JavaScript.
 LANDING_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-               "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+               "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 
 def test_landing_is_served_only_on_the_public_host(run_caddy):
