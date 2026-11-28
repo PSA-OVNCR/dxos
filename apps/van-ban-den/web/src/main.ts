@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createAuth } from 'dxos-sdk-js'
 import 'dxos-sdk-js/style.css'
+import './style.css'
 import { boot, connect } from 'dxos-sdk-js/vue'
 import App from './App.vue'
 import { makeRouter } from './router'

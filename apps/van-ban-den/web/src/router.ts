@@ -4,6 +4,7 @@ import { createRouter, createWebHashHistory, type RouterHistory } from 'vue-rout
 import ChiDao from './views/ChiDao.vue'
 import ChiTiet from './views/ChiTiet.vue'
 import DanhSach from './views/DanhSach.vue'
+import SoDen from './views/SoDen.vue'
 
 // Router băm (#/...). Chỉ gọi sau auth.init(): xem boot() trong SDK.
 export const makeRouter = (history: RouterHistory = createWebHashHistory()) => createRouter({
@@ -12,6 +13,7 @@ export const makeRouter = (history: RouterHistory = createWebHashHistory()) => c
     { path: '/', component: DanhSach },
     { path: '/ho-so/:id', component: ChiTiet, props: true },
     { path: '/chi-dao', component: ChiDao },
+    { path: '/so-den', component: SoDen },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
 })

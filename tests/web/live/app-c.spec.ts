@@ -2,13 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // App C "Tiếp nhận văn bản đến" trên trình duyệt thật (docs/tac-tu-ai.md): hồ sơ nháp do trợ lý AI tạo từ bản scan
 // hư cấu demo/van-ban-den/cong-van-den-scan.pdf → văn thư thấy nhãn AI, nút trình bị khóa, kết quả OCR và dò PII,
-// dòng đời ghi "trợ lý AI"; lưu xác nhận, trình, rà PII → lãnh đạo đồng ý → niêm phong → đối soát công khai bằng
-// chính bản scan.
+// dòng đời ghi "trợ lý AI"; ghi đơn vị nhận, hạn giải quyết, kiểm liên kết đối soát của nơi gửi (Nghị định 30/2020,
+// Điều 21 khoản 2), lưu xác nhận, trình, rà PII → lãnh đạo thấy phân phối, đồng ý → niêm phong → sổ đăng ký văn bản
+// đến → đối soát công khai bằng chính bản scan.
 //
 // Hồ sơ phải được trợ lý tạo trước (mô hình chạy vài phút, không hợp với bộ kiểm trình duyệt):
 //   dxos-tro-ly … tiep-nhan demo/van-ban-den/cong-van-den-scan.pdf     # in "Hồ sơ nháp: <id>"
 //   DXOS_APP_C_RECORD=<id> DXOS_WEB_LIVE=1 … npm run test:live -- app-c.spec.ts
-// Chạy thật lần đầu trên bản demo 27/11/2026.
+// Tùy chọn, để thử bước xác thực văn bản đến: DXOS_APP_C_LINK = liên kết đối soát của một niêm phong trên cùng máy chủ
+// có chứa đúng tệp đã tải lên (phải hiện "Khớp"); DXOS_APP_C_BAD_LINK = liên kết của niêm phong khác (phải "Không khớp").
+// Chạy thật lần đầu trên bản demo 27/11/2026; bản 1.1.0 ngày 28/11/2026.
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'
 import { LIVE, SKIP_REASON, expectNoCspViolations, login, open, reloadUntil, shot } from './helpers'
@@ -18,6 +21,9 @@ const SCAN_PDF = process.env.DXOS_APP_C_PDF ?? resolve(__dirname, '../../../demo
 const APP_C = '/apps/van-ban-den/'
 const HASH = `#/ho-so/${RECORD}`
 const PII_FOUND = 'Phát hiện 2 dữ liệu cá nhân (CCCD 1, SĐT 1)'
+const LINK = process.env.DXOS_APP_C_LINK ?? ''
+const BAD_LINK = process.env.DXOS_APP_C_BAD_LINK ?? ''
+const NHAN = 'Phòng Hành chính - Tổng hợp'
 
 test.skip(!LIVE, SKIP_REASON)
 test.skip(!RECORD, 'đặt DXOS_APP_C_RECORD=<mã hồ sơ do dxos-tro-ly tiep-nhan tạo>')
@@ -51,12 +57,25 @@ test.describe.serial('App C: văn bản đến do trợ lý AI soạn, người 
     await shot(page, 'app-c-2-de-xuat-ai')
   })
 
-  test('van_thu1 lưu xác nhận, trình lãnh đạo, rồi xác nhận đã rà dữ liệu cá nhân', async ({ browser }) => {
+  test('van_thu1 ghi phân phối, kiểm liên kết đối soát, lưu xác nhận, trình, rồi xác nhận đã rà dữ liệu cá nhân', async ({ browser }) => {
     const page = await login(browser, 'van_thu1', APP_C, HASH)
     await expect(page.getByLabel('Trích yếu nội dung')).toHaveValue(trichYeu)
+    await page.getByLabel('Đơn vị hoặc người nhận').fill(NHAN)
+    await page.getByLabel('Hạn giải quyết').fill('2026-12-05')
+    if (BAD_LINK) await page.getByLabel('Liên kết đối soát của nơi gửi').fill(BAD_LINK)
     await page.getByRole('button', { name: 'Lưu', exact: true }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Đề xuất của trợ lý AI đã được người xác nhận' })).toBeVisible()
     await expect(page.locator('.dx-ai-note')).toHaveCount(0)
+    if (BAD_LINK) {
+      await expect(page.locator('.dx-incoming')).toContainText('Không khớp')
+      await shot(page, 'app-c-3a-khong-khop')
+    }
+    if (LINK) {
+      await page.getByLabel('Liên kết đối soát của nơi gửi').fill(LINK)
+      await page.getByRole('button', { name: 'Lưu', exact: true }).click()
+      await expect(page.locator('.dx-incoming[data-tone="ok"]')).toContainText('Khớp: tệp nhận được đúng là tệp nơi gửi đã niêm phong')
+      await shot(page, 'app-c-3b-khop')
+    }
 
     await page.getByRole('button', { name: 'Trình lãnh đạo' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Đã trình lãnh đạo.' })).toBeVisible()
@@ -71,6 +90,8 @@ test.describe.serial('App C: văn bản đến do trợ lý AI soạn, người 
     const page = await login(browser, 'giam_doc1', APP_C, '#/chi-dao')
     const item = page.locator('ul.dx-tasks > li').filter({ hasText: trichYeu })
     await expect(item).toHaveCount(1)
+    await expect(item).toContainText(`Giao: ${NHAN}`)
+    await expect(item).toContainText('Hạn: 05/12/2026')
     await shot(page, 'app-c-4-chi-dao')
     await item.getByRole('button', { name: 'Đồng ý vào sổ' }).click()
     await expect(item).toHaveCount(0)
@@ -84,6 +105,12 @@ test.describe.serial('App C: văn bản đến do trợ lý AI soạn, người 
     await page.locator('details.dx-lineage > summary').click()
     await expect(page.locator('ol.dx-lineage-list > li').filter({ hasText: 'Niêm phong' }).last()).toContainText('mục sổ cái số')
     await shot(page, 'app-c-5-niem-phong')
+
+    await page.goto(APP_C + '#/so-den')
+    const line = page.locator('table.dx-register tbody tr').filter({ hasText: trichYeu })
+    await expect(line).toHaveCount(1)
+    await expect(line).toContainText(NHAN)
+    await shot(page, 'app-c-5b-so-den')
   })
 
   test('người ngoài mở trang đối soát, chọn bản scan và thấy "Hợp lệ"', async ({ browser }) => {

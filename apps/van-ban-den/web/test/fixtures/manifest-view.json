@@ -1,7 +1,7 @@
 {
   "app": {
     "id": "van-ban-den",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "name": "Tiếp nhận văn bản đến"
   },
   "roles": [
@@ -52,6 +52,30 @@
           "format": null,
           "label": "Trích yếu nội dung"
         },
+        "lien_ket_doi_soat": {
+          "type": "string",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Liên kết đối soát của nơi gửi"
+        },
+        "don_vi_nhan": {
+          "type": "string",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Đơn vị hoặc người nhận"
+        },
+        "han_giai_quyet": {
+          "type": "date",
+          "required": false,
+          "public": false,
+          "pii": null,
+          "format": null,
+          "label": "Hạn giải quyết"
+        },
         "ghi_chu_tro_ly": {
           "type": "string",
           "required": false,
@@ -93,7 +117,8 @@
           "attachments_clean",
           "pii_reviewed",
           "field_required:trich_yeu",
-          "field_required:co_quan_ban_hanh"
+          "field_required:co_quan_ban_hanh",
+          "field_required:don_vi_nhan"
         ]
       }
     },

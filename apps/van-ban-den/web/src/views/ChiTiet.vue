@@ -3,11 +3,13 @@ SPDX-FileCopyrightText: 2026 PSA_OVNCR
 SPDX-License-Identifier: Apache-2.0
 -->
 <script setup lang="ts">
-// Một văn bản đến: văn thư sửa các trường (đề xuất của trợ lý AI hiện kèm cảnh báo), rà dữ liệu cá nhân, rồi trình.
+// Một văn bản đến: văn thư kiểm tra xác thực (liên kết đối soát của nơi gửi), sửa các trường (đề xuất của trợ lý AI hiện
+// kèm cảnh báo), ghi đơn vị nhận và hạn giải quyết, rà dữ liệu cá nhân, rồi trình.
 // Khi văn thư lưu, ghi chú của trợ lý được xóa: từ đó nội dung là của người. Mọi quyết định thật do lõi.
 import { formatVn, type AttachmentItem, type DxRecord } from 'dxos-sdk-js'
 import { LineagePanel, PiiFileStatus, PiiPanel, ProblemMessage, RecordForm, SealPanel, useSession } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
+import XacThucDen from '../components/XacThucDen.vue'
 import { AI_NOTE, APP, COL } from '../session'
 
 const props = defineProps<{ id: string }>()
@@ -77,6 +79,7 @@ onMounted(() => act(async () => {}))
         </li>
       </ul>
     </section>
+    <XacThucDen :record="record" :files="files" />
     <SealPanel v-if="record.seal_state !== 'NONE'" :app="APP" :col="COL" :record="record" @changed="act(async () => {})" />
     <LineagePanel :app="APP" :col="COL" :record="record" />
   </template>

@@ -18,6 +18,7 @@ const canLead = computed(() => hasRole(roles.value, Object.values(view.value?.wo
     <template #nav>
       <RouterLink to="/">Văn bản đến</RouterLink>
       <RouterLink v-if="canLead" to="/chi-dao">Chỉ đạo</RouterLink>
+      <RouterLink to="/so-den">Sổ văn bản đến</RouterLink>
     </template>
     <RouterView />
   </AppShell>

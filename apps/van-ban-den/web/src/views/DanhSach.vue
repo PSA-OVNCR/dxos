@@ -5,25 +5,22 @@ SPDX-License-Identifier: Apache-2.0
 <script setup lang="ts">
 // Danh sách văn bản đến, sinh cột từ manifest (không chép tay trường; trường dữ liệu cá nhân không lên danh sách).
 // Hồ sơ do trợ lý AI tạo còn đề xuất chưa được người xác nhận thì gắn nhãn "Đề xuất của trợ lý AI".
-import { formatVn, formatVnDate, sealLabel, type DxRecord } from 'dxos-sdk-js'
+import { formatVn, formatVnDate, type DxRecord } from 'dxos-sdk-js'
 import { ProblemMessage, useSession } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { LINK_FIELD } from '../doiSoat'
 import { AI_NOTE, APP, COL } from '../session'
+import { fromAi, statusOf as status } from '../status'
 
 const { client, view } = useSession()
 const col = computed(() => view.value!.collections[COL]!)
-const columns = computed(() => Object.entries(col.value.fields).filter(([name, f]) => !f.pii && name !== AI_NOTE))
+const columns = computed(() => Object.entries(col.value.fields).filter(([name, f]) => !f.pii && name !== AI_NOTE && name !== LINK_FIELD))
 const rows = ref<DxRecord[]>([])
 const error = ref<unknown>(null)
 const ready = ref(false)
-const WORKFLOW: Record<string, string> = { running: 'Chờ lãnh đạo chỉ đạo', 'ended:rejected': 'Bị trả lại' }
-
-const status = (r: DxRecord): string => r.seal_state !== 'NONE' ? sealLabel(r.seal_state)
-  : r.wf_state ? WORKFLOW[r.wf_state] ?? 'Đã dừng' : 'Nháp'
 const cell = (type: string, v: unknown): string =>
   v == null || v === '' ? '—' : (type === 'date' ? formatVnDate(String(v)) : null) ?? String(v)
-const fromAi = (r: DxRecord): boolean => typeof r.data[AI_NOTE] === 'string' && r.data[AI_NOTE] !== '' && !r.wf_state
 
 onMounted(async () => {
   try {

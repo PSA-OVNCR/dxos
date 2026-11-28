@@ -28,7 +28,7 @@ def _p(sub: str, role: str, *, agent: bool = False) -> Principal:
 
 def test_manifest_and_bpmn_agree_and_the_seal_follows_the_leaders_decision():
     m = _manifest()
-    assert (m.app.id, m.app.version, set(m.app.spaces)) == (APP, "1.0.0", {"P", "I"})
+    assert (m.app.id, m.app.version, set(m.app.spaces)) == (APP, "1.1.0", {"P", "I"})
     pm = check_against_manifest((ROOT / f"apps/{APP}" / m.workflow.bpmn).read_bytes(), m)
     assert pm.seal_tasks == {"chi_dao"}
 
@@ -48,10 +48,30 @@ def test_the_ai_assistant_may_create_drafts_but_never_sees_or_decides():
     assert decide(vt, "update", m, "van_ban_den", "ai").allow
 
 
-def test_the_leader_cannot_decide_without_a_summary_and_the_issuer():
+def test_the_leader_cannot_decide_without_a_summary_the_issuer_and_a_recipient():
     guards = _manifest().workflow.tasks["chi_dao"].guards
     assert {"attachments_clean", "pii_reviewed", "field_required:trich_yeu",
-            "field_required:co_quan_ban_hanh"} <= set(guards)
+            "field_required:co_quan_ban_hanh", "field_required:don_vi_nhan"} <= set(guards)
+
+
+def test_1_1_0_is_an_additive_upgrade_of_1_0_0_even_after_sealing():
+    """Bản demo đã niêm phong hồ sơ của 1.0.0: 1.1.0 phải nâng được, giữ nguyên chính sách niêm phong."""
+    import subprocess
+
+    from dxos_core.registry.upgrade import check_upgrade
+
+    old = subprocess.run(["git", "show", "cd63444:apps/van-ban-den/manifest.yaml"], cwd=ROOT,
+                         capture_output=True, text=True)
+    if old.returncode != 0:
+        import pytest
+
+        pytest.skip("không có lịch sử git (bản phân phối không kèm .git)")
+    m_old = validate_manifest(yaml.safe_load(old.stdout))
+    assert m_old.app.version == "1.0.0"
+    check_upgrade(m_old, _manifest(), sealed_before=True)
+    fields = _manifest().collections["van_ban_den"].fields
+    new_fields = set(fields) - set(m_old.collections["van_ban_den"].fields)
+    assert new_fields == {"lien_ket_doi_soat", "don_vi_nhan", "han_giai_quyet"}
 
 
 def test_core_never_names_app_c():

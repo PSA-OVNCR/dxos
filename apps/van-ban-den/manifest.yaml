@@ -1,11 +1,13 @@
 # SPDX-FileCopyrightText: 2026 PSA_OVNCR
 # SPDX-License-Identifier: Apache-2.0
-# Ứng dụng C "Tiếp nhận văn bản đến" 1.0.0 (docs/tac-tu-ai.md): văn bản đến (thường là bản scan) được trợ lý AI
-# tạo hồ sơ nháp và điền sẵn thông tin từ chữ ĐÃ CHE dữ liệu cá nhân; văn thư sửa và trình, lãnh đạo cho ý kiến chỉ
-# đạo. Lõi ép chính sách sàn F9: trợ lý (vai trò dxos-agent) không trình, không duyệt, không xem bản rõ. Cài bằng
-# manifest này, không sửa dòng nào của core/ (P1).
+# Ứng dụng C "Tiếp nhận văn bản đến" 1.1.0 (docs/tac-tu-ai.md): văn bản đến (thường là bản scan) được trợ lý AI
+# tạo hồ sơ nháp và điền sẵn thông tin từ chữ ĐÃ CHE dữ liệu cá nhân; văn thư kiểm tra xác thực (liên kết đối soát),
+# sửa, đề xuất phân phối và trình; lãnh đạo đồng ý hoặc trả lại. Lõi ép chính sách sàn F9: trợ lý (vai trò dxos-agent)
+# không trình, không duyệt, không xem bản rõ. Cài bằng manifest này, không sửa dòng nào của core/ (P1).
+# 1.1.0 so với 1.0.0 chỉ cộng thêm (P2-D14): ba trường mới không bắt buộc, guard mới field_required:don_vi_nhan;
+# chính sách niêm phong và đối soát giữ nguyên.
 apiVersion: dxos/v1
-app: { id: van-ban-den, version: 1.0.0, name: "Tiếp nhận văn bản đến", spaces: [P, I] }
+app: { id: van-ban-den, version: 1.1.0, name: "Tiếp nhận văn bản đến", spaces: [P, I] }
 roles: [van_thu, lanh_dao, tro_ly_ai]
 collections:
   van_ban_den:
@@ -15,6 +17,12 @@ collections:
       so_ky_hieu:       { type: string, public: true, label: "Số, ký hiệu văn bản" }
       ngay_van_ban:     { type: date, label: "Ngày văn bản" }
       trich_yeu:        { type: string, label: "Trích yếu nội dung" }
+      # Nghị định 30/2020, Điều 21 khoản 2 điểm a: kiểm tính xác thực, toàn vẹn của văn bản điện tử đến.
+      lien_ket_doi_soat: { type: string, label: "Liên kết đối soát của nơi gửi" }
+      # Điều 23 khoản 4: đơn vị hoặc người nhận và thời hạn giải quyết. Văn thư đề xuất trước khi trình (bản ghi khóa
+      # khi đang trong quy trình); lãnh đạo đồng ý hoặc trả lại để sửa.
+      don_vi_nhan:      { type: string, label: "Đơn vị hoặc người nhận" }
+      han_giai_quyet:   { type: date, label: "Hạn giải quyết" }
       ghi_chu_tro_ly:   { type: string, label: "Ghi chú của trợ lý AI (đề xuất, chưa được người xác nhận)" }
     attachments: { kinds: [pdf], max_mb: 15, min: 1 }
     access:
@@ -33,5 +41,6 @@ policies:
 workflow:
   bpmn: bpmn/vao-so.bpmn
   tasks:
-    # Văn thư trình (workflow:start) sau khi đã sửa đề xuất của trợ lý; lãnh đạo cho ý kiến chỉ đạo.
-    chi_dao: { role: lanh_dao, guards: [attachments_clean, pii_reviewed, "field_required:trich_yeu", "field_required:co_quan_ban_hanh"] }
+    # Văn thư trình (workflow:start) sau khi đã sửa đề xuất của trợ lý; lãnh đạo đồng ý phân phối hoặc trả lại.
+    chi_dao: { role: lanh_dao, guards: [attachments_clean, pii_reviewed, "field_required:trich_yeu", "field_required:co_quan_ban_hanh",
+                                        "field_required:don_vi_nhan"] }
