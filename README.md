@@ -109,7 +109,7 @@ Giao diện là SPA Vue 3 tĩnh, dựng bằng Vite và Caddy phục vụ từ v
 | `/apps/chung-nhan/` | App B "Chứng nhận số": nhập CSV (kể cả CSV Excel UTF-8 BOM, CP1258, UTF-16), duyệt theo lô, giấy chứng nhận và trang in | `apps/chung-nhan/web` |
 | `/apps/verify/` | Cổng đối soát: băm tệp và tự kiểm gói bằng chứng ngay trên trình duyệt (tệp không rời máy); đối chiếu repo neo khi build có `VITE_ANCHOR_RAW_BASE` | `verify-portal/app` |
 | `/apps/verify-lite/` | Trang đối soát tối giản (HTML tĩnh, không cần build), giữ làm dự phòng | `verify-portal/minimal` |
-| `/apps/van-ban-den/` | App C "Tiếp nhận văn bản đến": hồ sơ nháp do trợ lý AI tạo (gắn nhãn, phải được văn thư lưu xác nhận mới trình được), rà dữ liệu cá nhân, lãnh đạo chỉ đạo, dòng đời ghi rõ bước của AI ([docs/tac-tu-ai.md](docs/tac-tu-ai.md)) | `apps/van-ban-den/web` |
+| `/apps/van-ban-den/` | App C "Tiếp nhận văn bản đến": hồ sơ nháp do trợ lý AI tạo (gắn nhãn, phải được văn thư lưu xác nhận mới trình được), kiểm văn bản đến bằng liên kết đối soát của nơi gửi, đơn vị nhận và hạn giải quyết, rà dữ liệu cá nhân, lãnh đạo chỉ đạo, sổ đăng ký văn bản đến in được, dòng đời ghi rõ bước của AI ([docs/tac-tu-ai.md](docs/tac-tu-ai.md); chất lượng trợ lý đo ở mục "Đo chất lượng") | `apps/van-ban-den/web` |
 | `/apps/so-muon-sach/` | Ví dụ của hướng dẫn 30 phút | `examples/so-muon-sach` |
 
 Dựng và kiểm:
