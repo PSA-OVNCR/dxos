@@ -48,9 +48,8 @@ test.describe.serial('App A: từ nháp đến văn bản ban hành', () => {
     expect(file.suggestedFilename()).toMatch(/-che\.pdf$/)
     const head = readFileSync((await file.path()) ?? '')
     expect(head.subarray(0, 5).toString('latin1')).toBe('%PDF-')
-    // Bản gốc bị khóa theo quyền xem dữ liệu cá nhân: chuyên viên nhận lỗi của máy chủ, không phải trang trắng.
-    await page.getByRole('button', { name: 'Tải bản gốc' }).click()
-    await expect(page.locator('.dx-files-section [role="alert"]')).toBeVisible()
+    // Bản gốc bị khóa theo quyền xem dữ liệu cá nhân: từ R34 (23/10/2026) chuyên viên không thấy nút tải bản gốc, chỉ có bản che.
+    await expect(page.getByRole('button', { name: 'Tải bản gốc' })).toHaveCount(0)
     await expect(page.locator('.dx-pii-file')).toContainText(PII_FOUND)
     await shot(page, 'app-a-1b-ban-che')
     await page.getByRole('button', { name: 'Gửi duyệt', exact: true }).click()

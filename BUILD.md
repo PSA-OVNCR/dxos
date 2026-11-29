@@ -12,6 +12,10 @@
 | Node.js 22 LTS | `>=22 <23` (CI dùng 22; đã thử 22.22.0) | Cần cho SDK, cổng đối soát và ứng dụng Tầng 2; không cần để chạy lõi hay `make check` |
 | npm | **đúng 11.6.2** (`npm@11.6.2`) | npm 10.9 (đi kèm Node 22) không cài được bộ phụ thuộc này; `engine-strict` bật nên phiên bản khác bị từ chối |
 
+Đĩa trống: khoảng 6 GB cho image của stack dev-lite, thêm 3,6 GB nếu chạy bộ kiểm trên trình duyệt (image Playwright); đo trên
+Ubuntu 24.04 ngày 30/11/2026. Bản trước commit sửa `-master.volumePreallocate=false` (`deploy/compose.yaml`) để SeaweedFS cấp
+trước 1 GiB cho mỗi volume, khoảng 29 GB cho một stack mới; volume đã cấp trước vẫn giữ chỗ sau khi cập nhật.
+
 Toàn bộ công cụ build đều là phần mềm nguồn mở.
 
 ## Máy Ubuntu 24.04 sạch, từng lệnh

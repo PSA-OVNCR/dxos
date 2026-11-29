@@ -32,6 +32,7 @@ test.skip(!LIVE, SKIP_REASON)
 test.skip(!RECORD, 'đặt DXOS_APP_C_RECORD=<mã hồ sơ do dxos-tro-ly tiep-nhan tạo>')
 
 let trichYeu = ''
+let soDen = ''
 let verifyUrl = ''
 
 test.describe.serial('App C: văn bản đến do trợ lý AI soạn, người quyết', () => {
@@ -49,6 +50,9 @@ test.describe.serial('App C: văn bản đến do trợ lý AI soạn, người 
     await expect(page.getByRole('button', { name: 'Trình lãnh đạo' })).toBeDisabled()
     trichYeu = await page.getByLabel('Trích yếu nội dung').inputValue()
     expect(trichYeu.length).toBeGreaterThan(10)
+    // Số đến là khóa duy nhất của sổ: hai hồ sơ từ cùng bản scan có thể trùng trích yếu.
+    soDen = ((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').replace('Văn bản đến', '').trim()
+    expect(soDen).toMatch(/^\d+\/VBĐ$/)
     await expect(page.getByLabel('Số, ký hiệu văn bản')).toHaveValue('125/UBND-VP')
     await expect(page.locator('.dx-files')).toContainText(PII_FOUND)
     await expect(page.locator('.dx-files')).toContainText('Bản scan: chữ được nhận dạng tự động (OCR)')
@@ -129,8 +133,9 @@ test.describe.serial('App C: văn bản đến do trợ lý AI soạn, người 
     await shot(page, 'app-c-5-niem-phong')
 
     await page.goto(APP_C + '#/so-den')
-    const line = page.locator('table.dx-register tbody tr').filter({ hasText: trichYeu })
+    const line = page.locator('table.dx-register tbody tr').filter({ has: page.locator('td', { hasText: new RegExp(`^${soDen}$`) }) })
     await expect(line).toHaveCount(1)
+    await expect(line).toContainText(trichYeu)
     await expect(line).toContainText(NHAN)
     await shot(page, 'app-c-5b-so-den')
   })
