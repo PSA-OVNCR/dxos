@@ -10,7 +10,8 @@
   `[DEMO] ...`, chạy lại không tạo trùng; không duyệt, không niêm phong. `--only a|b` nạp riêng từng app (diễn thật: A trước, cài App B trên sân khấu, rồi `--only b`; không cờ thì App B chưa cài bị bỏ qua).
   Cùng điều kiện với `vuot_rao.py` (realm dev,
   `DXOS_E2E_PASSWORD`, `--allow-remote` khi khác `localhost`). Trạng thái từng mục: `demo/README.md`. Chạy thật: V44
-- `eval_tro_ly.py`: đo chất lượng trợ lý AI của App C trên 12 công văn scan hư cấu (`eval_tro_ly.yaml`), đúng đường của máy
+- `eval_tro_ly.py`: đo chất lượng trợ lý AI của App C trên 12 công văn scan hư cấu (`eval_tro_ly.yaml`; bộ giữ lại 10 văn
+  bản chỉ để đo: `--cases eval_tro_ly_giu_lai.yaml`), đúng đường của máy
   chủ (OCR, che dữ liệu cá nhân, mô hình, bộ lọc của trợ lý): số trường đúng, số trường văn thư phải sửa, chèn lệnh có lừa
   được không, có lọt dãy số dài không. Cần `dxos_core`, `dxos_cli`, Tesseract `vie` và Ollama; `--no-model` chỉ dựng tệp và
   OCR. Kết quả: `docs/tac-tu-ai.md` mục "Đo chất lượng"

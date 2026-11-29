@@ -67,6 +67,8 @@ cp .env.example .env
 ```
 Mở `.env` và đặt `DXOS_ORG_NAME` thành tên tổ chức thật (còn giá trị `changeme...` thì lõi **từ chối niêm phong**; tên này ghi vĩnh viễn vào tuyên bố khóa
 của lần niêm phong đầu). Các mật khẩu mẫu `changeme-...` chạy được trên `localhost`; muốn dùng ngoài máy này phải đổi hết và đổi `DXOS_DOMAIN`.
+Caddy mở cổng 80 và 443 trên **mọi** giao diện mạng của máy (`deploy/compose.yaml`). Thử trên máy chung mạng LAN với người khác thì
+thêm một overlay riêng chỉ nghe `127.0.0.1` (`ports: !override` cho dịch vụ `caddy`), vì hồ sơ dev-lite có người dùng mẫu với mật khẩu đã biết.
 `COMPOSE_PROFILES=viewer` chỉ có tác dụng ở `p16`.
 
 **7. Ghim image rồi dựng stack**
@@ -271,7 +273,9 @@ container Node dùng một lần (image ghim digest ở đầu `ops/web_build_do
 > **Đã ghim, đã chạy trên máy Windows.** `NODE_IMAGE` (`ops/web_build_docker.sh`) và `PLAYWRIGHT_IMAGE` (`ops/web_live.sh`) đã ghim
 > digest ngày 22/10/2026 bằng `make pin-images` trên máy trưởng nhóm (V35; nếu digest bị xóa, hai script thoát mã 3 cho tới khi
 > ghim lại). Cùng ngày, trên máy đó (Git Bash + Docker Desktop), `bash ops/web_build_docker.sh` thoát 0 và `bash ops/web_live.sh`
-> cho 10 passed (V27, `docs/progress/2026-10-22-web-live.md`). Chưa chạy trên Linux hay VPS. `make web-check` và
+> cho 10 passed (V27, `docs/progress/2026-10-22-web-live.md`). `ops/web_build_docker.sh` đã chạy trên Linux: máy chủ demo từ
+> 27/11/2026 và một máy Ubuntu 24.04 dựng sạch ngày 29/11/2026 (`docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`).
+> `ops/web_live.sh` chưa chạy trên Linux. `make web-check` và
 > `sh ops/build_web.sh <thư mục>` (Node 22, npm 11.6.2) không cần Docker.
 
 
