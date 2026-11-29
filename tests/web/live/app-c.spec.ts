@@ -10,8 +10,10 @@
 //   dxos-tro-ly … tiep-nhan demo/van-ban-den/cong-van-den-scan.pdf     # in "Hồ sơ nháp: <id>"
 //   DXOS_APP_C_RECORD=<id> DXOS_WEB_LIVE=1 … npm run test:live -- app-c.spec.ts
 // Tùy chọn, để thử bước xác thực văn bản đến: DXOS_APP_C_LINK = liên kết đối soát của một niêm phong trên cùng máy chủ
-// có chứa đúng tệp đã tải lên (phải hiện "Khớp"); DXOS_APP_C_BAD_LINK = liên kết của niêm phong khác (phải "Không khớp").
-// Chạy thật lần đầu trên bản demo 27/11/2026; bản 1.1.0 ngày 28/11/2026.
+// có chứa đúng tệp đã tải lên (phải hiện "Khớp"); DXOS_APP_C_BAD_LINK = liên kết của niêm phong khác (phải "Không khớp");
+// DXOS_APP_C_EXTERNAL_LINK = liên kết đối soát trên một máy chủ DX-OS KHÁC có niêm phong chứa đúng tệp này: ứng dụng không
+// gọi sang máy kia (CSP connect-src 'self') mà đưa liên kết; người dùng mở trang đối soát của máy kia, chọn tệp, thấy "Khớp".
+// Chạy thật lần đầu trên bản demo 27/11/2026; bản 1.1.0 ngày 28/11/2026; đối soát chéo hai máy chủ ngày 29/11/2026.
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'
 import { LIVE, SKIP_REASON, expectNoCspViolations, login, open, reloadUntil, shot } from './helpers'
@@ -23,6 +25,7 @@ const HASH = `#/ho-so/${RECORD}`
 const PII_FOUND = 'Phát hiện 2 dữ liệu cá nhân (CCCD 1, SĐT 1)'
 const LINK = process.env.DXOS_APP_C_LINK ?? ''
 const BAD_LINK = process.env.DXOS_APP_C_BAD_LINK ?? ''
+const EXTERNAL_LINK = process.env.DXOS_APP_C_EXTERNAL_LINK ?? ''
 const NHAN = 'Phòng Hành chính - Tổng hợp'
 
 test.skip(!LIVE, SKIP_REASON)
@@ -69,6 +72,25 @@ test.describe.serial('App C: văn bản đến do trợ lý AI soạn, người 
     if (BAD_LINK) {
       await expect(page.locator('.dx-incoming')).toContainText('Không khớp')
       await shot(page, 'app-c-3a-khong-khop')
+    }
+    if (EXTERNAL_LINK) {
+      const host = new URL(EXTERNAL_LINK).host
+      await page.getByLabel('Liên kết đối soát của nơi gửi').fill(EXTERNAL_LINK)
+      await page.getByRole('button', { name: 'Lưu', exact: true }).click()
+      const box = page.locator('.dx-incoming')
+      await expect(box).toContainText(host)
+      await expect(box.locator('a')).toHaveAttribute('href', EXTERNAL_LINK)
+      await shot(page, 'app-c-3c-may-chu-khac')
+      const [other] = await Promise.all([page.context().waitForEvent('page'), box.locator('a').click()])
+      await other.waitForLoadState()
+      expect(new URL(other.url()).host).toBe(host)
+      await reloadUntil(other, async () => {
+        await expect(other.getByTestId('verdict')).toHaveText('Chưa tự kiểm trên trình duyệt', { timeout: 5_000 })
+      })
+      await other.setInputFiles('#file-input', SCAN_PDF)
+      await expect(other.getByText('Khớp: tệp này đúng là tệp đã được niêm phong.')).toBeVisible()
+      await shot(other, 'app-c-3d-doi-soat-may-chu-khac')
+      await other.close()
     }
     if (LINK) {
       await page.getByLabel('Liên kết đối soát của nơi gửi').fill(LINK)

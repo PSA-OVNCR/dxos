@@ -10,6 +10,8 @@
 # Cần (xem BUILD.md, mục "Kiểm trên trình duyệt thật"):
 # - stack dev-lite đang chạy kèm overlay e2e, đã `make web-build`, App A và App B đã cài và ACTIVE (ops/e2e/install_apps.sh);
 # - người dùng dev (realm dev, mật khẩu dev-only-password; DXOS_E2E_PASSWORD để đổi).
+# - App C (tùy chọn): DXOS_APP_C_RECORD và các liên kết DXOS_APP_C_* của tests/web/live/app-c.spec.ts được chuyển vào
+#   container; không đặt DXOS_APP_C_RECORD thì spec App C bỏ qua.
 # Kết quả ở ${DXOS_WEB_LIVE_DIR:-test-results/web-live}: web-live-junit.xml, shots/*.png, artifacts/ (trace khi lỗi).
 # Chromium không tin CA nội bộ của Caddy, nhưng bộ kiểm KHÔNG tắt kiểm chứng chỉ: script tính SPKI (SHA-256 của khóa công
 # khai, base64) của CA gốc và CA trung gian của Caddy rồi truyền qua DXOS_CADDY_SPKI; tests/web/live/playwright.config.ts
@@ -87,5 +89,6 @@ npx playwright test -c tests/web/live'
 
 docker run --rm --ipc=host --add-host=host.docker.internal:host-gateway \
     -e DXOS_WEB_LIVE=1 -e DXOS_BASE_URL=https://localhost -e DXOS_E2E_PASSWORD -e "DXOS_CADDY_SPKI=$CADDY_SPKI" \
+    -e DXOS_APP_C_RECORD -e DXOS_APP_C_LINK -e DXOS_APP_C_BAD_LINK -e DXOS_APP_C_EXTERNAL_LINK \
     -e DXOS_WEB_LIVE_OUT=/out -e DXOS_SHOT_DIR=/out/shots -e NODE_EXTRA_CA_CERTS=/out/caddy-root.crt \
     -v "$REPO":/src:ro -v "$OUT":/out "$PLAYWRIGHT_IMAGE" bash -c "$INNER"
