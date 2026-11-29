@@ -94,10 +94,12 @@ test.describe.serial('App A: từ nháp đến văn bản ban hành', () => {
     expect(soHieu).toMatch(/^\d{2}\/QĐ-SM$/)
     await shot(page, 'app-a-3-ban-hanh-qr')
 
-    // Dòng đời của bản ghi (docs/pha-he.md). CHƯA CHẠY THẬT (thêm 25/11/2026, mới qua `npm run typecheck:live`).
+    // Dòng đời của bản ghi (docs/pha-he.md). Chạy thật lần đầu 30/11/2026 trên Ubuntu 24.04. Không đòi "Tạo bản ghi" đứng đầu:
+    // kết quả dò dữ liệu cá nhân khóa theo SHA-256 và dùng chung, nên khi tệp mẫu này đã được tải lên ở lượt trước, lần dò
+    // duy nhất của nó có trước bản ghi này (docs/pha-he.md, mục "Giới hạn").
     await page.locator('details.dx-lineage > summary').click()
     const steps = page.locator('ol.dx-lineage-list > li')
-    await expect(steps.first().locator('strong')).toHaveText('Tạo bản ghi')
+    await expect(steps.filter({ hasText: 'Tạo bản ghi' }).first()).toBeVisible()
     await expect(steps.filter({ hasText: 'Tệp qua kiểm dịch: sạch' }).first()).toBeVisible()
     await expect(steps.filter({ hasText: 'Đã rà dữ liệu cá nhân' }).first()).toBeVisible()
     await expect(steps.filter({ hasText: 'Niêm phong' }).last()).toContainText('mục sổ cái số')

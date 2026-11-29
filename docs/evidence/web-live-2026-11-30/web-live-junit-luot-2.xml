@@ -1,0 +1,142 @@
+<testsuites id="" name="" tests="14" failures="1" skipped="2" errors="0" time="55.01586999999999">
+<testsuite name="app-a.spec.ts" timestamp="2026-11-29T18:20:15.787Z" hostname="" tests="6" failures="1" skipped="2" time="37.5" errors="0">
+<testcase name="App A: từ nháp đến văn bản ban hành › chuyen_vien_tp1 tạo văn bản, tải PDF, chờ &quot;Sạch&quot; và kết quả dò PII, tải bản che rồi gửi duyệt" classname="app-a.spec.ts" time="5.214">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App A: từ nháp đến văn bản ban hành › truong_phong1 duyệt bước duyệt nội dung" classname="app-a.spec.ts" time="0.733">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App A: từ nháp đến văn bản ban hành › van_thu1 xác nhận đã rà dữ liệu cá nhân" classname="app-a.spec.ts" time="0.633">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App A: từ nháp đến văn bản ban hành › giam_doc1 duyệt bước ban hành và thấy mã QR" classname="app-a.spec.ts" time="30.92">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|artifacts/app-a-App-A-từ-nháp-đến-vă-98b90-bước-ban-hành-và-thấy-mã-QR/error-context.md]]
+
+[[ATTACHMENT|artifacts/app-a-App-A-từ-nháp-đến-vă-98b90-bước-ban-hành-và-thấy-mã-QR/error-context.md]]
+
+[[ATTACHMENT|artifacts/app-a-App-A-từ-nháp-đến-vă-98b90-bước-ban-hành-và-thấy-mã-QR/trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toHaveText(expected) failed" type="expect.toHaveText">
+<![CDATA[  app-a.spec.ts:79:7 › App A: từ nháp đến văn bản ban hành › giam_doc1 duyệt bước ban hành và thấy mã QR 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('ol.dx-lineage-list > li').first().locator('strong')
+    Expected: "Tạo bản ghi"
+    Received: "Phát hiện dữ liệu cá nhân trong tệp"
+    Timeout:  30000ms
+
+    Call log:
+      - Expect "toHaveText" locator('ol.dx-lineage-list > li').first().locator('strong') with timeout 30000ms
+      - waiting for locator('ol.dx-lineage-list > li').first().locator('strong')
+        62 × locator resolved to <strong>Phát hiện dữ liệu cá nhân trong tệp</strong>
+           - unexpected value "Phát hiện dữ liệu cá nhân trong tệp"
+
+
+       98 |     await page.locator('details.dx-lineage > summary').click()
+       99 |     const steps = page.locator('ol.dx-lineage-list > li')
+    > 100 |     await expect(steps.first().locator('strong')).toHaveText('Tạo bản ghi')
+          |                                                   ^
+      101 |     await expect(steps.filter({ hasText: 'Tệp qua kiểm dịch: sạch' }).first()).toBeVisible()
+      102 |     await expect(steps.filter({ hasText: 'Đã rà dữ liệu cá nhân' }).first()).toBeVisible()
+      103 |     await expect(steps.filter({ hasText: 'Niêm phong' }).last()).toContainText('mục sổ cái số')
+        at /work/tests/web/live/app-a.spec.ts:100:51
+
+    Error Context: ../../../../out/artifacts/app-a-App-A-từ-nháp-đến-vă-98b90-bước-ban-hành-và-thấy-mã-QR/error-context.md
+
+    Error Context: ../../../../out/artifacts/app-a-App-A-từ-nháp-đến-vă-98b90-bước-ban-hành-và-thấy-mã-QR/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../out/artifacts/app-a-App-A-từ-nháp-đến-vă-98b90-bước-ban-hành-và-thấy-mã-QR/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../out/artifacts/app-a-App-A-từ-nháp-đến-vă-98b90-bước-ban-hành-và-thấy-mã-QR/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="App A: từ nháp đến văn bản ban hành › mở verify_url, chọn đúng tệp PDF và thấy &quot;Hợp lệ&quot;" classname="app-a.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="App A: từ nháp đến văn bản ban hành › Sổ đăng ký văn bản đi có số mới" classname="app-a.spec.ts">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+<testsuite name="app-b.spec.ts" timestamp="2026-11-29T18:20:15.787Z" hostname="" tests="3" failures="0" skipped="0" time="3.464" errors="0">
+<testcase name="App B: nhập CSV, duyệt lô, trang in › can_bo_clb1 nhập CSV 3 dòng (UTF-8 BOM) và gửi duyệt" classname="app-b.spec.ts" time="0.753">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App B: nhập CSV, duyệt lô, trang in › truong_clb1 duyệt lô 3 mục" classname="app-b.spec.ts" time="1.525">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App B: nhập CSV, duyệt lô, trang in › trang in có họ tên và QR, không có email" classname="app-b.spec.ts" time="1.186">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="app-c.spec.ts" timestamp="2026-11-29T18:20:15.787Z" hostname="" tests="4" failures="0" skipped="0" time="11.817" errors="0">
+<testcase name="App C: văn bản đến do trợ lý AI soạn, người quyết › van_thu1 thấy đề xuất của AI, kết quả OCR và dò PII, dòng đời ghi trợ lý AI" classname="app-c.spec.ts" time="0.591">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App C: văn bản đến do trợ lý AI soạn, người quyết › van_thu1 ghi phân phối, kiểm liên kết đối soát, lưu xác nhận, trình, rồi xác nhận đã rà dữ liệu cá nhân" classname="app-c.spec.ts" time="4.449">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App C: văn bản đến do trợ lý AI soạn, người quyết › giam_doc1 đồng ý vào sổ; văn bản được niêm phong" classname="app-c.spec.ts" time="1.028">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+<testcase name="App C: văn bản đến do trợ lý AI soạn, người quyết › người ngoài mở trang đối soát, chọn bản scan và thấy &quot;Hợp lệ&quot;" classname="app-c.spec.ts" time="5.749">
+<properties>
+<property name="serial" value="">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="verify.spec.ts" timestamp="2026-11-29T18:20:15.787Z" hostname="" tests="1" failures="0" skipped="0" time="1.074" errors="0">
+<testcase name="cổng đối soát cho niêm phong của App B: kết quả tự kiểm của trình duyệt" classname="verify.spec.ts" time="1.074">
+</testcase>
+</testsuite>
+</testsuites>

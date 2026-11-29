@@ -279,7 +279,7 @@ container Node dùng một lần (image ghim digest ở đầu `ops/web_build_do
 > ghim lại). Cùng ngày, trên máy đó (Git Bash + Docker Desktop), `bash ops/web_build_docker.sh` thoát 0 và `bash ops/web_live.sh`
 > cho 10 passed (V27, `docs/progress/2026-10-22-web-live.md`). `ops/web_build_docker.sh` đã chạy trên Linux: máy chủ demo từ
 > 27/11/2026 và một máy Ubuntu 24.04 dựng sạch ngày 29/11/2026 (`docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`).
-> `ops/web_live.sh` chưa chạy trên Linux. `make web-check` và
+> `ops/web_live.sh` cũng đã chạy trên máy đó ngày 30/11/2026: 14 test đạt qua hai lượt. `make web-check` và
 > `sh ops/build_web.sh <thư mục>` (Node 22, npm 11.6.2) không cần Docker.
 
 

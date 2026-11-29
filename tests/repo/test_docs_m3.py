@@ -188,9 +188,9 @@ def test_build_md_web_section_states_pin_and_where_it_ran():
     sec = text[text.index("## Dựng SPA Tầng 2"):]
     assert "V35" in sec and "V27" in sec and "make pin-images" in sec
     assert "docs/progress/2026-10-22-web-live.md" in sec
-    # web_build_docker.sh đã chạy trên Linux (29/11/2026, có biên bản); web_live.sh thì chưa.
+    # web_build_docker.sh và web_live.sh đã chạy trên Linux (29-30/11/2026, có biên bản).
     assert "docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md" in sec
-    assert "`ops/web_live.sh` chưa chạy trên Linux" in sec
+    assert "`ops/web_live.sh` cũng đã chạy trên máy đó" in sec
 
 
 def test_web_live_evidence_doc_matches_files():

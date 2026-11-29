@@ -157,6 +157,9 @@ giấy phép OSI (tránh các mô hình có giấy phép riêng như Llama, Gemm
   `gemma4:e4b` thật trên Ollama cục bộ với chữ đã che (kết quả ở `docs/progress/2026-11-27-ocr-va-tac-tu-ai.md`).
 - Giao diện web của ứng dụng C (`apps/van-ban-den/web`) có test Vitest: nhãn đề xuất của AI, khóa nút trình tới khi văn thư lưu,
   lưu thì xóa ghi chú của trợ lý, hộp việc của lãnh đạo.
-- Đã chạy trên bản demo công khai với Keycloak thật và trình duyệt thật (27/11/2026, `tests/web/live/app-c.spec.ts`).
+- Đã chạy trên bản demo công khai với Keycloak thật và trình duyệt thật (27/11/2026, `tests/web/live/app-c.spec.ts`). Ngày 30/11/2026
+  chạy thêm trên một máy Ubuntu 24.04 dựng sạch: trợ lý tạo hồ sơ (khoảng 40 giây mỗi văn bản trên CPU i7-12700F), `thu-vuot-quyen`
+  bị lõi trả `403 agent-forbidden`, và spec App C đạt 4/4 với cả "Không khớp" (niêm phong thật của App A), "Khớp" và đối soát
+  chéo sang trang đối soát của bản demo (`docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`).
 - Chất lượng trích thông tin đo trên 12 công văn scan hư cấu dùng để sửa trợ lý và 10 văn bản giữ lại chỉ để đo: mục
   [Đo chất lượng](#đo-chất-lượng).

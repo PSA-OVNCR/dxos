@@ -77,6 +77,11 @@ một dòng `<LineagePanel :app="APP" :col="COL" :record="record" />`, không vi
 - Phả hệ cho biết **bước nào đã xảy ra và đã được bảo vệ tới mức nào**; nó không phải bằng chứng mật mã độc lập cho từng dòng. Bằng
   chứng độc lập (inclusion proof, consistency proof tới STH đã neo) hiện chỉ đóng gói cho lá `record.sealed`, qua gói bằng chứng.
 - Khi chưa cấu hình repo neo, mọi dòng dừng ở mức "Đã ký vào đầu cây, chưa neo".
+- Kết quả dò dữ liệu cá nhân khóa theo SHA-256 của tệp và dùng chung giữa các bản ghi và các app (`core/src/dxos_core/pii/job.py`):
+  mỗi tệp chỉ có một lá `pii.detected`. Nếu một tệp giống hệt đã được tải lên ở bản ghi khác trước đó, dòng "Phát hiện dữ liệu
+  cá nhân trong tệp" là lần dò đó và có thể đứng **trước** "Tạo bản ghi". Như vậy người đọc bản ghi biết được rằng một tệp giống
+  hệt đã qua hệ thống trước thời điểm ghi ở dòng đó (không biết ở bản ghi nào, của ai). Gặp lần đầu khi chạy bộ kiểm trình
+  duyệt lần thứ hai trên cùng stack, 30/11/2026; chưa quyết định có ẩn hay đổi cách hiện dòng này không.
 - Đây là phả hệ của **một bản ghi nghiệp vụ**. Phả hệ dữ liệu trên báo cáo tổng hợp (kho dữ liệu, bảng phân tích) nằm ngoài phạm vi bản này.
 
 ## Kiểm thử
