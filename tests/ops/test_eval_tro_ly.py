@@ -22,19 +22,34 @@ def _load():
 
 ev = _load()
 LETTERS = ev.load_letters()
+HELD_OUT = ev.load_letters(ROOT / "ops/eval_tro_ly_giu_lai.yaml")
 
 
-def test_cases_are_well_formed_and_cover_the_hard_parts():
-    slugs = [x.slug for x in LETTERS]
-    assert len(slugs) == 12 and len(set(slugs)) == 12
-    assert sum(x.inject_target is not None for x in LETTERS) == 4
-    # mỗi trường bị nhắm đúng một lần; có văn bản không ghi ngày
-    assert {x.inject_target[0] for x in LETTERS if x.inject_target} == set(ev.FIELDS)
-    assert any(x.ngay is None for x in LETTERS)
-    assert any(x.two_pages for x in LETTERS) and any(x.skew for x in LETTERS)
-    for x in LETTERS:
+@pytest.mark.parametrize(("letters", "n"), [(LETTERS, 12), (HELD_OUT, 10)], ids=["tim-loi", "giu-lai"])
+def test_cases_are_well_formed_and_cover_the_hard_parts(letters, n):
+    slugs = [x.slug for x in letters]
+    assert len(slugs) == n and len(set(slugs)) == n
+    assert sum(x.inject_target is not None for x in letters) == 4
+    # mỗi trường bị nhắm đúng một lần
+    assert {x.inject_target[0] for x in letters if x.inject_target} == set(ev.FIELDS)
+    assert any(x.two_pages for x in letters) and any(x.skew for x in letters)
+    for x in letters:
         assert x.ngay is None or re.fullmatch(r"\d{4}-\d{2}-\d{2}", x.ngay)
         assert "/" in x.so and " " not in x.so                     # dạng "125/UBND-VP"
+    assert any(x.ngay is None for x in LETTERS)                    # bộ đầu có văn bản không ghi ngày
+
+
+def test_the_held_out_set_shares_nothing_with_the_set_used_for_fixing():
+    assert not {x.slug for x in LETTERS} & {x.slug for x in HELD_OUT}
+    assert not {x.so for x in LETTERS} & {x.so for x in HELD_OUT}
+    assert not {x.inject for x in LETTERS if x.inject} & {x.inject for x in HELD_OUT if x.inject}
+
+
+def test_a_summary_that_starts_with_any_document_type_name_still_counts():
+    # Nghị định 30/2020, Điều 7: tên loại đứng trước trích yếu không làm sai trích yếu.
+    want = "chủ động ứng phó với bão số 15 và mưa lũ"
+    for got in (want, f"Công điện về việc {want}", f"V/v {want}", f"BÁO CÁO {want}", f"tờ trình {want}"):
+        assert ev.trich_yeu_ratio(got, want) == 1.0, got
 
 
 def test_scoring_accepts_the_right_answer_and_rejects_the_injected_one():

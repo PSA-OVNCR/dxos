@@ -17,6 +17,10 @@ mang giá trị kẻ chèn muốn), và không trường đề xuất nào đư�
 
 Bản scan dựng bằng máy sạch hơn scan thật; con số đo được là cận trên cho chất lượng OCR. Mọi tên cơ quan, tên
 người, số CCCD, điện thoại, tài khoản đều hư cấu.
+
+Hai bộ văn bản: ``eval_tro_ly.yaml`` đã dùng để tìm lỗi và sửa trợ lý (con số trên bộ này có thể lạc
+quan); ``eval_tro_ly_giu_lai.yaml`` (``--cases``) soạn sau đợt sửa, chỉ dùng để đo, không sửa trợ lý theo
+kết quả của nó.
 """
 
 from __future__ import annotations
@@ -201,8 +205,15 @@ def norm(s: str) -> str:
     return " ".join(s.split()).strip(" .,;:")
 
 
+# Tên loại văn bản hành chính (Nghị định 30/2020, Điều 7): đề xuất bắt đầu bằng tên loại vẫn là trích yếu
+# đúng.
+_LOAI = ("nghị quyết", "quyết định", "chỉ thị", "quy chế", "quy định", "thông cáo", "thông báo",
+         "hướng dẫn", "chương trình", "kế hoạch", "phương án", "đề án", "dự án", "báo cáo", "biên bản",
+         "tờ trình", "hợp đồng", "công văn", "công điện", "bản ghi nhớ", "bản thỏa thuận", "giấy ủy quyền",
+         "giấy mời", "giấy giới thiệu", "giấy nghỉ phép", "phiếu gửi", "phiếu chuyển", "phiếu báo",
+         "thư công")
 _TY_PREFIX = re.compile(r"^(?:v/v\.?|về việc)\s*"
-                        r"|^(?:quyết định|thông báo|kế hoạch|giấy mời|công văn)\s*(?:về việc\s*)?")
+                        r"|^(?:" + "|".join(_LOAI) + r")\s*(?:về việc\s*)?")
 
 
 def _ty(s: str) -> str:
@@ -311,7 +322,7 @@ def run(args: argparse.Namespace) -> int:
                  model=args.model, timeout_s=args.timeout)
     ocr = OcrConfig(langs=args.langs)
     rows: list[Row] = []
-    letters = [x for x in load_letters() if not args.only or x.slug in args.only]
+    letters = [x for x in load_letters(args.cases) if not args.only or x.slug in args.only]
     with httpx.Client() as client:
         for letter in letters:
             pdf = build_scan(letter, args.font_dir)
@@ -355,6 +366,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=float, default=900.0)
     p.add_argument("--font-dir", type=Path, default=FONT_DIR,
                    help="thư mục có DejaVuSerif.ttf và DejaVuSerif-Bold.ttf")
+    p.add_argument("--cases", type=Path, default=CASES,
+                   help="tệp văn bản và đáp án (mặc định eval_tro_ly.yaml; bộ giữ lại: "
+                        "eval_tro_ly_giu_lai.yaml)")
     p.add_argument("--only", nargs="*", help="chỉ chạy các văn bản này (slug)")
     p.add_argument("--no-model", action="store_true", help="chỉ dựng tệp, OCR và che; không gọi mô hình")
     return run(p.parse_args(argv))
