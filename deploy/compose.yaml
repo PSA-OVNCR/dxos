@@ -296,7 +296,9 @@ services:
   seaweedfs:
     <<: *common
     image: chrislusf/seaweedfs:3.80@sha256:1055999e08eed1789b0ae45d235126e4495e23d3fb9d6396293fd42539b1ae6a
-    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-volume.max=0"]
+    # -master.volumePreallocate=false phải ghi rõ: không có nó, `weed server` 3.80 cấp trước 1 GiB đĩa cho mỗi volume (7 volume
+    # mỗi bucket), nên stack mới chưa có dữ liệu đã chiếm khoảng 29 GB (đo trên Ubuntu 24.04 ngày 30/11/2026).
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-volume.max=0", "-master.volumePreallocate=false"]
     volumes: [seaweedfs-data:/data]
     networks: [net-data]
     healthcheck:
