@@ -9,6 +9,7 @@ mọi task được chọn theo instance của bản ghi trong DB riêng của t
 import asyncio
 import json
 import uuid
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -500,10 +501,24 @@ async def test_finalize_refuses_to_write_a_completion_over_a_missing_one(flow):
 
 # ---------- Rà soát cuối Plan 02, I1: không giữ-và-chờ kết nối của pool ----------
 
+@asynccontextmanager
 async def _small_pool(flow, max_size: int):
+    """Pool ``max_size`` kết nối thay pool của API trong khối ``async with``, xong thì trả pool cũ.
+
+    Đổi tay, không qua ``monkeypatch``: từ pytest 9.2, ``monkeypatch.setattr`` lấy giá trị cũ trong
+    ``__dict__`` của đối tượng, còn ``State`` của Starlette giữ dữ liệu ở ``_state``. Lúc hoàn tác pytest xóa
+    luôn ``pool``, và teardown của API lỗi ``'State' object has no attribute 'pool'`` (job integration của CI
+    đỏ từ 26/11/2026)."""
     from dxos_core.db.pool import create_pool
 
-    return await create_pool(flow.api.app.state.settings.database_url, min_size=0, max_size=max_size)
+    state = flow.api.app.state
+    small = await create_pool(state.settings.database_url, min_size=0, max_size=max_size)
+    real, state.pool = state.pool, small
+    try:
+        yield
+    finally:
+        state.pool = real
+        small.terminate()
 
 
 async def test_concurrent_completes_do_not_starve_a_small_pool(flow, monkeypatch):
@@ -512,7 +527,6 @@ async def test_concurrent_completes_do_not_starve_a_small_pool(flow, monkeypatch
     rids = [await flow.ready_record(author="a1") for _ in range(2)]
     for rid in rids:
         await flow.start(rid, as_="a1")
-    small = await _small_pool(flow, 2)
     client = flow.api.app.state.flowable
     real_get, arrived, both = client.get_task, set(), asyncio.Event()
 
@@ -526,28 +540,21 @@ async def test_concurrent_completes_do_not_starve_a_small_pool(flow, monkeypatch
         return await real_get(task_id)
 
     monkeypatch.setattr(client, "get_task", get_task)
-    monkeypatch.setattr(flow.api.app.state, "pool", small)
-    try:
+    async with _small_pool(flow, 2):
         rs = await asyncio.wait_for(asyncio.gather(
             *(flow.complete_task("review", rid, "approve", as_="r1") for rid in rids)), 20)
-    finally:
-        small.terminate()
     assert [r.status_code for r in rs] == [200, 200], [r.text for r in rs]
     for rid in rids:
         assert await flow.count("task_completions", rid) == 1
 
 
-async def test_admin_reconcile_needs_a_single_connection(flow, flowable_response_lost_once, monkeypatch):
+async def test_admin_reconcile_needs_a_single_connection(flow, flowable_response_lost_once):
     """``workflow:reconcile`` với pool 1 kết nối: khóa bản ghi lấy trên kết nối làm việc, không xin thêm."""
     rid = await flow.ready_record(author="a1")
     await flow.start(rid, as_="a1")
     assert (await flow.complete_task("review", rid, "approve", as_="r1")).status_code == 503
-    small = await _small_pool(flow, 1)
-    monkeypatch.setattr(flow.api.app.state, "pool", small)
-    try:
+    async with _small_pool(flow, 1):
         r = await asyncio.wait_for(flow.admin_post("/admin/v1/workflow:reconcile"), 20)
-    finally:
-        small.terminate()
     assert r.json()["completed"] == 1 and r.json()["errors"] == 0
 
 
