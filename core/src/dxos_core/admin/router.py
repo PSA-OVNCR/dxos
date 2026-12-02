@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """API quản trị ``/admin/v1`` (spec 12.3): neo thủ công, trạng thái ledger (Plan 01 Task 16), đối soát quy
 trình (Plan 02 Task 6); gắn router con vòng đời app (``admin/apps.py``) và vận hành (``admin/ops.py``:
-``health``, ``quarantine``) của Plan 02 Task 12.
+``health``, ``quarantine``) của Plan 02 Task 12, và giám sát tác tử AI (``admin/agents.py``).
 
 Trạng thái niêm phong (``seal_pending``, ``seal_key``, ``org``) nằm ở ``GET /admin/v1/health``.
 Admin không có API nào sửa hay xóa ledger (F7).
@@ -12,7 +12,7 @@ import dataclasses
 
 from fastapi import APIRouter, Depends, Query, Request
 
-from dxos_core.admin import apps, ops
+from dxos_core.admin import agents, apps, ops
 from dxos_core.errors import ProblemError
 from dxos_core.identity.deps import require_admin
 from dxos_core.identity.jwt import Principal
@@ -28,6 +28,7 @@ from dxos_core.workflow.reconcile import deps_from_state, reconcile_all, workflo
 router = APIRouter(prefix="/admin/v1", tags=["admin"])
 router.include_router(apps.router)
 router.include_router(ops.router)
+router.include_router(agents.router)
 
 
 @router.post("/anchor:run")

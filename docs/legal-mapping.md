@@ -56,6 +56,9 @@ Cột "Cơ chế" chép nguyên văn spec 25.1.
 
 Theo câu thống nhất, niêm phong do **tổ chức vận hành** tạo lập: tên tổ chức (`DXOS_ORG_NAME`) nằm trong tuyên bố khóa
 `keys/seal-key/v<n>.json` đã neo (spec 25.3). Tuyên bố khóa không tự ký và không được gọi là chứng thư chữ ký điện tử.
+Tên đó do máy chủ tự khai. Để người nhận nối khóa với tổ chức thật, tổ chức đặt tệp công bố khóa trên tên miền chính thức
+của mình (`https://<tên miền>/.well-known/dxos-issuer.json`, [docs/cong-bo-khoa.md](cong-bo-khoa.md)). Tệp này là bằng
+chứng kỹ thuật về quyền kiểm soát tên miền, **không** phải chứng thư chữ ký điện tử và không làm niêm phong thành chữ ký số.
 
 ## Ứng dụng C và tác tử AI
 
@@ -70,6 +73,8 @@ App C "Tiếp nhận văn bản đến" ([apps/van-ban-den](../apps/van-ban-den/
 | NĐ 30/2020 Đ23 k4 | Văn thư ghi "Đơn vị hoặc người nhận" và "Hạn giải quyết" trước khi trình; lãnh đạo thấy cả hai trong hộp việc, đồng ý hoặc trả lại. Guard `field_required:don_vi_nhan` | `tests/apps/test_app_van_ban_den.py` |
 | Luật 134/2025 Đ4 k2, Đ7 k4 | Chính sách sàn F9 nằm ở lõi: tác tử không trình, không duyệt, không rà dữ liệu cá nhân, không thu hồi, không xóa, dù manifest cấp vai trò gì. Không có cấu hình nào tắt được F9; mọi quyết định do người | `core/tests/integration/test_agent_floor.py` |
 | Luật 134/2025 Đ11 | Hồ sơ do trợ lý tạo mang nhãn "Đề xuất của trợ lý AI, chưa được người xác nhận" tới khi văn thư lưu; khối "Dòng đời" ghi *trợ lý AI "<tên client>"* cho mỗi bước do tác tử làm. Đội **không** công bố nội dung do AI tạo ra ngoài: đề xuất chỉ là nháp nội bộ | `apps/van-ban-den/web/test/app.test.ts`, `sdk/js/test/lineage.test.ts` |
+| Luật 134/2025 Đ4 k2 (con người kiểm soát) | Chính sách sàn F10 (30/11/2026): hồ sơ tác tử vừa ghi chỉ trình được sau khi một người lưu lại; lõi ép ở `workflow:start`, không còn phụ thuộc nút bấm của giao diện. Trang giám sát `/ui/#/agents` đếm trường văn thư giữ nguyên hay phải sửa và ghi bản mô hình (digest) tác tử đã dùng | `core/tests/integration/test_agent_drafts.py`, `admin-ui/test/agents.test.ts` |
+| Luật 134/2025 Đ11 (minh bạch với người nhận) | Chứng nhận quy trình trong gói bằng chứng: người nhận văn bản tự kiểm có bước nào do tác tử AI làm và người đã nhận lại nội dung trước khi trình hay chưa. Nhãn "tác tử AI" do máy chủ khai, cổng đối soát nói rõ điều đó | `witness/tests/test_process.py`, `sdk/js/test/process.test.ts` |
 
 ## Không đạt
 

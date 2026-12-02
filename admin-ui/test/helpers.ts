@@ -7,7 +7,7 @@ import { vi, type Mock } from 'vitest'
 import type { Component } from 'vue'
 import {
   ADMIN_API_KEY, type AdminApi, type AppVersionRow, type HealthReport, type LedgerEntry, type LedgerStatus,
-  type PermissionDiff, type QuarantineItem,
+  type AgentRow, type PermissionDiff, type QuarantineItem,
 } from '../src/api'
 
 export const HEALTH_OK: HealthReport = {
@@ -65,6 +65,17 @@ export function quarantineItem(over: Partial<QuarantineItem> = {}): QuarantineIt
   }
 }
 
+export function agentRow(over: Partial<AgentRow> = {}): AgentRow {
+  return {
+    actor_ref: 'a'.repeat(64), label: 'dxos-agent-tiep-nhan', first_seen: '2026-11-27T05:00:00+00:00',
+    last_seen: '2026-11-30T02:00:00Z', drafts: 12, confirmed: 11, pending: 1, denied: 3,
+    fields: [{ field: 'co_quan_ban_hanh', kept: 9, changed: 2 }, { field: 'trich_yeu', kept: 11, changed: 0 }],
+    models: [{ model: `gemma4:e4b@sha256:dc35e8d9c606${'0'.repeat(52)}`, drafts: 4, last_used: '2026-11-30T02:00:00+00:00' },
+      { model: `gemma4:e4b@sha256:c6eb396dbd59${'0'.repeat(52)}`, drafts: 8, last_used: '2026-11-28T02:00:00+00:00' }],
+    ...over,
+  }
+}
+
 export type FakeAdminApi = { [K in keyof AdminApi]: Mock<AdminApi[K]> }
 
 export function fakeApi(over: Partial<AdminApi> = {}): FakeAdminApi {
@@ -81,13 +92,14 @@ export function fakeApi(over: Partial<AdminApi> = {}): FakeAdminApi {
     }),
     disableApp: async (id) => ({ app_id: id, version: '1.0.0', status: 'DISABLED' }),
     quarantine: async () => [quarantineItem()],
+    agents: async () => ({ items: [agentRow()] }),
   }
   const merged = { ...base, ...over }
   return {
     health: vi.fn(merged.health), ledgerStatus: vi.fn(merged.ledgerStatus),
     ledgerEntries: vi.fn(merged.ledgerEntries), anchorRun: vi.fn(merged.anchorRun),
     apps: vi.fn(merged.apps), appDiff: vi.fn(merged.appDiff), approveApp: vi.fn(merged.approveApp),
-    disableApp: vi.fn(merged.disableApp), quarantine: vi.fn(merged.quarantine),
+    disableApp: vi.fn(merged.disableApp), quarantine: vi.fn(merged.quarantine), agents: vi.fn(merged.agents),
   }
 }
 

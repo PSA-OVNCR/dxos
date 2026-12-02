@@ -280,7 +280,7 @@ def test_deny_actions_documented():
     sec = _section(_doc("docs/manifest-guide.md"), "## Mã lỗi và lý do từ chối")
     actions = _deny_actions()
     assert actions == {"approve", "complete", "erase_pii", "list_tasks", "pii_review", "read_manifest",
-                       "reveal_pii", "revoke"}
+                       "reveal_pii", "revoke", "start"}                    # start: F10 (30/11/2026)
     for a in actions | {"list", "read", "create", "update"}:
         assert f"`{a}`" in sec, a
 

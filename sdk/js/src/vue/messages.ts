@@ -18,8 +18,8 @@ export const CORE_SLUGS = [
   'integrity-error', 'record-in-workflow', 'record-not-open', 'record-sealed', 'schema', 'seal-pending',
   'storage-unavailable', 'version-conflict',
   // quy trình
-  'already-running', 'app-not-deployed', 'attachments-not-clean', 'attachments-pending', 'guard-failed',
-  'invalid-comment', 'invalid-decision', 'no-workflow', 'task-gone', 'task-unknown',
+  'agent-draft-unconfirmed', 'already-running', 'app-not-deployed', 'attachments-not-clean', 'attachments-pending',
+  'guard-failed', 'invalid-comment', 'invalid-decision', 'no-workflow', 'task-gone', 'task-unknown',
   'workflow-finalize-failed', 'workflow-inconsistent', 'workflow-model-mismatch', 'workflow-pending',
   'workflow-unavailable',
   // khoá ký, niêm phong, xác minh
@@ -64,6 +64,7 @@ const BY_SLUG: Record<(typeof CORE_SLUGS)[number], string> = {
   'storage-unavailable': `Kho lưu trữ tệp tạm thời không sẵn sàng, ${TRY_LATER}`,
   'version-conflict': RELOAD,
 
+  'agent-draft-unconfirmed': 'Hồ sơ này có nội dung do trợ lý AI soạn: cần một người lưu lại trước khi trình',
   'already-running': 'Hồ sơ này đã được đưa vào quy trình',
   'app-not-deployed': 'Quy trình của ứng dụng chưa được triển khai, hãy báo quản trị viên',
   'attachments-not-clean': 'Chưa đủ tệp đính kèm đã kiểm dịch sạch',

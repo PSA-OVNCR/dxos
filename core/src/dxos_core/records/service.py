@@ -22,9 +22,10 @@ import asyncpg
 
 from dxos_core.errors import ProblemError
 from dxos_core.identity.jwt import Principal
-from dxos_core.ledger.log import append
+from dxos_core.ledger.log import actor_ref, append
 from dxos_core.policy.masking import mask_record, pii_fields_present
 from dxos_core.policy.pdp import Action, Forbidden, NotFound, decide, enforce
+from dxos_core.records import agent_drafts
 from dxos_core.records.digest import data_digest, ensure_salt
 from dxos_core.records.sequences import format_sequence, next_sequence
 from dxos_core.registry.model import CollectionSpec, Manifest
@@ -42,6 +43,10 @@ class Ctx:
     principal: Principal
     hmac_key: bytes
     timezone: str                          # Settings.timezone: năm của số văn bản đánh lại theo năm
+    agent_model: str | None = None         # bản mô hình tác tử AI tự khai (header X-DXOS-Agent-Model), F10
+
+    def ref(self) -> str:
+        return actor_ref(self.principal.sub, self.hmac_key)
 
 
 # ---------------------------------------------------------------- lỗi chuẩn
@@ -186,6 +191,7 @@ async def fetch_record(ctx: Ctx, m: Manifest, col: str, rid: str) -> asyncpg.Rec
 
 # ---------------------------------------------------------------- thao tác
 async def _insert(ctx: Ctx, m: Manifest, col: str, spec: CollectionSpec, data: dict) -> asyncpg.Record:
+    written = list(data)                   # trường người gọi gửi (trước khi lõi cấp số)
     async with ctx.conn.transaction():
         year = datetime.now(ZoneInfo(ctx.timezone)).year
         for name, f in spec.fields.items():
@@ -202,6 +208,9 @@ async def _insert(ctx: Ctx, m: Manifest, col: str, spec: CollectionSpec, data: d
         await append(ctx.conn, type="record.created", subject=str(row["id"]),
                      body={"collection": col, "version": 1, "data_digest": data_digest(data, salt)},
                      hmac_key=ctx.hmac_key, app_id=m.app.id, actor_sub=ctx.principal.sub)
+        if ctx.principal.is_agent:                                      # F10: nháp của tác tử chờ người nhận
+            await agent_drafts.note_agent_write(ctx.conn, record_id=row["id"], agent_ref=ctx.ref(),
+                                                fields=written, model=ctx.agent_model)
     return row
 
 
@@ -323,6 +332,12 @@ async def patch(ctx: Ctx, app_id: str, col: str, rid: str, body: Any, if_match: 
                          body={"collection": col, "version": new["version"],
                                "data_digest": data_digest(merged, salt)},
                          hmac_key=ctx.hmac_key, app_id=m.app.id, actor_sub=ctx.principal.sub)
+            if ctx.principal.is_agent:                                  # F10: mở lại nháp của tác tử
+                await agent_drafts.note_agent_write(ctx.conn, record_id=row["id"], agent_ref=ctx.ref(),
+                                                    fields=list(patch_in), model=ctx.agent_model)
+            else:                                                       # F10: người nhận lại nội dung
+                await agent_drafts.note_human_save(ctx.conn, record_id=row["id"], person_ref=ctx.ref(),
+                                                   old=_loads(row["data"]), new=merged)
     except asyncpg.RaiseError as exc:          # niêm phong / quy trình bắt đầu giữa lúc đọc và lúc ghi
         if "record_sealed" in str(exc):
             raise ProblemError(409, "record-sealed", "Record is sealed") from exc

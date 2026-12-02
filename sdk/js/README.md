@@ -30,7 +30,7 @@ Bốn điểm vào:
 
 | Import | Nội dung |
 |---|---|
-| `dxos-sdk-js` | `createAuth`, `DxosClient`, `ApiError`, `verifyBundle`, `rawAnchor`, `sha256Hex`, `formatVn`, kiểu dữ liệu |
+| `dxos-sdk-js` | `createAuth`, `DxosClient`, `ApiError`, `verifyBundle`, `verifyProcess`, `checkIssuer`, `rawAnchor`, `sha256Hex`, `formatVn`, kiểu dữ liệu |
 | `dxos-sdk-js/vue` | thành phần Vue, `boot`, phiên làm việc (`connect`, `useSession`) |
 | `dxos-sdk-js/testing` | `fakeFetch`, `fakeClient`, `problem`, dữ liệu mẫu; **chỉ dùng trong test** (nhập `vitest`) |
 | `dxos-sdk-js/style.css` | CSS nền dùng chung |
@@ -130,6 +130,23 @@ else console.log(res.code, res.message)    // res.code là FailCode: FORMAT, SIG
   phải hiện như "chưa neo", không như "đã neo". Khóa vẫn phải khớp repo neo, chữ ký, inclusion và consistency vẫn kiểm đủ, và
   `sth/<n>.json` đã có trong repo mà khác `anchored.sth` vẫn là `NOT_ANCHORED`. Không dùng tùy chọn này để kiểm ngoại tuyến.
 - Cổng đối soát đầy đủ (rơi về không ghim khi repo neo không truy cập được, nhãn kết quả): `verify-portal/app/src/verify.ts`.
+
+### Chứng nhận quy trình và tên miền: `verifyProcess`, `checkIssuer`
+
+```ts
+import { checkIssuer, fetchIssuer, verifyBundle, verifyProcess } from 'dxos-sdk-js'
+
+if ((await verifyBundle(text)).ok) {
+  const proc = await verifyProcess(text)   // null: gói cũ, không có mục process
+  if (proc?.ok) for (const c of proc.claims) console.log(c.key, c.status)   // quarantine, four_eyes, pii, ai
+}
+const doc = await fetchIssuer('saomai.vn')                     // https://saomai.vn/.well-known/dxos-issuer.json
+checkIssuer(doc, { domain: 'saomai.vn', sealKeyVersion: 1, sealPublicKey: '<b64 của gói>' })   // { ok, code, name }
+```
+- `verifyProcess` dịch từng bước `dxos_witness.process` (cùng mã `PROCESS_*`, cùng kết luận; vector ở `test/vectors/process/`).
+  Chỉ có nghĩa khi `verifyBundle` trên cùng văn bản đã đạt. Nhãn tác tử AI (`step.agent`) là lời khai của máy chủ.
+- `checkIssuer`/`fetchIssuer` như `dxos_witness.issuer` (`docs/cong-bo-khoa.md`): `fetchIssuer` không theo chuyển hướng, tối đa
+  64 KiB, JSON không trùng khóa, ném lỗi khi không đọc được.
 
 ## Thành phần Vue (`dxos-sdk-js/vue`)
 | Thành phần | Dùng để |

@@ -42,7 +42,15 @@ dxos-witness verify-bundle dxos-seal-<id>.json --anchor-dir dxos-transparency-lo
 |---|---|
 | `0` | `VALID` và **đã ghim** khóa từ repo neo |
 | `3` | `VALID` nhưng **chưa ghim** (không có `--anchor-dir`) |
-| `2` | `INVALID`, hoặc không đọc được gói/tệp |
+| `2` | `INVALID`, hoặc không đọc được gói/tệp, hoặc chứng nhận quy trình không đạt, hoặc `--issuer-domain` không đạt |
+
+Gói từ 30/11/2026 mang **chứng nhận quy trình** (`docs/pha-he.md`): `verify-bundle` in thêm `Quy trình: OK: …` và bốn dòng
+`[ĐẠT]`/`[LƯU Ý]`/`[CHƯA CHỨNG MINH]`/`[KHÔNG ÁP DỤNG]` cho quét mã độc, bốn mắt, dữ liệu cá nhân, trợ lý AI. Mỗi bước được kiểm
+inclusion proof trong cùng STH với niêm phong; một bước sai thì in `QUY TRÌNH KHÔNG ĐẠT PROCESS_<MÃ>` và thoát 2.
+
+`--issuer-domain saomai.vn` (tên miền **bạn** biết là của tổ chức) tải `https://saomai.vn/.well-known/dxos-issuer.json` và kiểm khóa
+niêm phong của gói có trong đó (`docs/cong-bo-khoa.md`); `--issuer-file` dùng một bản đã lưu, không gọi mạng. Tổ chức dựng tệp đó bằng
+`dxos-witness issuer-file --server <máy chủ> --domain <tên miền> --name "<tên tổ chức>"`.
 
 **"Chưa ghim"** (unpinned): khóa lấy từ chính gói, nên kết quả chỉ cho thấy gói tự nhất quán. Ai làm giả cả gói lẫn
 khóa đi kèm vẫn có thể đạt mã 3. Chỉ mã 0 (khóa từ repo neo có bảo vệ nhánh) mới chứng minh niêm phong do đúng tổ chức

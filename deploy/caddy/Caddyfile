@@ -15,11 +15,13 @@
 	# độ cụ thể của đường dẫn nên /apps/verify/* thắng /apps/* (kiểm bằng `caddy adapt` và curl).
 	# DXOS_ANCHOR_RAW_ORIGIN: origin của repo neo công khai (ví dụ https://raw.githubusercontent.com) để trình duyệt tự
 	# đối chiếu STH; để trống (mặc định) thì CSP chỉ cho connect-src 'self' và cổng được build không có repo neo.
+	# DXOS_ISSUER_ORIGIN: origin tên miền chính thức của tổ chức (ví dụ https://saomai.vn) để cổng đọc tệp công bố khóa
+	# /.well-known/dxos-issuer.json (docs/cong-bo-khoa.md); để trống thì cổng chỉ hiện tên miền đã khai.
 	redir /apps/verify /apps/verify/ 308
 	handle_path /apps/verify/* {
 		root * /srv/apps/verify
 		header {
-			Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' {$DXOS_ANCHOR_RAW_ORIGIN}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' {$DXOS_ANCHOR_RAW_ORIGIN} {$DXOS_ISSUER_ORIGIN}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 			X-Content-Type-Options nosniff
 			Referrer-Policy no-referrer
 		}

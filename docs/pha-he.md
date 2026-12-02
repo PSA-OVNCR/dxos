@@ -64,6 +64,34 @@ và lần bị từ chối thành một lá `policy.denied`. Phản hồi:
 SDK: `client.lineage(app, col, id)` và thành phần Vue `LineagePanel` (`dxos-sdk-js/vue`). Một ứng dụng Tầng 2 mới có phả hệ chỉ bằng
 một dòng `<LineagePanel :app="APP" :col="COL" :record="record" />`, không viết mã phía máy chủ.
 
+## Chứng nhận quy trình: phả hệ cho người nhận văn bản
+
+Khối "Dòng đời" ở trên chỉ người trong tổ chức xem được. Người **nhận** văn bản cầm tệp và mã QR; trước 30/11/2026 cổng đối soát
+chỉ cho họ biết "tệp chưa bị sửa kể từ lúc niêm phong". Thứ làm DX-OS khác các hệ "băm rồi ký" là chính sách sàn (kiểm dịch, bốn
+mắt, rà dữ liệu cá nhân, AI không quyết) thì người nhận không thấy.
+
+Gói bằng chứng của niêm phong (`dxos-seal-bundle/1`) nay có thêm mục `process` (`dxos-process/1`, `core/src/dxos_core/seal/process.py`):
+các bước của bản ghi trong sổ cái trước lúc niêm phong, mỗi bước là đúng 7 trường của lá kèm **inclusion proof trong cùng đầu cây**
+với niêm phong. Trình duyệt (`verifyProcess` của SDK) và `dxos-witness verify-bundle` (`dxos_witness.process`) tự kiểm từng bước
+rồi rút ra bốn kết luận, không phải lời máy chủ tự khai:
+
+| Kết luận | Đạt khi | Dựa trên |
+|---|---|---|
+| Quét mã độc | Mọi tệp trong niêm phong có lá `object.clean`; thân lá (dựng lại từ CSDL, khớp `body_sha256`) nối mã băm tệp người nhận đang cầm với bản ghi | `object.clean` |
+| Duyệt bốn mắt | Có bước duyệt, người hoàn thành bước duyệt cuối khác người tạo, khác người trình và không phải tác tử AI; đếm số người duyệt khác nhau theo `actor_ref` | `record.created`, `workflow.started`, `task.completed` |
+| Dữ liệu cá nhân | Có bước người rà; hoặc đã dò mà không phát hiện. Có phát hiện mà không rà thì cảnh báo | `pii.detected` (của chính bản ghi), `pii.reviewed` |
+| Trợ lý AI | Sau lần ghi cuối của tác tử có một người lưu lại trước lần trình cuối (F10), và tác tử không làm bước quyết định nào (F9) | `record.created`, `record.updated`, nhãn tác tử |
+
+Mỗi kết luận là `pass` (đạt), `warn` (có điều làm giảm tin cậy), `unproven` (chứng nhận thiếu dữ liệu để kết luận) hoặc `none`
+(không áp dụng). Bước nào sai proof, sai thân, đứng sau niêm phong hay thuộc bản ghi khác thì cả mục `process` không đạt (mã
+`PROCESS_*`), và cổng nói rõ không dùng phần này làm căn cứ; nhãn của niêm phong không đổi. Hai bộ kiểm cho đúng cùng kết quả trên
+26 vector dùng chung (`sdk/js/test/vectors/process/`).
+
+Ai thấy gì: mục này đi theo gói, nên được cấp như gói (niêm phong `require_file` thì phải gửi đúng mã băm một tệp đã niêm phong).
+Người có gói thấy `record_id` (vốn đã nằm trong payload đã ký), id các lần tải tệp, thời điểm từng bước và `actor_ref` của người
+làm. `actor_ref` là HMAC cố định: người cầm hai văn bản biết chúng do cùng một người duyệt, nhưng không biết người đó là ai. Thân
+lá tạo/sửa bản ghi (có `data_digest` kèm salt) và thân lá duyệt không bao giờ được trả.
+
 ## Cố ý không trả gì
 
 - **`policy.denied`**: ai bị từ chối là việc của quản trị (`GET /admin/v1/ledger/entries`), không phải của người đọc bản ghi.
@@ -74,14 +102,18 @@ một dòng `<LineagePanel :app="APP" :col="COL" :record="record" />`, không vi
 
 ## Giới hạn
 
-- Phả hệ cho biết **bước nào đã xảy ra và đã được bảo vệ tới mức nào**; nó không phải bằng chứng mật mã độc lập cho từng dòng. Bằng
-  chứng độc lập (inclusion proof, consistency proof tới STH đã neo) hiện chỉ đóng gói cho lá `record.sealed`, qua gói bằng chứng.
+- Khối "Dòng đời" cho biết **bước nào đã xảy ra và đã được bảo vệ tới mức nào**; bản thân nó không kèm bằng chứng mật mã cho từng
+  dòng. Bằng chứng độc lập cho từng bước có ở chứng nhận quy trình trong gói bằng chứng (mục trên), nhưng chỉ cho các bước trước
+  lúc niêm phong; bước sau đó (thu hồi, xóa dữ liệu cá nhân) chưa có.
+- Nhãn "tác tử AI" (`agents`) là lời khai của máy chủ (bảng `agent_actors`), không phải bằng chứng mật mã: máy chủ gian có thể không
+  gắn nhãn cho một tác tử. Bốn mắt thì kiểm được thật, vì `actor_ref` nằm trong lá đã neo.
 - Khi chưa cấu hình repo neo, mọi dòng dừng ở mức "Đã ký vào đầu cây, chưa neo".
 - Kết quả dò dữ liệu cá nhân khóa theo SHA-256 của tệp và dùng chung giữa các bản ghi và các app (`core/src/dxos_core/pii/job.py`):
-  mỗi tệp chỉ có một lá `pii.detected`. Nếu một tệp giống hệt đã được tải lên ở bản ghi khác trước đó, dòng "Phát hiện dữ liệu
-  cá nhân trong tệp" là lần dò đó và có thể đứng **trước** "Tạo bản ghi". Như vậy người đọc bản ghi biết được rằng một tệp giống
-  hệt đã qua hệ thống trước thời điểm ghi ở dòng đó (không biết ở bản ghi nào, của ai). Gặp lần đầu khi chạy bộ kiểm trình
-  duyệt lần thứ hai trên cùng stack, 30/11/2026; chưa quyết định có ẩn hay đổi cách hiện dòng này không.
+  mỗi tệp chỉ có một lá `pii.detected`, và lá này không gắn app. Dòng đời và chứng nhận quy trình chỉ lấy lá đó khi nó đứng
+  **sau** lá `object.clean` của chính bản ghi cho tệp ấy. Nếu một tệp giống hệt đã được tải lên ở hồ sơ khác trước đó, dòng
+  "Phát hiện dữ liệu cá nhân trong tệp" không hiện (kết quả dò vẫn hiện ở khối dữ liệu cá nhân của tệp). Trước 30/11/2026 dòng đó
+  hiện ra, có khi đứng trước "Tạo bản ghi", và cho người đọc biết một tệp giống hệt đã qua hệ thống: gặp khi chạy bộ kiểm trình
+  duyệt lần thứ hai trên cùng stack, sửa cùng ngày (`core/tests/integration/test_process_attestation.py`).
 - Đây là phả hệ của **một bản ghi nghiệp vụ**. Phả hệ dữ liệu trên báo cáo tổng hợp (kho dữ liệu, bảng phân tích) nằm ngoài phạm vi bản này.
 
 ## Kiểm thử

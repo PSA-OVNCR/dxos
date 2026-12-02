@@ -28,6 +28,7 @@ from dxos_core.kms.base import KmsUnavailable
 from dxos_core.ledger.log import append
 from dxos_core.pii.job import enqueue_missing_scans
 from dxos_core.policy import pdp
+from dxos_core.records import agent_drafts
 from dxos_core.records.service import (
     Ctx,
     _valid_slug,
@@ -73,6 +74,13 @@ def _version_conflict(expected: int, current: int) -> ProblemError:
 
 def _task_gone() -> ProblemError:
     return _conflict("task-gone", "Task is no longer open")
+
+
+def _agent_draft_unconfirmed() -> ProblemError:
+    """F10 (``records/agent_drafts.py``): nội dung tác tử AI ghi chưa được một người lưu lại."""
+    return ProblemError(409, "agent-draft-unconfirmed", "AI draft not confirmed by a person",
+                        "a person must save the record after the AI agent's last change before submitting it",
+                        reason=agent_drafts.UNCONFIRMED)
 
 
 def _guard_problem(f: guards.GuardFailure, status: int | None = None) -> ProblemError:
@@ -127,6 +135,10 @@ async def start(ctx: Ctx, deps: WorkflowDeps, app: str, col: str, rid: str, if_m
                            hmac_key=ctx.hmac_key)
     if m.workflow is None:
         raise _conflict("no-workflow", "Application has no workflow")
+    if await agent_drafts.unconfirmed(ctx.conn, row["id"]):               # F10, ngoài transaction như deny
+        await pdp.deny(ctx.conn, ctx.principal, m, action="start", reason="agent_unconfirmed",
+                       subject=str(row["id"]), hmac_key=ctx.hmac_key)
+        raise _agent_draft_unconfirmed()
     await _check_startable(ctx.conn, row, spec)
     if row["version"] != expected:
         raise _version_conflict(expected, row["version"])
@@ -139,6 +151,8 @@ async def start(ctx: Ctx, deps: WorkflowDeps, app: str, col: str, rid: str, if_m
         await _check_startable(ctx.conn, row, spec)
         if row["version"] != expected:
             raise _version_conflict(expected, row["version"])
+        if await agent_drafts.unconfirmed(ctx.conn, row["id"]):           # tác tử chen vào giữa hai lần kiểm
+            raise _agent_draft_unconfirmed()
         iid = await _instance_for(deps, ctx.conn, row, dep["process_definition_id"], m.app.id)
         new = await ctx.conn.fetchrow(
             "UPDATE core.records SET wf_instance_id=$2, wf_state='running', wf_app_version=$3,"

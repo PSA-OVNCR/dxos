@@ -12,7 +12,8 @@ Quy tắc chung của mọi route ``seals/{seal_id}``, đúng thứ tự:
 
 - Trang công khai không trả ``record_id``, hash tệp, trường không ``public`` (chỉ ``attachments_count``).
   Gói bằng chứng là ngoại lệ duy nhất (cần payload đầy đủ để kiểm chữ ký); niêm phong ``require_file`` chỉ lấy
-  được gói khi gửi đúng hash một tệp.
+  được gói khi gửi đúng hash một tệp. Gói kèm chứng nhận quy trình (``seal/process.py``): các bước của bản ghi
+  trong sổ cái, có ``actor_ref`` (HMAC cố định của người làm) và id các lần tải tệp, cùng cách cấp như gói.
 - ``:check`` và ``:bundle`` chỉ nhận ``application/json`` (415), thân tối đa 256 byte đọc theo luồng (413, kể
   cả chunked), đúng dạng ``{"sha256": "<64 hex thường>"}`` (422). Thân được đọc trước khi lấy kết nối DB.
 - Mọi đọc DB nằm trong một transaction ``READ ONLY`` ``REPEATABLE READ``: không route nào ghi ledger.
@@ -193,6 +194,8 @@ async def seal_view(seal_id: str, request: Request) -> JSONResponse:
         "inclusion": {"leaf_index": t.seal.leaf_index, "tree_size": ev.sth.tree_size if ev.sth else None,
                       "verified": inclusion_ok(ev, sth_pks), "anchored": anchored},
         "issuer": issuer,
+        # Tên miền tổ chức tự khai (DXOS_ORG_DOMAIN), không được ký: bên kiểm tự đối chiếu tệp công bố khóa.
+        "issuer_domain": request.app.state.settings.org_domain,
         "public_labels": public_labels(t.m, t.collection, p["public_fields"]),
     }, headers=_NO_STORE)
 
@@ -224,7 +227,8 @@ async def seal_bundle_get(seal_id: str, request: Request) -> JSONResponse:
             raise _not_found()
         if t.seal is None:
             return _pending(seal_id)
-        ev, statement = await load_evidence(conn, t.seal), await _statement(conn, t.seal)
+        ev = await load_evidence(conn, t.seal, with_process=True)
+        statement = await _statement(conn, t.seal)
     return await _bundle_response(request, t, ev, statement)
 
 
@@ -241,5 +245,6 @@ async def seal_bundle_post(seal_id: str, request: Request) -> JSONResponse:
             return _pending(seal_id)
         if sha not in t.seal.payload["attachments"]:
             raise _not_found()
-        ev, statement = await load_evidence(conn, t.seal), await _statement(conn, t.seal)
+        ev = await load_evidence(conn, t.seal, with_process=True)
+        statement = await _statement(conn, t.seal)
     return await _bundle_response(request, t, ev, statement)

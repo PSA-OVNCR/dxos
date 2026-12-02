@@ -1,0 +1,51 @@
+{
+ "bundle_text": "{\"format\":\"dxos-seal-bundle/1\",\"status\":\"VALID\",\"payload\":{\"seal_id\":\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"app_id\":\"van-ban-den\",\"record_id\":\"0b9f6c1e-4c39-4f61-9b2a-3a1d7f6e0c55\",\"record_digest\":\"0bf474896363505e5ea5e5d6ace8ebfb13a760a409b1fb467d428fc716f9f284\",\"attachments\":[\"d71467be84ddb53cb220941dff350776ffdf1e82ebe143d3922f96326d8bf84c\"],\"issued_at\":\"2026-11-30T09:00:00Z\",\"public_fields\":{\"so_ky_hieu\":\"12/UBND-VP\"},\"key_version\":1},\"signature\":\"QGy3gm2bhSV/PdYUR5bEaD08OaBFZjf68rz25M25E1uujd+vWskUtVYbNxkor4Drw4KVDVDee4Qc5VQ+pPRcDA==\",\"seal_key\":{\"version\":1,\"public_key\":\"FqJFu7GnFhKuJAxftfT7IyN+Wa7QVhJlrNq5N9M9qAg=\",\"statement\":{\"format\":\"dxos-key-statement/1\",\"key\":\"seal-key\",\"version\":1,\"serial\":\"seal-key/v1\",\"issuer\":{\"name\":\"UBND xã Thử\",\"id\":null},\"algorithm\":\"ed25519\",\"public_key\":\"FqJFu7GnFhKuJAxftfT7IyN+Wa7QVhJlrNq5N9M9qAg=\",\"valid_from\":\"2026-11-01T00:00:00Z\",\"valid_until\":\"2036-10-30T00:00:00Z\",\"purpose\":\"Niêm phong (thử)\",\"policy_url\":null}},\"ledger\":{\"entry\":{\"idx\":5,\"ts\":\"2026-11-30T08:59:05Z\",\"type\":\"record.sealed\",\"app_id\":\"van-ban-den\",\"subject\":\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"actor_ref\":null,\"body_sha256\":\"498551b658d4fd29b352ad9eed028b10b0c7987fda5d78dc1307a3eb80c747c0\"},\"body\":{\"seal_id\":\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\",\"payload_sha256\":\"18e39404a8797e944d220b2362a35903eaa1bc3a8bf1131a3e33ee8dc4387476\"}},\"inclusion\":{\"leaf_index\":5,\"tree_size\":8,\"proof\":[\"116aaaa89b8a85aacce8b821c09a2c39f925fb05fe8ff8e7a66c59110bf01d23\",\"7efdfd8f057a3e6dcc8fe08e98874bdf9f8226455416494416ad334a46c99ee8\",\"6ac5249e02081e4aa241646ee6b63230f19d00299f62dc57e093b8ee5facaf19\"]},\"sth\":{\"tree_size\":8,\"root_hash\":\"e2c3bc559414101d3cca683142eb47659ecc3e3e06176b4cd4d10bb0e170da46\",\"ts\":\"2026-11-30T09:05:00Z\",\"key_version\":1,\"signature\":\"oTLaECvilQPxnaoM2q4TJM3bk3ghGyi7WGAYvZTjmynZvaH/SfO6a/Fyn0H5MRdVRrGWEUV5UvlIf3erQ1qAAg==\"},\"sth_keys\":{\"1\":\"MoJ3d9dr6G3YRP6r7xqmK6DYQJV8tDrB7qc4u1R4HDI=\"},\"anchored\":{\"sth\":{\"tree_size\":8,\"root_hash\":\"e2c3bc559414101d3cca683142eb47659ecc3e3e06176b4cd4d10bb0e170da46\",\"ts\":\"2026-11-30T09:05:00Z\",\"key_version\":1,\"signature\":\"oTLaECvilQPxnaoM2q4TJM3bk3ghGyi7WGAYvZTjmynZvaH/SfO6a/Fyn0H5MRdVRrGWEUV5UvlIf3erQ1qAAg==\"},\"repo\":\"https://github.com/x/dxos-transparency-log\",\"commit_sha\":\"cccccccccccccccccccccccccccccccccccccccc\",\"consistency\":[]},\"generated_at\":\"2026-11-30T10:00:00Z\",\"process\":{\"format\":\"dxos-process/1\",\"tree_size\":8,\"steps\":[{\"entry\":{\"idx\":0,\"ts\":\"2026-11-30T08:00:00Z\",\"type\":\"record.created\",\"app_id\":\"van-ban-den\",\"subject\":\"0b9f6c1e-4c39-4f61-9b2a-3a1d7f6e0c55\",\"actor_ref\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"body_sha256\":\"081a89a5b26ff53af2f0802778b75dcabe068fe6650ad66e680eef0450e9a008\"},\"body\":null,\"proof\":[\"0f6058d29ebb4c8f6e5a3f69350301a69c5c56051cfe692995b53a62e6308778\",\"95a15533057a14b0ade72fdbd31c590f87dc4580856c58555a44926ad2cd4044\",\"9a75d9d525dc77a5733f7e98e8039d4564ac87df5e71e3dfdbbeb2f15505e6e6\"]},{\"entry\":{\"idx\":1,\"ts\":\"2026-11-30T08:01:00Z\",\"type\":\"object.clean\",\"app_id\":\"van-ban-den\",\"subject\":\"5c8a1b2d-1111-4222-8333-444455556666\",\"actor_ref\":null,\"body_sha256\":\"11f302312bc2e7e35610e97b2bf1de63f2ef3f9ab8bf2e4c6aa3b99e2f1b073f\"},\"body\":{\"upload_id\":\"5c8a1b2d-1111-4222-8333-444455556666\",\"sha256\":\"d71467be84ddb53cb220941dff350776ffdf1e82ebe143d3922f96326d8bf84c\",\"size\":28,\"record_id\":\"0b9f6c1e-4c39-4f61-9b2a-3a1d7f6e0c55\"},\"proof\":[\"3f1e8670b26e944fa5a80348b238b396e94829bbd927989e9eebe844a4c447f0\",\"95a15533057a14b0ade72fdbd31c590f87dc4580856c58555a44926ad2cd4044\",\"9a75d9d525dc77a5733f7e98e8039d4564ac87df5e71e3dfdbbeb2f15505e6e6\"]},{\"entry\":{\"idx\":2,\"ts\":\"2026-11-30T08:02:00Z\",\"type\":\"pii.detected\",\"app_id\":\"van-ban-den\",\"subject\":\"d71467be84ddb53cb220941dff350776ffdf1e82ebe143d3922f96326d8bf84c\",\"actor_ref\":null,\"body_sha256\":\"5def70e8b7e18277f4174a29f02e7217060262f85412ba6fc381f607768507f9\"},\"body\":{\"sha256\":\"d71467be84ddb53cb220941dff350776ffdf1e82ebe143d3922f96326d8bf84c\",\"counts\":{},\"detector\":\"dxos-pii/1\"},\"proof\":[\"f011c22888d03e355b07859e6d7bf6462ea031c6bbe48f68516072dcfe83a530\",\"8dd593fdffaec74592873a74e96aceba6a25d8113b27bbdac1bf54570a8bb65f\",\"9a75d9d525dc77a5733f7e98e8039d4564ac87df5e71e3dfdbbeb2f15505e6e6\"]},{\"entry\":{\"idx\":3,\"ts\":\"2026-11-30T08:03:00Z\",\"type\":\"workflow.started\",\"app_id\":\"van-ban-den\",\"subject\":\"0b9f6c1e-4c39-4f61-9b2a-3a1d7f6e0c55\",\"actor_ref\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"body_sha256\":\"9fee02f723ebc56133d9ae11fc44df22514eea89495d34a865ffa18b0129086f\"},\"body\":null,\"proof\":[\"bca3964a6c83d070261aef4aa1030285e754468ac3f5ea529266c30cd3bed9b4\",\"8dd593fdffaec74592873a74e96aceba6a25d8113b27bbdac1bf54570a8bb65f\",\"9a75d9d525dc77a5733f7e98e8039d4564ac87df5e71e3dfdbbeb2f15505e6e6\"]},{\"entry\":{\"idx\":4,\"ts\":\"2026-11-30T08:04:00Z\",\"type\":\"workflow.completed\",\"app_id\":\"van-ban-den\",\"subject\":\"0b9f6c1e-4c39-4f61-9b2a-3a1d7f6e0c55\",\"actor_ref\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"body_sha256\":\"2ec78dda541c81e8c96dd7b31e7ac2f446a0c6b33157313c815f48bf1954ac6e\"},\"body\":null,\"proof\":[\"6507801cf2e9d176ca90b901cc99b6da2dca939c560814a1159019d09926106c\",\"7efdfd8f057a3e6dcc8fe08e98874bdf9f8226455416494416ad334a46c99ee8\",\"6ac5249e02081e4aa241646ee6b63230f19d00299f62dc57e093b8ee5facaf19\"]}],\"agents\":{}}}",
+ "anchor_files": {
+  "keys/seal-key/v1.json": "eyJhbGdvcml0aG0iOiJlZDI1NTE5IiwiZm9ybWF0IjoiZHhvcy1rZXktc3RhdGVtZW50LzEiLCJpc3N1ZXIiOnsiaWQiOm51bGwsIm5hbWUiOiJVQk5EIHjDoyBUaOG7rSJ9LCJrZXkiOiJzZWFsLWtleSIsInBvbGljeV91cmwiOm51bGwsInB1YmxpY19rZXkiOiJGcUpGdTdHbkZoS3VKQXhmdGZUN0l5TitXYTdRVmhKbHJOcTVOOU05cUFnPSIsInB1cnBvc2UiOiJOacOqbSBwaG9uZyAodGjhu60pIiwic2VyaWFsIjoic2VhbC1rZXkvdjEiLCJ2YWxpZF9mcm9tIjoiMjAyNi0xMS0wMVQwMDowMDowMFoiLCJ2YWxpZF91bnRpbCI6IjIwMzYtMTAtMzBUMDA6MDA6MDBaIiwidmVyc2lvbiI6MX0K",
+  "keys/seal-key/v1.pub": "RnFKRnU3R25GaEt1SkF4ZnRmVDdJeU4rV2E3UVZoSmxyTnE1TjlNOXFBZz0K",
+  "keys/sth-key/v1.pub": "TW9KM2Q5ZHI2RzNZUlA2cjd4cW1LNkRZUUpWOHREckI3cWM0dTFSNEhEST0K",
+  "sth/000000000008.json": "eyJrZXlfdmVyc2lvbiI6MSwicm9vdF9oYXNoIjoiZTJjM2JjNTU5NDE0MTAxZDNjY2E2ODMxNDJlYjQ3NjU5ZWNjM2UzZTA2MTc2YjRjZDRkMTBiYjBlMTcwZGE0NiIsInNpZ25hdHVyZSI6Im9UTGFFQ3ZpbFFQeG5hb00ycTRUSk0zYmszZ2hHeWk3V0dBWXZaVGpteW5admFIL1NmTzZhL0Z5bjBINU1SZFZSckdXRVVWNVV2bElmM2VyUTFxQUFnPT0iLCJ0cmVlX3NpemUiOjgsInRzIjoiMjAyNi0xMS0zMFQwOTowNTowMFoifQ=="
+ },
+ "expected": {
+  "ok": true,
+  "code": null,
+  "claims": [
+   {
+    "key": "quarantine",
+    "status": "pass",
+    "files": 1,
+    "proven": 1,
+    "approvers": 0,
+    "counts": {},
+    "agents": []
+   },
+   {
+    "key": "four_eyes",
+    "status": "unproven",
+    "files": 0,
+    "proven": 0,
+    "approvers": 0,
+    "counts": {},
+    "agents": []
+   },
+   {
+    "key": "pii",
+    "status": "pass",
+    "files": 0,
+    "proven": 0,
+    "approvers": 0,
+    "counts": {},
+    "agents": []
+   },
+   {
+    "key": "ai",
+    "status": "none",
+    "files": 0,
+    "proven": 0,
+    "approvers": 0,
+    "counts": {},
+    "agents": []
+   }
+  ]
+ }
+}

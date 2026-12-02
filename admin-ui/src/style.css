@@ -45,3 +45,9 @@ SPDX-License-Identifier: Apache-2.0
 .dx-diff-tag-same { font-weight: 400; color: var(--muted); }
 .dx-actions-cell { white-space: nowrap; }
 .dx-actions-cell > * { margin-right: 0.75rem; }
+
+/* Giám sát tác tử AI: mỗi tác tử một thẻ, cặp nhãn/giá trị hai cột. */
+.dx-card { margin: 0 0 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 6px; }
+.dx-kv { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; }
+.dx-kv dt { color: var(--muted); }
+.dx-kv dd { margin: 0; }

@@ -21,10 +21,12 @@ CSS = PAGE / "verify.css"
 SPEC = ROOT / "docs/superpowers/specs/2026-10-20-dxos-trust-core-design.md"
 CSP = ("default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-# Cổng Vue: connect-src có chỗ cho origin repo neo (Caddy thay {$DXOS_ANCHOR_RAW_ORIGIN}; trống = chỉ 'self').
+# Cổng Vue: connect-src có chỗ cho origin repo neo và origin tên miền tổ chức (Caddy thay
+# {$DXOS_ANCHOR_RAW_ORIGIN},
+# {$DXOS_ISSUER_ORIGIN}; trống = chỉ 'self').
 VUE_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-           "connect-src 'self' {$DXOS_ANCHOR_RAW_ORIGIN}; base-uri 'none'; form-action 'none'; "
-           "frame-ancestors 'none'")
+           "connect-src 'self' {$DXOS_ANCHOR_RAW_ORIGIN} {$DXOS_ISSUER_ORIGIN}; base-uri 'none'; "
+           "form-action 'none'; frame-ancestors 'none'")
 
 
 def _flat(text: str) -> str:
@@ -292,8 +294,18 @@ def test_anchor_origin_is_configurable_with_an_empty_default():
     assert "DXOS_ANCHOR_RAW_ORIGIN: ${DXOS_ANCHOR_RAW_ORIGIN:-}" in compose   # mặc định trống
     env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
     assert re.search(r"^DXOS_ANCHOR_RAW_ORIGIN=$", env_example, re.M)
-    # Placeholder trống vẫn cho CSP hợp lệ: "connect-src 'self' ; base-uri ..." (xem test sống với Caddy).
-    assert VUE_CSP.replace("{$DXOS_ANCHOR_RAW_ORIGIN}", "").count("connect-src 'self' ;") == 1
+    # Placeholder trống vẫn cho CSP hợp lệ: "connect-src 'self'  ; base-uri ..." (xem test sống với Caddy).
+    flat = VUE_CSP.replace("{$DXOS_ANCHOR_RAW_ORIGIN}", "").replace("{$DXOS_ISSUER_ORIGIN}", "")
+    assert flat.count("connect-src 'self'  ;") == 1
+
+
+def test_issuer_origin_is_configurable_with_an_empty_default():
+    compose = (ROOT / "deploy/compose.yaml").read_text(encoding="utf-8")
+    assert "DXOS_ISSUER_ORIGIN: ${DXOS_ISSUER_ORIGIN:-}" in compose            # Caddy: CSP của cổng đối soát
+    assert "DXOS_ORG_DOMAIN: ${DXOS_ORG_DOMAIN:-}" in compose                  # lõi: tên miền tự khai
+    env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert re.search(r"^DXOS_ISSUER_ORIGIN=$", env_example, re.M)
+    assert re.search(r"^DXOS_ORG_DOMAIN=$", env_example, re.M)
 
 
 # ---------- Fix round 0 ----------
@@ -339,10 +351,11 @@ def _app_sources() -> dict[str, str]:
 
 
 def test_vue_portal_csp_in_vite_preview_equals_caddy_csp_with_empty_origin():
-    """Playwright chạy bản build dưới CSP của vite preview: phải bằng CSP của Caddy khi origin neo trống."""
+    """Playwright chạy bản build dưới CSP của vite preview: bằng CSP của Caddy khi cả hai origin trống."""
     cfg = _flat((APP / "vite.config.ts").read_text(encoding="utf-8"))
     parts = re.findall(r'"([^"]*)"', cfg.split("const CSP =", 1)[1].split("//", 1)[0])
-    assert "".join(parts) == VUE_CSP.replace("{$DXOS_ANCHOR_RAW_ORIGIN}", "")
+    empty = VUE_CSP.replace("{$DXOS_ANCHOR_RAW_ORIGIN}", "").replace("{$DXOS_ISSUER_ORIGIN}", "")
+    assert "".join(parts) == _flat(empty)                  # khoảng trắng thừa trước ";" không đổi nghĩa CSP
     assert "base: '/apps/verify/'" in cfg
 
 

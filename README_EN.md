@@ -15,7 +15,7 @@ Entry for the **Vietnam Student Informatics Olympiad – Open Source Software 20
 
 | User | What they can do |
 |---|---|
-| **Recipient of a document** (no account) | Scan the QR code, pick the file they received: the browser hashes it locally and says **valid** or **does not match**. The file never leaves the machine |
+| **Recipient of a document** (no account) | Scan the QR code, pick the file they received: the browser hashes it locally and says **valid** or **does not match**, then checks for itself the **process** the document went through (malware scan, four eyes, personal-data review, what the AI did). The file never leaves the machine |
 | **Issuing organisation** | Draft, route for approval and issue documents, or issue certificates in batches; the author cannot approve their own record; personal data is detected and masked |
 | **Developer** | Write a new application with one `manifest.yaml` plus BPMN, **without touching the core** ([30-minute tutorial](docs/tutorial-app-30-phut.md), Vietnamese) |
 | **Independent witness** | Run `dxos-witness` on their own machine: a rewrite of already anchored history is detected, even by an administrator |
@@ -32,16 +32,24 @@ Screenshots are from the real-browser run of 22 Oct 2026 against real services; 
    outside the shared catalogue is rejected. `make vuot-rao` runs ten real attack scenarios against a running stack.
 2. **A transparency log in the style of Certificate Transparency.** Every security event is a leaf of an RFC 6962 Merkle tree; tree
    heads are signed and **anchored to a public Git repository outside the server**; witnesses check consistency proofs.
-3. **Offline verification.** Each seal has a proof bundle that `dxos-witness verify-bundle` checks with public keys only.
+3. **Offline verification, process included.** Each seal has a proof bundle that `dxos-witness verify-bundle` checks with public keys
+   only. The bundle also carries the record's steps before sealing, each with an inclusion proof, so a recipient can check that the
+   file was malware-scanned, that the final approver was not the author, and that personal data was reviewed, not only that the file
+   is unchanged ([docs/pha-he.md](docs/pha-he.md), Vietnamese).
 4. **Personal data can be erased while the seal stays valid** (per-record salted commitments; `:erase-pii`).
 5. **Scanned PDFs are checked too**: pages without a text layer are OCR-ed with Tesseract on the server (nothing leaves it),
    then detected and redacted like any PDF; if OCR fails the original stays locked for a human reviewer ([docs/ocr.md](docs/ocr.md), Vietnamese).
 6. **AI drafts, the core decides**: an AI agent is an identity with hard limits (floor policy F9). It drafts incoming-document
    records from text with personal data already masked, and the core refuses every attempt to submit, approve or reveal, even if
-   the model was tricked by a prompt injection inside the document ([docs/tac-tu-ai.md](docs/tac-tu-ai.md), Vietnamese).
+   the model was tricked by a prompt injection inside the document. A record the agent wrote cannot be submitted until a person has
+   saved it (F10), and a supervision screen counts which fields clerks had to correct and which model build (digest) was used
+   ([docs/tac-tu-ai.md](docs/tac-tu-ai.md), Vietnamese).
 7. **Record lineage straight from the ledger**: created, uploaded, quarantined, approved, sealed, each step marked as logged,
    signed or publicly anchored ([docs/pha-he.md](docs/pha-he.md), Vietnamese).
-8. **Stated limits**: server root, anchor-repository admins, the watermark being a deterrent only, the legal nature of the seal.
+8. **Seal keys bound to the organisation's domain**: the organisation publishes its seal keys on its own domain (like DKIM), and
+   `dxos-witness verify-bundle --issuer-domain` catches a DX-OS server that impersonates the organisation's name
+   ([docs/cong-bo-khoa.md](docs/cong-bo-khoa.md), Vietnamese).
+9. **Stated limits**: server root, anchor-repository admins, the watermark being a deterrent only, the legal nature of the seal.
 
 How the project was built, including the use of an AI assistant: [docs/cach-lam-va-ai.md](docs/cach-lam-va-ai.md) (Vietnamese).
 Open tasks, including ones an outside contributor can pick up: [docs/viec-can-lam.md](docs/viec-can-lam.md) (Vietnamese).

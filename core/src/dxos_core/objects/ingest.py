@@ -18,10 +18,11 @@ import asyncpg
 
 from dxos_core.jobs.context import WorkerContext
 from dxos_core.jobs.queue import Job, complete, enqueue, retry_later
-from dxos_core.ledger.log import append
+from dxos_core.ledger.log import actor_ref, append
 from dxos_core.objects.clamd import ScannerUnavailable, clamd_version, instream_scan
 from dxos_core.objects.pdfcheck import check_pdf
 from dxos_core.pii.job import PII_JOB, detectable
+from dxos_core.records import agent_drafts
 from dxos_core.records.service import _ts
 from dxos_core.registry.store import get_active
 
@@ -37,8 +38,9 @@ def name_hash(filename: str) -> str:
 
 async def register_upload(conn: asyncpg.Connection, *, upload_id: uuid.UUID, record_id: uuid.UUID,
                           app_id: str, filename: str, size: int, declared_type: str | None, actor_sub: str,
-                          hmac_key: bytes) -> None:
-    """Ghi upload ``STAGING``, xếp việc quét và ghi ledger ``upload.staged`` trong một transaction."""
+                          hmac_key: bytes, agent_model: str | None = None, is_agent: bool = False) -> None:
+    """Ghi upload ``STAGING``, xếp việc quét và ghi ledger ``upload.staged`` trong một transaction. Tác tử AI
+    tải tệp lên thì bản ghi lại có nháp của tác tử chờ người nhận (F10, ``records/agent_drafts.py``)."""
     async with conn.transaction():
         await conn.execute(
             "INSERT INTO uploads(id, record_id, staging_key, original_name_hash, size, declared_type)"
@@ -48,6 +50,9 @@ async def register_upload(conn: asyncpg.Connection, *, upload_id: uuid.UUID, rec
         await append(conn, type="upload.staged", subject=str(upload_id),
                      body={"upload_id": str(upload_id), "record_id": str(record_id), "size": size},
                      hmac_key=hmac_key, app_id=app_id, actor_sub=actor_sub)
+        if is_agent:
+            await agent_drafts.note_agent_write(conn, record_id=record_id, fields=(), model=agent_model,
+                                                agent_ref=actor_ref(actor_sub, hmac_key))
 
 
 async def _max_bytes(conn: asyncpg.Connection, ctx: WorkerContext, app_id: str, collection: str) -> int:

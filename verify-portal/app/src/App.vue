@@ -8,17 +8,24 @@ SPDX-License-Identifier: Apache-2.0
 // - Tệp người dùng được băm bằng WebCrypto TẠI TRÌNH DUYỆT; chỉ {"sha256": hex} (JSON) được gửi đi.
 // - Gói bằng chứng được trình duyệt TỰ KIỂM (chữ ký, sổ cái, STH, repo neo). Kết quả tự kiểm thắng `status` của máy chủ.
 // - Repo neo chỉ lấy từ cấu hình build (VITE_ANCHOR_RAW_BASE), không bao giờ từ chuỗi `repo` máy chủ trả.
-import { DxosClient, parseJsonLossless, rawAnchor, sha256Hex, type AnchorSource, type Json } from 'dxos-sdk-js'
+// - Chứng nhận quy trình (mục `process` của gói) chỉ được kiểm khi gói đã tự kiểm đạt, và chỉ hiện kết quả tự kiểm.
+import {
+  DxosClient, parseJsonLossless, rawAnchor, sha256Hex, verifyProcess, type AnchorSource, type Json, type ProcessResult,
+} from 'dxos-sdk-js'
 import { ProblemMessage } from 'dxos-sdk-js/vue'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import {
   field, finalVerdict, formatVn, isObj, publicRows, SEAL_ID, serverSays, valueText, viewState,
   type PortalState, type Tone,
 } from './state'
+import { checkIssuerDomain, INDEPENDENT_HINT, issuerLine, type IssuerView } from './issuer'
+import { claimRows, failureText, stepRows } from './process'
 import { explainFailure, verifyInBrowser, type LocalCheck } from './verify'
 
 const client = new DxosClient({ getToken: async () => null })
 const ANCHOR_BASE = String(import.meta.env.VITE_ANCHOR_RAW_BASE ?? '').trim()
+// Origin tên miền tổ chức mà bản dựng này được phép đọc (cùng giá trị DXOS_ISSUER_ORIGIN của CSP); trống = không đọc.
+const ISSUER_ORIGIN = String(import.meta.env.VITE_ISSUER_ORIGIN ?? '').trim()
 const anchor: AnchorSource | undefined = ANCHOR_BASE === '' ? undefined : rawAnchor(ANCHOR_BASE)
 
 const WITH_DATA: ReadonlySet<PortalState> = new Set(['VALID_ANCHORED', 'VALID_UNANCHORED', 'WAIT_STH', 'REVOKED'])
@@ -33,6 +40,8 @@ const state = ref<PortalState | null>(null)
 
 const verifying = ref(false)
 const local = shallowRef<LocalCheck | null>(null)
+const processCheck = shallowRef<ProcessResult | null>(null)
+const issuerCheck = shallowRef<IssuerView | null>(null)
 const bundleText = ref<string | null>(null)
 const bundleError = ref<unknown>(null)
 
@@ -58,6 +67,8 @@ function reset(): void {
 function resetFile(clearInput = true): void {
   verifying.value = false
   local.value = null
+  processCheck.value = null
+  issuerCheck.value = null
   bundleText.value = null
   bundleError.value = null
   fileHash.value = ''
@@ -111,6 +122,18 @@ async function fetchAndVerify(mine: number, id: string, sha: string | undefined)
     const check = await verifyInBrowser(text, { anchor, fileSha256: sha, sealId: id })
     if (mine !== run) return
     local.value = check
+    // Chỉ kiểm quy trình trên gói đã tự kiểm đạt: mục này dựa vào STH và payload đã kiểm của chính gói.
+    const proc = check.result.ok ? await verifyProcess(text) : null
+    if (mine !== run) return
+    processCheck.value = proc
+    // Tên miền tổ chức khai (không được ký): đối chiếu tệp công bố khóa ở đó, chỉ là thông tin thêm (docs/cong-bo-khoa.md).
+    if (check.result.ok) {
+      let parsed: Json | null = null
+      try { parsed = parseJsonLossless(text) } catch { parsed = null }
+      const iss = await checkIssuerDomain(view.value, parsed, ISSUER_ORIGIN)
+      if (mine !== run) return
+      issuerCheck.value = iss
+    }
   } catch (err) {
     if (mine !== run) return
     bundleError.value = err
@@ -191,6 +214,10 @@ const issuer = computed(() => {
   const id = isObj(i) ? i.id : null
   return id === null || id === undefined || id === '' ? name : `${name} (mã định danh: ${valueText(id)})`
 })
+const issuerText = computed(() => (issuerCheck.value ? issuerLine(issuerCheck.value) : null))
+const claims = computed(() => (processCheck.value?.ok ? claimRows(processCheck.value) : []))
+const timeline = computed(() => (processCheck.value?.ok ? stepRows(processCheck.value) : []))
+
 const ledger = computed(() => {
   const inc = field(view.value, 'inclusion')
   if (!isObj(inc) || inc.tree_size === null || inc.tree_size === undefined) return 'chưa có STH phủ niêm phong này'
@@ -282,6 +309,8 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', load))
 
         <template v-if="showDetails">
           <p class="issuer">Đơn vị niêm phong: {{ issuer }}</p>
+          <p v-if="issuerText" class="msg" :class="issuerText.tone" data-testid="issuer-domain">{{ issuerText.text }}</p>
+          <p v-if="issuerCheck && issuerCheck.state !== 'none'" class="msg mono">{{ INDEPENDENT_HINT }}</p>
           <p class="msg">{{ signed !== null ? 'Nội dung dưới đây lấy từ gói đã ký mà trình duyệt vừa kiểm.' : 'Nội dung dưới đây do máy chủ báo, trình duyệt chưa tự kiểm.' }}</p>
           <dl>
             <template v-for="row in rows" :key="row.label">
@@ -307,6 +336,26 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', load))
       <p v-if="fileHash" class="msg mono">SHA-256: {{ fileHash }}</p>
       <p v-if="fileMsg" class="msg" :class="fileMsg.tone" role="status">{{ fileMsg.text }}</p>
       <ProblemMessage :error="fileError" />
+    </section>
+
+    <section v-if="showDetails && processCheck" class="card" aria-labelledby="process-title" data-testid="process">
+      <h2 id="process-title">Quy trình đã qua</h2>
+      <template v-if="processCheck.ok">
+        <p class="msg">Trình duyệt tự kiểm từng bước dưới đây nằm trong sổ cái trước lúc niêm phong, cùng đầu cây với niêm phong
+          ở trên; không phải lời máy chủ tự khai. Người làm chỉ hiện bằng mã băm, không lộ danh tính.</p>
+        <ul class="claims">
+          <li v-for="c in claims" :key="c.key" :class="c.tone" :data-claim="c.key">
+            <span class="mark" aria-hidden="true">{{ c.mark }}</span> {{ c.text }}
+          </li>
+        </ul>
+        <details>
+          <summary>Các bước trong sổ cái ({{ timeline.length }})</summary>
+          <ol class="steps">
+            <li v-for="(s, i) in timeline" :key="i">{{ s.when }}: {{ s.label }} ({{ s.who }})</li>
+          </ol>
+        </details>
+      </template>
+      <p v-else class="msg bad" :title="processCheck.message">{{ failureText(processCheck) }}</p>
     </section>
 
     <section v-if="showDetails && (bundleText !== null || bundleError !== null)" class="card" aria-labelledby="bundle-title">

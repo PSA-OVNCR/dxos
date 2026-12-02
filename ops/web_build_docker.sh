@@ -13,6 +13,8 @@
 # - Mã commit lấy ở máy chủ (container không có .git) và truyền qua DXOS_BUILD_COMMIT.
 # - VITE_ANCHOR_RAW_BASE (cổng đối soát build kèm repo neo): lấy từ môi trường, nếu không có thì từ ./.env
 #   (ENV_FILE=... để đổi). Phải đi kèm DXOS_ANCHOR_RAW_ORIGIN trong cùng .env (CSP của Caddy).
+# - VITE_ISSUER_ORIGIN (cổng được đọc tệp công bố khóa trên tên miền tổ chức, docs/cong-bo-khoa.md): mặc định lấy
+#   DXOS_ISSUER_ORIGIN của ./.env, đúng giá trị Caddy thêm vào CSP, nên hai bên luôn khớp.
 # - Volume tên cố định dxos_apps-static = volume `apps-static` của dự án compose `dxos` (make up -p dxos).
 set -euo pipefail
 export MSYS_NO_PATHCONV=1   # Git Bash trên Windows không được đổi đường dẫn kiểu /src, /out trong lệnh docker
@@ -46,8 +48,11 @@ fi
 # thư mục (gặp khi chạy V27 trên máy Windows 22/10/2026); docker thì hiểu /e/... nên các -v giữ nguyên.
 DXOS_BUILD_COMMIT=${DXOS_BUILD_COMMIT:-$(cd "$REPO" && git rev-parse HEAD)}
 
+VITE_ISSUER_ORIGIN=${VITE_ISSUER_ORIGIN:-${DXOS_ISSUER_ORIGIN:-$(env_get DXOS_ISSUER_ORIGIN)}}
+
 ENV_ARGS=(-e DXOS_BUILD_COMMIT="$DXOS_BUILD_COMMIT")
 [ -z "$VITE_ANCHOR_RAW_BASE" ] || ENV_ARGS+=(-e VITE_ANCHOR_RAW_BASE="$VITE_ANCHOR_RAW_BASE")
+[ -z "$VITE_ISSUER_ORIGIN" ] || ENV_ARGS+=(-e VITE_ISSUER_ORIGIN="$VITE_ISSUER_ORIGIN")
 
 # Chạy trong container (sh của Debian): chép nguồn bằng tar, bỏ thư mục sinh ra và thư mục riêng của máy phát triển.
 # Không chép bí mật (.env*, .secrets/, deploy/release.env) vào container: npm ci chạy lifecycle script của bên

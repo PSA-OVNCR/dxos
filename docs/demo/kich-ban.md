@@ -63,7 +63,7 @@ chọn một trong hai khi tập (V48). Cần một văn bản đã ban hành v�
 | Bước | Thời gian | Nội dung | Lấy từ đoạn |
 |---|---|---|---|
 | 1 | 0:00–1:00 | Một câu về vấn đề: người nhận cầm tệp PDF, không tự kiểm được thật hay đã sửa | mới |
-| 2 | 1:00–3:30 | Phát bản in có QR cho ban giám khảo **tự quét bằng điện thoại**: "Hợp lệ — đã đối chiếu repo neo". Trên máy demo chọn bản PDF đã sửa một chữ: "Không khớp". Nói rõ tệp không rời trình duyệt | cuối đoạn 8:00–10:00 |
+| 2 | 1:00–3:30 | Phát bản in có QR cho ban giám khảo **tự quét bằng điện thoại**: "Hợp lệ — đã đối chiếu repo neo". Trên máy demo chọn đúng tệp, mở mục **"Quy trình đã qua"**: bốn dòng do trình duyệt tự kiểm từ sổ cái (quét mã độc, bốn mắt, rà dữ liệu cá nhân, trợ lý AI). Rồi chọn bản PDF đã sửa một chữ: "Không khớp". Nói rõ tệp không rời trình duyệt | cuối đoạn 8:00–10:00 |
 | 3 | 3:30–6:30 | Phía tổ chức, App A: EICAR bị cách ly; văn bản có CCCD được dò và che; duyệt, rà, ban hành. Mở khối **"Dòng đời của bản ghi"**: từng bước kèm "đã ký" hay "đã neo công khai" (`docs/pha-he.md`) | 3:00–6:00 |
 | 4 | 6:30–8:30 | Bảng thử vượt rào | 6:00–8:00 |
 | 5 | 8:30–10:30 | Cài App B trên sân khấu bằng hai quản trị viên, không sửa lõi; cấp chứng nhận theo lô | 8:00–10:00 |
@@ -83,6 +83,12 @@ Trên sân khấu, văn thư App C dán liên kết đối soát của văn bả
 bản đến"** báo "Khớp", kèm nơi niêm phong và số, ký hiệu. Dán liên kết của một văn bản khác: "Không khớp", không trình (Nghị định
 30/2020, Điều 21 khoản 2). Ghi đơn vị nhận, hạn giải quyết, trình; lãnh đạo đồng ý; mở **"Sổ đăng ký văn bản đến"** và bấm "In sổ".
 Câu nói: "người nhận không phải tin người gửi, cũng không phải tin AI: tự kiểm được".
+
+**Câu gói lại cho cả bài (30/11/2026).** "Từ *tệp chưa bị sửa* thành *tệp đi đúng quy trình, do đúng tổ chức cấp*": mục "Quy trình
+đã qua" cho thấy chính sách sàn hiện ra với người ngoài ở dạng kiểm được; `dxos-witness verify-bundle --issuer-domain` cho thấy một
+DX-OS giả tên tổ chức bị bắt (`docs/cong-bo-khoa.md`); màn hình "Tác tử AI" ở `/ui/#/agents` trả lời câu "AI sai bao nhiêu, ai sửa"
+(`docs/tac-tu-ai.md`, mục "Giám sát"). Hướng tiếp, một slide: mỗi tổ chức nhận văn bản làm nhân chứng cho tổ chức gửi
+(`docs/superpowers/specs/2026-11-30-chung-kien-cheo-design.md`). Các phần này **chưa tập** và chưa chạy trên bản demo.
 
 Khối "Dòng đời của bản ghi" đã chạy trên trình duyệt thật ở bản demo (27/11/2026, `tests/web/live/app-c.spec.ts`); người trong đội vẫn
 nên tự bấm một lượt trước lần tập đầu.

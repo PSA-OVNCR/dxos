@@ -47,7 +47,8 @@ async def sth_consistency(request: Request, first: int, second: int) -> dict:
 
 @router.get("/keys")
 async def keys(request: Request) -> dict:
-    """``{"seal-key": {"<n>": b64}, "sth-key": {...}, "statements": {"seal-key": {"<n>": tuyên bố}}}``."""
+    """``{"seal-key": {"<n>": b64}, "sth-key": {...}, "statements": {"seal-key": {"<n>": tuyên bố}},
+    "issuer_domain": "<tên miền tổ chức tự khai>" | null}``."""
     try:
         pub = await request.app.state.public_keys.all(request.app.state.signer)
     except KmsUnavailable as exc:
@@ -57,4 +58,5 @@ async def keys(request: Request) -> dict:
     out: dict = {name: {str(v): base64.b64encode(k).decode("ascii") for v, k in sorted(vers.items())}
                  for name, vers in pub.items()}
     out["statements"] = {"seal-key": {str(v): st for v, st in statements.items()}}
+    out["issuer_domain"] = request.app.state.settings.org_domain      # tự khai, docs/cong-bo-khoa.md
     return out

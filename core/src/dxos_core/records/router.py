@@ -13,15 +13,17 @@ from dxos_core.errors import ProblemError
 from dxos_core.identity.deps import require_principal
 from dxos_core.identity.jwt import Principal
 from dxos_core.jsonbody import JsonBodyError, parse_json
-from dxos_core.records import erase, lineage, service
+from dxos_core.records import agent_drafts, erase, lineage, service
 
 router = APIRouter(prefix="/api/v1/apps/{app}/collections/{col}", tags=["records"])
 
 
 async def ctx_dep(request: Request, p: Principal = Depends(require_principal)) -> AsyncIterator[service.Ctx]:  # noqa: B008
     async with request.app.state.pool.acquire() as conn:
+        header = request.headers.get(agent_drafts.MODEL_HEADER)
+        model = agent_drafts.model_from_header(header) if p.is_agent else None
         yield service.Ctx(conn=conn, principal=p, hmac_key=request.app.state.hmac_key,
-                          timezone=request.app.state.settings.timezone)
+                          timezone=request.app.state.settings.timezone, agent_model=model)
 
 
 async def _json_body(request: Request) -> Any:

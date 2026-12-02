@@ -125,7 +125,7 @@ async def test_latest_endpoint_and_keys(api, core_conn, local_signer, seeded_ent
     keys = (await api.get("/verify/v1/keys")).json()
     pk = base64.b64decode(keys["sth-key"][str(th.key_version)])
     # statements: Plan 02 Task 8
-    assert set(keys) == {"seal-key", "sth-key", "statements"} and verify_sth(th, pk)
+    assert set(keys) == {"seal-key", "sth-key", "statements", "issuer_domain"} and verify_sth(th, pk)
     assert keys["statements"] == {"seal-key": {}}
 
 

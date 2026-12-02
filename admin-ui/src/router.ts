@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 PSA_OVNCR
 // SPDX-License-Identifier: Apache-2.0
-// Router băm (#/...): sức khỏe, sổ cái, duyệt app (danh sách + diff của từng phiên bản) và cách ly.
+// Router băm (#/...): sức khỏe, sổ cái, duyệt app (danh sách + diff của từng phiên bản), cách ly và tác tử AI.
 import { createRouter, createWebHashHistory, type RouterHistory } from 'vue-router'
+import AgentsView from './views/AgentsView.vue'
 import AppDiffView from './views/AppDiffView.vue'
 import AppsView from './views/AppsView.vue'
 import HealthView from './views/HealthView.vue'
@@ -15,6 +16,7 @@ export const routes = [
   { path: '/apps', name: 'apps', component: AppsView },
   { path: '/apps/:id/versions/:version', name: 'app-diff', component: AppDiffView, props: true },
   { path: '/quarantine', name: 'quarantine', component: QuarantineView },
+  { path: '/agents', name: 'agents', component: AgentsView },
   { path: '/:rest(.*)*', redirect: '/health' },
 ]
 

@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     # DXOS_KEY_POLICY_URL. Tên tổ chức là cấu hình triển khai, không phải định danh app (không vi phạm I3).
     org_name: str = ORG_NAME_DEFAULT
     org_id: str | None = None
+    # Tên miền chính thức của tổ chức (DXOS_ORG_DOMAIN, ví dụ "saomai.vn"): nơi tổ chức công bố khóa niêm
+    # phong
+    # ở https://<tên miền>/.well-known/dxos-issuer.json (docs/cong-bo-khoa.md). Lõi chỉ báo lại tên miền đã
+    # khai,
+    # không tự kiểm; người nhận kiểm bằng dxos-witness --issuer-domain hoặc cổng đối soát. Rỗng = không khai.
+    org_domain: str | None = None
     # Tối đa 10 năm (NĐ 23/2025 Điều 7 khoản 4).
     seal_key_validity_days: int = Field(3650, ge=1, le=3650)
     seal_purpose: str = "Niêm phong văn bản và bản ghi do tổ chức ban hành qua DX-OS Trust Core"
@@ -95,10 +101,21 @@ class Settings(BaseSettings):
             return cls.model_fields[info.field_name].default
         return v
 
-    @field_validator("org_id", "key_policy_url", mode="before")
+    @field_validator("org_id", "key_policy_url", "org_domain", mode="before")
     @classmethod
     def _blank_is_none(cls, v: object) -> object:
         return None if isinstance(v, str) and not v.strip() else v
+
+    @field_validator("org_domain")
+    @classmethod
+    def _check_org_domain(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip().lower().rstrip(".")
+        label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+        if len(v) > 253 or not re.fullmatch(rf"{label}(?:\.{label})+", v):
+            raise ValueError(f"DXOS_ORG_DOMAIN phải là tên miền trần, ví dụ 'saomai.vn': {v!r}")
+        return v
 
     @field_validator("ocr_langs")
     @classmethod

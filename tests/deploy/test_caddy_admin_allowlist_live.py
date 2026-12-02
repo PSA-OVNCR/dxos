@@ -71,7 +71,7 @@ def _get(port: int, host: str, path: str) -> int:
 def run_caddy(tmp_path):
     procs = []
 
-    def start(allowed: str, anchor_origin: str | None = None) -> int:
+    def start(allowed: str, anchor_origin: str | None = None, issuer_origin: str | None = None) -> int:
         port = _free_port()
         (tmp_path / "srv/apps/verify").mkdir(parents=True, exist_ok=True)
         (tmp_path / "srv/apps/other.txt").write_text("ok\n")
@@ -98,8 +98,11 @@ def run_caddy(tmp_path):
                "DXOS_DOMAIN": f"http://localhost:{port}", "DXOS_ADMIN_HOST": f"http://admin.localhost:{port}",
                "DXOS_ADMIN_ALLOWED_IPS": allowed}
         env.pop("DXOS_ANCHOR_RAW_ORIGIN", None)                  # không đặt = trống (mặc định của compose)
+        env.pop("DXOS_ISSUER_ORIGIN", None)
         if anchor_origin is not None:
             env["DXOS_ANCHOR_RAW_ORIGIN"] = anchor_origin
+        if issuer_origin is not None:
+            env["DXOS_ISSUER_ORIGIN"] = issuer_origin
         log = open(tmp_path / f"caddy-{port}.log", "w")
         procs.append(subprocess.Popen([CADDY, "run", "--config", str(cfg), "--adapter", "caddyfile"], env=env,
                                       stdout=log, stderr=subprocess.STDOUT))
@@ -144,9 +147,11 @@ def test_ip_inside_allow_list_passes_on_admin_host(run_caddy):
         assert _get(port, "localhost", path) == 404, path
 
 
-# CSP của cổng Vue khi DXOS_ANCHOR_RAW_ORIGIN trống: khoảng trắng thừa trước ";" vẫn là CSP hợp lệ.
+# CSP của cổng Vue khi DXOS_ANCHOR_RAW_ORIGIN và DXOS_ISSUER_ORIGIN trống: khoảng trắng thừa trước ";" vẫn
+# là CSP
+# hợp lệ.
 VUE_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-           "connect-src 'self' ; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+           "connect-src 'self'  ; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 LITE_CSP = ("default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; "
             "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 
@@ -169,7 +174,7 @@ def test_vue_portal_csp_allows_only_the_configured_anchor_origin(run_caddy):
     _need_caddy()
     port = run_caddy("127.0.0.1/32", anchor_origin="https://raw.githubusercontent.com")
     _, headers = _fetch(port, "localhost", "/apps/verify/")
-    assert "connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'" in headers[
+    assert "connect-src 'self' https://raw.githubusercontent.com ; base-uri 'none'" in headers[
         "content-security-policy"]
     _, lite = _fetch(port, "localhost", "/apps/verify-lite/")
     assert lite["content-security-policy"] == LITE_CSP    # trang tối giản không đọc repo neo
@@ -262,3 +267,18 @@ def test_landing_is_served_only_on_the_public_host(run_caddy):
     for path in ("/", "/landing.css", "/landing.js"):
         assert _get(port, "admin.localhost", path) == 404, path          # host admin không có trang chủ
     assert _get(port, "localhost", "/apps/phong-ho-so/") == 200      # handle /apps/* không bị ảnh hưởng
+
+
+def test_vue_portal_csp_adds_the_configured_issuer_origin_only_to_the_vue_portal(run_caddy):
+    """docs/cong-bo-khoa.md: DXOS_ISSUER_ORIGIN cho cổng Vue đọc tệp công bố khóa; trang tối giản, app không
+    đổi."""
+    _need_caddy()
+    port = run_caddy("127.0.0.1/32", anchor_origin="https://raw.githubusercontent.com",
+                     issuer_origin="https://saomai.vn")
+    _, headers = _fetch(port, "localhost", "/apps/verify/")
+    want = "connect-src 'self' https://raw.githubusercontent.com https://saomai.vn; base-uri 'none'"
+    assert want in headers["content-security-policy"]
+    _, lite = _fetch(port, "localhost", "/apps/verify-lite/")
+    assert lite["content-security-policy"] == LITE_CSP
+    _, app = _fetch(port, "localhost", "/apps/phong-ho-so/")
+    assert "saomai.vn" not in app["content-security-policy"]

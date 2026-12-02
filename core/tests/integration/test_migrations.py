@@ -35,7 +35,7 @@ async def test_migrations_idempotent(owner_dsn):
     assert first == ["001_core.sql", "002_anchors.sql", "003_workflow_seal.sql", "004_harden_triggers.sql",
                      "005_ots.sql", "006_pii_scans.sql", "007_pii_redacted.sql", "008_pii_redactions.sql",
                      "009_pii_redaction_skips.sql",
-                           "010_agent_actors.sql"]
+                           "010_agent_actors.sql", "011_agent_drafts.sql"]
     assert second == []
 
 
@@ -187,7 +187,7 @@ async def test_core_role_cannot_create_objects_in_schema(core_conn):
 
 
 async def test_core_role_cannot_touch_schema_migrations(core_conn):
-    assert await core_conn.fetchval("SELECT count(*) FROM schema_migrations") == 10
+    assert await core_conn.fetchval("SELECT count(*) FROM schema_migrations") == 11
     with pytest.raises(asyncpg.InsufficientPrivilegeError):
         await core_conn.execute("DELETE FROM schema_migrations")
 
@@ -236,7 +236,7 @@ async def test_failed_migration_rolls_back_and_is_not_recorded(owner_dsn, tmp_pa
         assert applied == ["001_core.sql", "002_anchors.sql", "003_workflow_seal.sql",
                            "004_harden_triggers.sql", "005_ots.sql", "006_pii_scans.sql",
                            "007_pii_redacted.sql", "008_pii_redactions.sql", "009_pii_redaction_skips.sql",
-                           "010_agent_actors.sql"]
+                           "010_agent_actors.sql", "011_agent_drafts.sql"]
         assert await conn.fetchval("SELECT to_regclass('core.ok_then_fail')") is None
     finally:
         await conn.close()
@@ -263,7 +263,7 @@ async def test_apply_until_stops_at_prefix(owner_dsn):
     assert await apply_migrations(owner_dsn, MIGRATIONS) == [
         "003_workflow_seal.sql", "004_harden_triggers.sql", "005_ots.sql", "006_pii_scans.sql",
         "007_pii_redacted.sql", "008_pii_redactions.sql", "009_pii_redaction_skips.sql",
-                           "010_agent_actors.sql"]
+                           "010_agent_actors.sql", "011_agent_drafts.sql"]
 
 
 async def test_apply_until_unknown_prefix_rejected(owner_dsn):

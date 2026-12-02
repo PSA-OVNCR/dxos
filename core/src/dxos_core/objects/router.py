@@ -27,7 +27,7 @@ from dxos_core.pii.job import detectable, ocr_config
 from dxos_core.pii.masked_text import masked_text
 from dxos_core.policy import pdp
 from dxos_core.policy.pdp import decide
-from dxos_core.records import service
+from dxos_core.records import agent_drafts, service
 from dxos_core.records.router import ctx_dep
 from dxos_core.registry.store import get_active
 
@@ -109,7 +109,9 @@ async def upload_attachment(app: str, col: str, rid: str, request: Request,
         async with pool.acquire() as conn:
             await register_upload(conn, upload_id=upload_id, record_id=row["id"], app_id=m.app.id,
                                   filename=filename, size=len(data), declared_type=content_type,
-                                  actor_sub=p.sub, hmac_key=hmac_key)
+                                  actor_sub=p.sub, hmac_key=hmac_key, is_agent=p.is_agent,
+                                  agent_model=agent_drafts.model_from_header(
+                                      request.headers.get(agent_drafts.MODEL_HEADER)) if p.is_agent else None)
     except asyncpg.RaiseError as exc:
         # Quy trình bắt đầu (hoặc niêm phong) trong lúc tệp đang tải lên: trigger upload_record_open chặn ở
         # mức DB, để không tệp nào lọt vào sau khi đã duyệt (P2-D4).

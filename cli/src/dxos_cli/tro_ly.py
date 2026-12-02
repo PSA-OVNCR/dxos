@@ -12,6 +12,9 @@ credentials) mang vai trò ``dxos-agent``, nên lõi áp chính sách sàn F9 ch
    ký hiệu, ngày văn bản và trích yếu; kiểm định dạng rồi ghi vào hồ sơ nháp kèm ghi chú "chưa được người
    xác nhận".
 
+Ghi chú và header ``X-DXOS-Agent-Model`` (trang giám sát tác tử của lõi) mang **mã digest** của mô hình lấy từ
+Ollama, không chỉ tên tag: ngày 30/11/2026 cùng tag ``gemma4:e4b`` đã trỏ sang bản khác mà không báo trước.
+
 Trợ lý **không** trình, không duyệt, không xem bản rõ: không phải vì mã của nó tự kiềm chế, mà vì lõi từ
 chối (403 ``agent-forbidden``). Lệnh ``thu-vuot-quyen`` cố ý thử trình một hồ sơ để trình diễn điều đó.
 
@@ -100,10 +103,39 @@ def get_token(cfg: Config, client: httpx.Client) -> str:
     return token
 
 
+_DIGEST = re.compile(r"(?:sha256:)?([0-9a-f]{64})")
+
+
+def model_digest(cfg: Config, client: httpx.Client) -> str | None:
+    """Digest SHA-256 (64 hex) của ``cfg.model`` theo ``GET /api/tags`` của Ollama; lỗi → ``None``."""
+    try:
+        r = client.get(f"{cfg.ollama.rstrip('/')}/api/tags", timeout=10.0)
+        models = r.json().get("models", []) if r.status_code == 200 else []
+    except (httpx.HTTPError, ValueError, AttributeError):
+        return None
+    for m in models if isinstance(models, list) else []:
+        if isinstance(m, dict) and cfg.model in (m.get("name"), m.get("model")):
+            d = _DIGEST.fullmatch(str(m.get("digest", "")))
+            return d.group(1) if d else None
+    return None
+
+
+def model_id(model: str, digest: str | None) -> str:
+    """Header ``X-DXOS-Agent-Model``: ``gemma4:e4b@sha256:<digest>``, hoặc chỉ tên khi không có digest."""
+    return f"{model}@sha256:{digest}" if digest else model
+
+
+def model_text(model: str, digest: str | None) -> str:
+    """Tên mô hình trong ghi chú cho văn thư: kèm 12 ký tự đầu của digest như ``ollama list``."""
+    return f"{model}, bản {digest[:12]}" if digest else f"{model}, không rõ bản"
+
+
 class Api:
-    def __init__(self, cfg: Config, client: httpx.Client, token: str) -> None:
+    def __init__(self, cfg: Config, client: httpx.Client, token: str, model: str | None = None) -> None:
         self.cfg, self.client = cfg, client
         self.headers = {"Authorization": f"Bearer {token}"}
+        if model:
+            self.headers["X-DXOS-Agent-Model"] = model
         self.base = cfg.server.rstrip("/")
 
     def _url(self, path: str) -> str:
@@ -215,7 +247,8 @@ def clean_proposal(raw: dict, text: str | None = None) -> dict[str, str]:
 def tiep_nhan(cfg: Config, pdf: Path, *, client: httpx.Client, sleep=time.sleep,
               now=lambda: time.strftime("%d/%m/%Y %H:%M")) -> Result:
     token = get_token(cfg, client)
-    api = Api(cfg, client, token)
+    digest = model_digest(cfg, client)
+    api = Api(cfg, client, token, model=model_id(cfg.model, digest))
     rec = api.ok("POST", _records(), json={}).json()
     rid, version = rec["id"], rec["version"]
     files = {"file": (pdf.name, pdf.read_bytes(), "application/pdf")}
@@ -231,7 +264,7 @@ def tiep_nhan(cfg: Config, pdf: Path, *, client: httpx.Client, sleep=time.sleep,
     else:
         try:
             proposal = clean_proposal(ask_model(cfg, client, text), text)
-            note = _NOTE.format(model=cfg.model, when=now())
+            note = _NOTE.format(model=model_text(cfg.model, digest), when=now())
         except TroLyError as exc:
             proposal, note = {}, f"Trợ lý AI không đề xuất được ({exc}); văn thư điền tay."
     body = {**proposal, "ghi_chu_tro_ly": note}

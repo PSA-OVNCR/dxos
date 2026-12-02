@@ -25,7 +25,7 @@ pytestmark = pytest.mark.integration
 
 # 2 khóa cuối: bổ sung 21/10
 ALLOWED = {"seal_id", "status", "app_id", "issued_at", "key_version", "public_fields", "require_file",
-           "attachments_count", "signature_valid", "inclusion", "issuer", "public_labels"}
+           "attachments_count", "signature_valid", "inclusion", "issuer", "issuer_domain", "public_labels"}
 ENTRY_FIELDS = {"idx", "ts", "type", "app_id", "subject", "actor_ref", "body_sha256"}
 REPO = "file:///repo-neo-thu.git"
 
@@ -379,7 +379,7 @@ async def test_tampered_payload_is_reported_not_hidden(flow, verify, local_signe
 async def test_keys_include_statements_and_survive_kms_outage(flow, verify, local_signer, kms_down):
     await flow.sealed_ids()
     keys = (await verify.get("/verify/v1/keys")).json()
-    assert set(keys) == {"seal-key", "sth-key", "statements"}
+    assert set(keys) == {"seal-key", "sth-key", "statements", "issuer_domain"}
     pub = await local_signer.public_keys()
     assert keys["sth-key"] == {"1": base64.b64encode(pub["sth-key"][1]).decode()}
     async with flow.db.acquire() as c:

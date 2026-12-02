@@ -30,6 +30,24 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
   "Đề xuất của trợ lý AI", văn thư phải lưu xác nhận mới trình được, hộp việc của lãnh đạo.
 - README viết lại theo thứ tự vấn đề, ảnh chụp, điểm khác biệt, đối chiếu với đề, tự dựng; phần trạng thái từng mốc chuyển xuống cuối.
 - `docs/cach-lam-va-ai.md` (cách dự án được làm ra, phần dùng trợ lý AI) và `docs/viec-can-lam.md` (danh sách việc mở, để chuyển thành Issues).
+- **Chứng nhận quy trình trong gói bằng chứng** (`docs/pha-he.md`): mục `process` (`dxos-process/1`) mang các bước của bản ghi trước
+  lúc niêm phong, mỗi bước kèm inclusion proof trong cùng STH; `dxos_witness.process` và `verifyProcess` của SDK (cùng mã lỗi
+  `PROCESS_*`, 26 vector dùng chung) rút ra bốn kết luận: quét mã độc, bốn mắt, dữ liệu cá nhân, trợ lý AI. Cổng đối soát có mục
+  "Quy trình đã qua"; `dxos-witness verify-bundle` in bốn kết luận và thoát 2 khi mục này không đạt. Gói cũ không có mục này vẫn kiểm
+  như trước.
+- **Chính sách sàn F10** (`docs/tac-tu-ai.md`): bản ghi tác tử AI vừa tạo, sửa hay tải tệp lên chỉ trình được sau khi một người lưu
+  lại; `workflow:start` trả 409 `agent-draft-unconfirmed` và ghi `policy.denied` lý do `agent_unconfirmed`. Migration 011
+  `agent_drafts` (tên trường, không giá trị). Màn hình **Tác tử AI** ở `/ui/` và `GET /admin/v1/agents`: hồ sơ đã soạn, đã nhận
+  lại, trường văn thư giữ nguyên hay phải sửa, bản mô hình, số lần bị từ chối. `dxos-tro-ly` gửi header `X-DXOS-Agent-Model` có
+  digest lấy từ Ollama và ghi "gemma4:e4b, bản <12 ký tự digest>" vào ghi chú cho văn thư.
+- **Công bố khóa trên tên miền của tổ chức** (`docs/cong-bo-khoa.md`): tệp `/.well-known/dxos-issuer.json` (`dxos-issuer/1`);
+  `dxos-witness issuer-file` dựng tệp từ `/verify/v1/keys`, `dxos-witness verify-bundle --issuer-domain <tên miền>` kiểm khóa của
+  gói có được tên miền đó công bố không. `DXOS_ORG_DOMAIN` (trường `issuer_domain` ở `/verify/v1/seals/{id}` và `/verify/v1/keys`,
+  tự khai) và `DXOS_ISSUER_ORIGIN` (CSP của cổng đối soát); cổng hiện dòng đối chiếu tên miền, không đổi nhãn của niêm phong.
+
+### Changed
+- Dòng đời bản ghi không còn hiện lần dò dữ liệu cá nhân của một tệp giống hệt đã tải lên ở hồ sơ khác trước đó (kết quả dò dùng
+  chung theo SHA-256); trước đây dòng đó lộ việc tệp đã qua hệ thống và có thể đứng trước "Tạo bản ghi".
 
 ## [0.9.0] - 2026-10-23
 Mốc M4: các việc SHOULD S1 (phát hiện PII và bản che), S2 (Viewer có watermark), S3 (trang quản trị web), S4 (tag ký, tự quay

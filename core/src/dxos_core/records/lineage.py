@@ -4,7 +4,11 @@
 
 Không có bảng mới: mọi mục là một lá đã có trong ``ledger_entries``. Một lá thuộc dòng đời của bản ghi khi
 ``subject`` của nó là id bản ghi, id một lần tải tệp của bản ghi, hoặc mã niêm phong của bản ghi. Riêng lá
-``pii.detected`` có ``subject`` là SHA-256 của tệp: chỉ lấy khi tệp đó là tệp ``CLEAN`` của bản ghi.
+``pii.detected`` có ``subject`` là SHA-256 của tệp, và kết quả dò dùng chung giữa các bản ghi có tệp giống
+hệt: chỉ lấy khi lá đứng **sau** lá ``object.clean`` của chính bản ghi này cho tệp đó. Lần dò của một tệp
+giống
+hệt đã tải lên ở hồ sơ khác trước đó không hiện ra (nếu hiện, người đọc biết tệp đó đã qua hệ thống,
+30/11/2026).
 
 Cố ý **không** trả:
 - ``policy.denied`` (ai bị từ chối là việc của quản trị, xem ``GET /admin/v1/ledger/entries``);
@@ -42,8 +46,9 @@ SELECT t.idx, t.ts, t.type, t.actor_ref, t.about, a.label AS agent FROM (
     SELECT e.idx, e.ts, e.type, e.actor_ref, 'file' AS about
       FROM ledger_entries e
      WHERE e.type = 'pii.detected'
-       AND e.subject IN (SELECT u.sha256::text FROM uploads u
-                          WHERE u.record_id = $1::uuid AND u.status = 'CLEAN' AND u.sha256 IS NOT NULL)
+       AND EXISTS (SELECT 1 FROM ledger_entries c JOIN uploads u ON c.subject = u.id::text
+                    WHERE c.type = 'object.clean' AND c.idx < e.idx AND u.record_id = $1::uuid
+                      AND u.status = 'CLEAN' AND u.sha256::text = e.subject)
     UNION ALL
     SELECT e.idx, e.ts, e.type, e.actor_ref, 'seal' AS about
       FROM ledger_entries e JOIN seals s ON e.subject = s.seal_id

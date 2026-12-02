@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 PSA_OVNCR
 // SPDX-License-Identifier: Apache-2.0
-// Client của API quản trị `/admin/v1` (cùng origin). Hình dạng phản hồi theo core/src/dxos_core/admin/{router,ops}.py.
+// Client của API quản trị `/admin/v1` (cùng origin). Hình dạng phản hồi theo core/src/dxos_core/admin/{router,ops,agents}.py.
 // Quy tắc như client Tầng 2: không bao giờ tự thử lại yêu cầu ghi (POST anchor:run); 401 đi qua chốt chặn đăng nhập.
 import { ApiError, slugOf } from 'dxos-sdk-js'
 import { useSession } from 'dxos-sdk-js/vue'
@@ -110,6 +110,25 @@ export interface QuarantineItem {
   created_at: string
 }
 
+/** Một tác tử AI (GET /admin/v1/agents): chỉ số đếm và tên trường, không giá trị, `actor_ref` là HMAC. */
+export interface AgentRow {
+  actor_ref: string
+  label: string
+  first_seen: string
+  /** `ts` của lá sổ cái mới nhất do tác tử làm, hoặc null. */
+  last_seen: string | null
+  /** Bản ghi tác tử đã tạo, sửa hay tải tệp lên (F10); đã có người nhận lại; còn chờ người nhận. */
+  drafts: number
+  confirmed: number
+  pending: number
+  /** Số lần lõi từ chối tác tử (lá policy.denied của chính nó, mọi lý do). */
+  denied: number
+  /** Trường do tác tử ghi: số lần người giữ nguyên / phải sửa khi nhận lại. */
+  fields: { field: string; kept: number; changed: number }[]
+  /** Bản mô hình tác tử tự khai (header X-DXOS-Agent-Model), mới dùng trước. */
+  models: { model: string; drafts: number; last_used: string }[]
+}
+
 export interface AdminApi {
   health(): Promise<HealthReport>
   ledgerStatus(): Promise<LedgerStatus>
@@ -123,6 +142,7 @@ export interface AdminApi {
   /** Ghi: đúng một lần mỗi lần bấm. */
   disableApp(appId: string): Promise<DisabledView>
   quarantine(limit?: number): Promise<QuarantineItem[]>
+  agents(): Promise<{ items: AgentRow[] }>
 }
 
 export interface AdminApiOptions {
@@ -248,6 +268,10 @@ class HttpAdminApi implements AdminApi {
 
   quarantine(limit = 100): Promise<QuarantineItem[]> {
     return this.json('GET', `/admin/v1/quarantine?limit=${String(limit)}`)
+  }
+
+  agents(): Promise<{ items: AgentRow[] }> {
+    return this.json('GET', '/admin/v1/agents')
   }
 }
 

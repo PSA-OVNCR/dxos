@@ -70,6 +70,9 @@ flowchart TB
 - **F9 (27/11/2026)**: danh tính mang vai trò `dxos-agent` là **tác tử AI**: không bao giờ là quản trị, không trình duyệt, không duyệt,
   không rà hay xem bản rõ dữ liệu cá nhân, không thu hồi, không xóa dữ liệu cá nhân; nó chỉ đọc được chữ đã che
   (`GET /api/v1/objects/{sha256}/text`). Chi tiết: [docs/tac-tu-ai.md](docs/tac-tu-ai.md).
+- **F10 (30/11/2026)**: bản ghi mà tác tử AI vừa tạo, sửa hay tải tệp lên thì chưa trình được (409 `agent-draft-unconfirmed`) cho
+  tới khi một người lưu lại; lõi ghi trường nào người giữ nguyên, trường nào phải sửa (chỉ tên trường) cho màn hình giám sát tác tử
+  `/ui/#/agents`.
 - **Guard** chỉ lấy từ danh mục chung của lõi (`attachments_clean`, `pii_reviewed`, `not_same_actor`, `role_in`,
   `field_required`, `record_not_sealed`, `assignee_is_caller`). Thêm guard mới là đổi lõi, và chỉ thêm guard **chung**.
 
@@ -161,6 +164,15 @@ máy họ**. Phản hồi công khai chỉ cho biết số tệp (`attachments_c
 chữ ký STH, consistency proof với STH đã neo, rồi trạng thái `VALID`/`REVOKED`. Gói bằng chứng `.json` kiểm ngoại tuyến được bằng
 `dxos-witness verify-bundle`; trạng thái thu hồi luôn cần tra trực tuyến.
 
+**Chứng nhận quy trình (30/11/2026).** Gói còn mang các bước của bản ghi trước lúc niêm phong (tạo, kiểm dịch, dò và rà dữ liệu cá
+nhân, trình, duyệt), mỗi bước kèm inclusion proof trong cùng đầu cây. Người nhận tự kiểm được tệp đã qua quét mã độc, người duyệt cuối
+khác người tạo và người trình, dữ liệu cá nhân đã được người rà, và nội dung do tác tử AI soạn đã được người lưu lại trước khi trình
+([docs/pha-he.md](docs/pha-he.md)). Chính sách sàn lần đầu hiện ra với người ngoài, ở dạng kiểm được.
+
+**Tên miền của tổ chức.** Tên trong tuyên bố khóa là tự khai. Tổ chức đặt tệp `/.well-known/dxos-issuer.json` trên tên miền chính
+thức liệt kê khóa niêm phong của mình; `dxos-witness verify-bundle --issuer-domain <tên miền>` kiểm khóa của văn bản có trong đó
+không, với tên miền do người kiểm chọn ([docs/cong-bo-khoa.md](docs/cong-bo-khoa.md)).
+
 **Witness (mục 11.4, 11.7).** `dxos-witness` lấy STH mới, kiểm chữ ký, kiểm consistency proof với STH đã lưu, so với repo neo. Witness
 chạy bằng GitHub Actions trong repo neo là bản nội bộ; muốn chống kẻ chiếm cả VPS lẫn tài khoản admin repo neo (X4) thì cần **ít nhất 1 witness
 độc lập**, ngoài tài khoản và tổ chức GitHub của đội. Điều kiện đó là việc của người thật, chưa được xem là đã có.
@@ -172,7 +184,8 @@ Diễn giải của đội, không phải tư vấn pháp lý: [docs/legal-mappi
 
 **Dòng đời của bản ghi.** `GET …/records/{rid}/lineage` dựng lại chuỗi bước của một bản ghi (tạo, tải tệp, kiểm dịch, dò dữ liệu
 cá nhân, duyệt, niêm phong, thu hồi) từ chính các lá của sổ cái, mỗi bước kèm mức bằng chứng: mới ghi sổ, đã nằm trong STH đã ký, hay đã
-nằm trong STH đã neo. Không có bảng nhật ký thứ hai để lệch với sổ cái. Phạm vi và những gì cố ý không trả: [docs/pha-he.md](docs/pha-he.md).
+nằm trong STH đã neo. Không có bảng nhật ký thứ hai để lệch với sổ cái. Lần dò dữ liệu cá nhân của một tệp giống hệt ở hồ sơ khác
+không hiện ra (kết quả dò dùng chung theo mã băm). Phạm vi và những gì cố ý không trả: [docs/pha-he.md](docs/pha-he.md).
 
 ## Ranh giới tin cậy
 
@@ -194,7 +207,7 @@ workflow (người dùng chỉ hoàn thành task qua lõi), và cơ sở dữ li
 | X1. Chỉ có quyền SQL | Sửa hoặc xóa bản ghi, lá | Chữ ký niêm phong; root khác STH đã ký | — |
 | X2. Admin ứng dụng | Cài app độc (vẫn qua duyệt), đọc theo quyền | Lá `app.installed`, `policy.denied` | Lạm quyền đọc hợp lệ |
 | X3. Root VPS (có mọi khóa) | Ký giả **từ lúc đó trở đi**; dựng lại log | Viết lại lịch sử **đã neo** bị lộ qua consistency proof với repo neo và witness | Hành động **sau** khi bị chiếm; đọc dữ liệu thô trên ổ đĩa |
-| X4. Root VPS + admin repo neo | Tắt bảo vệ nhánh, viết lại repo neo | Chỉ witness độc lập đã lưu STH cũ | Nếu chưa có witness độc lập nào |
+| X4. Root VPS + admin repo neo | Tắt bảo vệ nhánh, viết lại repo neo | Chỉ witness độc lập đã lưu STH cũ | Nếu chưa có witness độc lập nào (hướng tiếp: mỗi tổ chức nhận văn bản làm witness, [thiết kế](docs/superpowers/specs/2026-11-30-chung-kien-cheo-design.md)) |
 
 Vì vậy tiêu chí E3 (bằng chứng kiểm chứng được kể cả khi admin bị xâm phạm) chỉ đạt **một phần có ranh giới**: lịch sử đã neo trước thời điểm
 bị xâm phạm thì kiểm chứng được, hành động sau đó thì không. Mức này trưởng nhóm đã chấp nhận ngày 20/10/2026 (mục 4.2). Cấu hình OpenBao demo dùng

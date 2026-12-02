@@ -16,6 +16,7 @@ import { ROLE_LABELS } from './session'
       <RouterLink to="/ledger">Sổ cái</RouterLink>
       <RouterLink to="/apps">Ứng dụng</RouterLink>
       <RouterLink to="/quarantine">Cách ly</RouterLink>
+      <RouterLink to="/agents">Tác tử AI</RouterLink>
     </template>
     <RouterView />
   </AppShell>

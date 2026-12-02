@@ -243,6 +243,11 @@ Workflow engine absent/unreachable -> 503 `workflow-unavailable` on all of these
 - 200 + new ETag + Record (wf_state "running", version+1). PII masked.
 - Errors (checks in order): 404; 409 `no-workflow` (app has none); 409 `record-sealed`; 409 `already-running`; 409 `attachments-pending` (detail "<n> pending"); 409 `attachments-not-clean` (detail "<c> clean, at least <min> required");
   409 `version-conflict`; 409 `app-not-deployed`; 503 `workflow-unavailable`; 500 `workflow-model-mismatch`.
+- Floor F10 (30/11/2026, `S/records/agent_drafts.py`): if an AI agent (realm role `dxos-agent`) created the record, PATCHed it or
+  uploaded a file, and no person has PATCHed it since, start -> 409 `agent-draft-unconfirmed` (ext `reason: "agent_unconfirmed"`)
+  and a `policy.denied` leaf with the same reason. Any PATCH by a person (even `{}`) confirms the draft. The agent itself still gets
+  403 `agent-forbidden` (F9) first. Agents may send `X-DXOS-Agent-Model: <name>@sha256:<digest>` (regex
+  `[A-Za-z0-9._:/@+-]{1,160}`, otherwise ignored) on create/PATCH/upload; it is stored for `/admin/v1/agents` only.
 
 ### 4.2 GET tasks  `GET /api/v1/apps/{app}/tasks?assigned=me`  (wf/router.py:40-45; wf/service.py:158-183)
 - Role: any role of the app (else 403 `forbidden` + ledger denied; 404 `app-not-active`). Only `assigned=me` accepted (default "me"); other value -> 400 `bad-request`.
@@ -323,6 +328,7 @@ Workflow engine absent/unreachable -> 503 `workflow-unavailable` on all of these
   "inclusion": { "leaf_index": int, "tree_size": int|null, "verified": boolean,
                  "anchored": null | {"tree_size": int, "repo": string, "commit_sha": string} },   // anchored only if the anchored STH covers the leaf (tree_size > leaf_index) (verify_router.py:178-181)
   "issuer": null | {"name": string, "id": string|null},        // from the verified key statement
+  "issuer_domain": null | "<domain>",                          // DXOS_ORG_DOMAIN, self-declared and unsigned (docs/cong-bo-khoa.md)
   "public_labels": { "<field>": "<label>" }                    // labels (Vietnamese) from sealed manifest version, only fields in public_fields with a label (verify_router.py:158-163)
 }
 ```
@@ -355,9 +361,19 @@ Workflow engine absent/unreachable -> 503 `workflow-unavailable` on all of these
  "sth": null | {"tree_size": int, "root_hash": "<hex>", "ts": "<RFC3339 Z>", "key_version": int, "signature": "<b64>"},
  "sth_keys": { "<key_version as string>": "<base64 raw 32-byte Ed25519 pubkey>" },   // extra hint field of this implementation
  "anchored": null | {"sth": {same 5 fields}, "repo": str, "commit_sha": str, "consistency": ["<hex32>", ...]},
- "generated_at": "<RFC3339 Z>"
+ "generated_at": "<RFC3339 Z>",
+ "process": {                               // only when an STH covers the seal leaf (S/seal/process.py); old verifiers ignore it
+    "format": "dxos-process/1", "tree_size": <== sth.tree_size>,
+    "steps": [ {"entry": {the 7 leaf fields}, "body": null | {...}, "proof": ["<hex32>", ...]} ],   // idx ascending, all < seal leaf
+    "agents": { "<actor_ref>": "<agent label>" } }                                                // server-declared labels
 }
 ```
+`process.steps` (30/11/2026, `docs/pha-he.md` "Chứng nhận quy trình"): leaves of this record (`record.created`, `record.updated`,
+`workflow.started`, `task.completed`, `workflow.completed`, `pii.reviewed`, body always null), `object.clean` of its uploads with
+body `{"upload_id","sha256","size","record_id"}`, and `pii.detected` of its files with body `{"sha256","counts","detector"}` only
+when that scan leaf comes after this record's own `object.clean` for the file (a scan reused from an identical file of another
+record is never shown). Each proof is an inclusion proof in `sth`. Verifiers: `dxos_witness.process` and SDK `verifyProcess`
+(same codes `PROCESS_*` and the four claims `quarantine`, `four_eyes`, `pii`, `ai`; shared vectors `sdk/js/test/vectors/process/`).
 Notes: `sth` is null when no STH covers the leaf yet (bundle then fails NO_STH - for require_file=false the GET still returns it; the portal hides the button until `inclusion.verified`). `entry.actor_ref` is always null for this leaf (the seal leaf is appended without actor, seal/service.py:200-201).
 Key statement fields (seal/keys.py:123-143): `{"format":"dxos-key-statement/1","key":"seal-key","version":int,"serial":"seal-key/v<n>","issuer":{"name":str,"id":str|null},"algorithm":"ed25519","public_key":"<b64>","valid_from":"<RFC3339 Z>","valid_until":"<RFC3339 Z>","purpose":str,"policy_url":str|null}`.
 STH selection (bundle.py:78-83): newest ANCHORED STH that covers the leaf -> `sth == anchored.sth`, `consistency == []`; else newest STH covering the leaf with `anchored` = latest anchor (maybe null / not covering) + consistency proof to `sth`; else `sth=null, anchored=null`.
@@ -407,7 +423,7 @@ Order/codes of failure (witness bundle.py:6-31): FORMAT, KEY_VERSION, KEY_MISSIN
 ### 6.7 Other public endpoints (S/ledger/router.py)
 - `GET /verify/v1/sth/latest` -> 200 `{"tree_size":int,"root_hash":"<hex>","ts":"<RFC3339 Z>","key_version":int,"signature":"<b64>"}`; 404 `not-found` detail "no signed tree head yet" (router.py:28-34; TreeHead sth.py:28-34).
 - `GET /verify/v1/sth/consistency?first=&second=` -> 200 `{"first":int,"second":int,"proof":["<hex32>",...]}`; 400 `bad-request` "need 1 <= first <= second <= latest tree_size"; 422 if params missing/non-int (router.py:37-45).
-- `GET /verify/v1/keys` -> 200 `{"seal-key": {"<version>":"<b64 pubkey>"}, "sth-key": {"<version>":"<b64>"}, "statements": {"seal-key": {"<version>": <statement>}}}`; 503 `kms-unavailable` (router.py:48-60). Keys are immutable per version; safe to cache.
+- `GET /verify/v1/keys` -> 200 `{"seal-key": {"<version>":"<b64 pubkey>"}, "sth-key": {"<version>":"<b64>"}, "statements": {"seal-key": {"<version>": <statement>}}, "issuer_domain": null|"<domain>"}`; 503 `kms-unavailable` (router.py:48-60). Keys are immutable per version; safe to cache.
 
 ---------------------------------------------------------------------------------------------------
 ## 7. Is there ANY endpoint for a SPA to fetch the app manifest / field labels / its own roles?
@@ -426,7 +442,7 @@ Order/codes of failure (witness bundle.py:6-31): FORMAT, KEY_VERSION, KEY_MISSIN
 Auth/generic: unauthenticated(401), forbidden(403), not-found(404), app-not-active(404), bad-request(400), invalid-request(422), precondition-required(428), unsupported-media-type(415), payload-too-large(413), length-required(411), idp-unavailable(503), internal(500), not-ready(503, /readyz), plus HTTP_SLUGS defaults (errors.py:29-46).
 Records: schema(422, `errors[]`), record-sealed(409), record-in-workflow(409), version-conflict(409), seal-pending(409, erase-pii only), record-not-open(409, attachments).
 Objects: storage-unavailable(503), integrity-error(500).
-Workflow: guard-failed(403|409, ext `guard`,`reason`), already-running, no-workflow, attachments-pending, attachments-not-clean, app-not-deployed, task-gone, task-unknown, workflow-inconsistent (all 409), invalid-decision(422), invalid-comment(422), workflow-unavailable(503), workflow-pending(503 + Retry-After), workflow-finalize-failed(500), workflow-model-mismatch(500),
+Workflow: guard-failed(403|409, ext `guard`,`reason`), agent-forbidden(403, ext `reason: agent_floor`, F9), agent-draft-unconfirmed(409, ext `reason: agent_unconfirmed`, F10), already-running, no-workflow, attachments-pending, attachments-not-clean, app-not-deployed, task-gone, task-unknown, workflow-inconsistent (all 409), invalid-decision(422), invalid-comment(422), workflow-unavailable(503), workflow-pending(503 + Retry-After), workflow-finalize-failed(500), workflow-model-mismatch(500),
   kms-unavailable(503), key-statement-invalid(503), seal-key-expired(503), org-not-configured(503) (wf/service.py:217-241).
 Seal: not-sealed(409), invalid-reason-code(422), invalid-note(422). Verify: keys-unavailable(503), kms-unavailable(503, /keys).
 Admin only: ledger-entries 422 reuses `invalid-request` (section 14); manifest-invalid(422, ext `code`), app-version-not-found(404), version-not-newer, install-in-progress, app-version-conflict, deployment-mismatch, app-version-not-pending (409), idp-admin-unavailable(503).
@@ -529,3 +545,10 @@ e2e/install_apps.sh (installs apps A/B via CLI, four-eyes: DXOS_TOKEN submitter 
 - 200 `{"items": [{"idx": int, "ts": "<RFC3339 UTC>", "type": string, "app_id": string|null, "subject": string, "actor_ref": string|null}]}`, newest first (`idx` descending).
   Only these six leaf fields: no `body_sha256`, `leaf_hash`, and no ledger body (bodies are not stored). `actor_ref` is the HMAC of the caller's `sub`, not the `sub`.
 - Read-only; it adds no ledger entry. There is still no admin API that edits or deletes the ledger.
+
+## 15. Admin: AI agent supervision  (S/admin/agents.py, 30/11/2026)
+`GET /admin/v1/agents` (role `dxos-admin`): `{"items": [{"actor_ref", "label", "first_seen", "last_seen", "drafts", "confirmed",
+"pending", "denied", "fields": [{"field", "kept", "changed"}], "models": [{"model", "drafts", "last_used"}]}]}`, one item per row of
+`agent_actors`. `drafts`/`confirmed`/`pending` count records in `agent_drafts` (F10); `fields` counts, per field the agent wrote, how
+often the person who confirmed kept or changed it; `denied` counts `policy.denied` leaves whose `actor_ref` is the agent; `models`
+are the self-declared `X-DXOS-Agent-Model` values. Field names and counts only: no values, no `sub`.

@@ -62,6 +62,30 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/admin/v1/agents": {
+      "get": {
+        "operationId": "agents_admin_v1_agents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Agents Admin V1 Agents Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Agents",
+        "tags": [
+          "admin",
+          "admin"
+        ]
+      }
+    },
     "/admin/v1/anchor:run": {
       "post": {
         "description": "Lập STH ngay (ký qua OpenBao) và xếp việc đẩy STH đó lên repo neo (worker có mạng ra ngoài).",
@@ -1681,7 +1705,7 @@
     },
     "/verify/v1/keys": {
       "get": {
-        "description": "``{\"seal-key\": {\"<n>\": b64}, \"sth-key\": {...}, \"statements\": {\"seal-key\": {\"<n>\": tuyên bố}}}``.",
+        "description": "``{\"seal-key\": {\"<n>\": b64}, \"sth-key\": {...}, \"statements\": {\"seal-key\": {\"<n>\": tuyên bố}},\n\"issuer_domain\": \"<tên miền tổ chức tự khai>\" | null}``.",
         "operationId": "keys_verify_v1_keys_get",
         "responses": {
           "200": {

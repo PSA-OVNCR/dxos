@@ -22,9 +22,9 @@ function sessionFor(auth = fakeAuth()) {
 }
 
 describe('router', () => {
-  test('hash routes health, ledger, apps (+ version diff) and quarantine exist; anything else goes to health', async () => {
+  test('hash routes health, ledger, apps (+ version diff), quarantine and agents exist; anything else goes to health', async () => {
     expect(routes.map((r) => r.path)).toEqual([
-      '/', '/health', '/ledger', '/apps', '/apps/:id/versions/:version', '/quarantine', '/:rest(.*)*',
+      '/', '/health', '/ledger', '/apps', '/apps/:id/versions/:version', '/quarantine', '/agents', '/:rest(.*)*',
     ])
     const router = makeRouter(createMemoryHistory())
     await router.push('/khong-co')
@@ -40,7 +40,7 @@ describe('router', () => {
 })
 
 describe('admin shell', () => {
-  test('header shows the user, the admin role and logout; navigation lists the four admin screens; no manifest call', async () => {
+  test('header shows the user, the admin role and logout; navigation lists the five admin screens; no manifest call', async () => {
     const { session, auth } = sessionFor()
     const router = makeRouter(createMemoryHistory())
     await router.push('/health')
@@ -52,6 +52,7 @@ describe('admin shell', () => {
     expect(w.find('header').text()).toContain('Quản trị DX-OS')
     expect(w.findAll('nav a').map((a) => [a.text(), a.attributes('href')])).toEqual([
       ['Sức khỏe hệ thống', '/health'], ['Sổ cái', '/ledger'], ['Ứng dụng', '/apps'], ['Cách ly', '/quarantine'],
+      ['Tác tử AI', '/agents'],
     ])
     expect(w.find('[data-dep="db"]').exists()).toBe(true)
     await click(w, 'Sổ cái')

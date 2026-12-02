@@ -40,6 +40,7 @@ x-core-env: &core-env
   DXOS_PUBLIC_BASE_URL: https://${DXOS_DOMAIN:?đặt DXOS_DOMAIN trong .env}
   DXOS_ORG_NAME: ${DXOS_ORG_NAME:-}
   DXOS_ORG_ID: ${DXOS_ORG_ID:-}
+  DXOS_ORG_DOMAIN: ${DXOS_ORG_DOMAIN:-}
   DXOS_SEAL_KEY_VALIDITY_DAYS: ${DXOS_SEAL_KEY_VALIDITY_DAYS:-3650}
   DXOS_SEAL_PURPOSE: ${DXOS_SEAL_PURPOSE:-}
   DXOS_KEY_POLICY_URL: ${DXOS_KEY_POLICY_URL:-}
@@ -60,6 +61,8 @@ services:
       DXOS_ADMIN_ALLOWED_IPS: ${DXOS_ADMIN_ALLOWED_IPS:?đặt DXOS_ADMIN_ALLOWED_IPS trong .env}
       # Origin repo neo cho connect-src của cổng đối soát Vue; để trống = chỉ 'self' (Caddyfile, /apps/verify/).
       DXOS_ANCHOR_RAW_ORIGIN: ${DXOS_ANCHOR_RAW_ORIGIN:-}
+      # Origin tên miền chính thức của tổ chức (tệp công bố khóa); để trống = chỉ 'self' (docs/cong-bo-khoa.md).
+      DXOS_ISSUER_ORIGIN: ${DXOS_ISSUER_ORIGIN:-}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       # Cổng đối soát Vue (/apps/verify/) nằm trong volume này: Task 10 dựng bản build vào /srv/apps/verify.

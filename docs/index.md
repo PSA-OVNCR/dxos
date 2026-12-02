@@ -39,6 +39,7 @@ nằm ở README và `docs/progress/` trong kho.
 - [Mở khóa và quản lý OpenBao](runbook-openbao.md).
 - [Sao lưu mã hóa, khôi phục, diễn tập AT-21](runbook-backup.md).
 - [Neo sổ cái ra repo công khai và witness](runbook-anchor.md).
+- [Công bố khóa niêm phong trên tên miền của tổ chức](cong-bo-khoa.md).
 - [Xóa dữ liệu cá nhân](runbook-pii-erasure.md).
 - [Năng lực và RAM theo hồ sơ](capacity.md).
 

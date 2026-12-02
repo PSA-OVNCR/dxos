@@ -36,7 +36,8 @@ Danh sách này gom các việc còn mở từ `docs/progress/2026-10-21-tong-ke
 ## Hướng phát triển (chưa lên kế hoạch)
 
 - Tìm kiếm toàn văn trên chữ của văn bản, kể cả chữ nhận dạng từ bản scan (OCR hiện chỉ phục vụ dò dữ liệu cá nhân).
-- Gói bằng chứng cho mọi lá trong dòng đời bản ghi, không chỉ lá niêm phong.
+- Gói bằng chứng cho các bước sau niêm phong (thu hồi, xóa dữ liệu cá nhân); các bước trước niêm phong đã có ở chứng nhận quy trình (`docs/pha-he.md`).
+- Chứng kiến chéo giữa các máy chủ DX-OS (thiết kế: `docs/superpowers/specs/2026-11-30-chung-kien-cheo-design.md`).
 - Đa thuê bao trên một bản cài; hiện mỗi tổ chức một bản cài.
 - Phát hành `dxos-proof` lên PyPI và `dxos-sdk-js` lên npm.
 

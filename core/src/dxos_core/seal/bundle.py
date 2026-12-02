@@ -37,6 +37,7 @@ from dxos_proof.merkle import (
 from dxos_core.ledger.log import LedgerEntry, entries_bytes, entry_bytes
 from dxos_core.ledger.ots import receipts_ots
 from dxos_core.ledger.sth import TreeHead, verify_sth
+from dxos_core.seal.process import load_process
 from dxos_core.seal.service import seal_signing_bytes, sealed_leaf_body
 
 BUNDLE_FORMAT = "dxos-seal-bundle/1"
@@ -75,6 +76,7 @@ class Evidence:
     proof: list[bytes]          # inclusion của lá trong ``sth``
     consistency: list[bytes]    # từ ``anchored.sth`` tới ``sth`` (rỗng khi trùng nhau)
     anchored_ots: bytes | None = None   # tệp .ots của ``anchored.sth`` (Plan 03 Task 14), nếu có biên nhận
+    process: dict[str, Any] | None = None   # mục ``process`` (seal/process.py), khi gọi với ``with_process``
 
 
 def choose_sth(leaf_index: int, latest_anchor: AnchorRef | None, latest: TreeHead | None) -> SthChoice:
@@ -105,8 +107,9 @@ def seal_row(r: asyncpg.Record) -> SealRow:
                    key_version=r["key_version"], leaf_index=r["leaf_index"], status=r["status"])
 
 
-async def load_evidence(conn: asyncpg.Connection, seal: SealRow) -> Evidence:
-    """Lá của niêm phong, STH đã chọn và các proof. Gọi trong một transaction chỉ-đọc để thấy cùng một ảnh."""
+async def load_evidence(conn: asyncpg.Connection, seal: SealRow, *, with_process: bool = False) -> Evidence:
+    """Lá của niêm phong, STH đã chọn và các proof. Gọi trong một transaction chỉ-đọc để thấy cùng một ảnh.
+    ``with_process``: thêm chứng nhận quy trình (các bước của bản ghi, chứng minh trong cùng ``sth``)."""
     r = await conn.fetchrow(
         "SELECT idx, ts, type, app_id, subject, actor_ref, body_sha256, leaf_hash FROM ledger_entries"
         " WHERE idx=$1",
@@ -124,17 +127,22 @@ async def load_evidence(conn: asyncpg.Connection, seal: SealRow) -> Evidence:
     choice = choose_sth(seal.leaf_index, latest_anchor, _th(t) if t else None)
     proof: list[bytes] = []
     consistency: list[bytes] = []
+    process = None
     if choice.sth is not None:
         leaves = await entries_bytes(conn, upto=choice.sth.tree_size)
         proof = inclusion_proof(seal.leaf_index, leaves)
         if choice.anchored is not None and choice.anchored.sth.tree_size != choice.sth.tree_size:
             consistency = consistency_proof(choice.anchored.sth.tree_size, leaves)
+        record_id = seal.payload.get("record_id") if isinstance(seal.payload, dict) else None
+        if with_process and isinstance(record_id, str):
+            process = await load_process(conn, record_id=record_id, seal_leaf=seal.leaf_index,
+                                         tree_size=choice.sth.tree_size, leaves=leaves)
     anchored_ots = None
     if choice.anchored is not None:
         a_sth = choice.anchored.sth
         anchored_ots = await receipts_ots(conn, a_sth.tree_size, dataclasses.asdict(a_sth))
     return Evidence(seal=seal, entry=entry, sth=choice.sth, anchored=choice.anchored, proof=proof,
-                    consistency=consistency, anchored_ots=anchored_ots)
+                    consistency=consistency, anchored_ots=anchored_ots, process=process)
 
 
 # ---------------------------------------------------------------- kiểm phía máy chủ (trang công khai)
@@ -191,8 +199,8 @@ def _b64(raw: bytes | None) -> str | None:
 def build_bundle(ev: Evidence, *, seal_public_key: bytes | None, statement: dict[str, Any] | None,
                  sth_keys: dict[int, bytes | None], now: datetime | None = None) -> dict[str, Any]:
     """Gói ``dxos-seal-bundle/1``. Ngoài các khóa của brief có thêm ``sth_keys`` (``{"<n>": b64}``, khóa
-    ``sth-key`` của ``sth`` và ``anchored.sth``) để kiểm được chữ ký STH khi không có repo neo; bên kiểm bỏ
-    qua khóa lạ ở mức gốc."""
+    ``sth-key`` của ``sth`` và ``anchored.sth``) để kiểm được chữ ký STH khi không có repo neo, và ``process``
+    (chứng nhận quy trình, khi ``ev.process`` có); bên kiểm bỏ qua khóa lạ ở mức gốc."""
     seal = ev.seal
     anchored = None
     if ev.anchored is not None:
@@ -218,4 +226,5 @@ def build_bundle(ev: Evidence, *, seal_public_key: bytes | None, statement: dict
         **({"timestamps": [{"type": "opentimestamps", "tree_size": ev.anchored.sth.tree_size,
                             "ots": _b64(ev.anchored_ots)}]}
            if ev.anchored is not None and ev.anchored_ots is not None else {}),
+        **({"process": ev.process} if ev.process is not None else {}),
     }

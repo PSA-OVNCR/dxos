@@ -248,6 +248,7 @@ Ghi bởi `pdp.deny` (từ chối ngoài bảng quyền, Plan 02):
 | `admin_no_data_access` | `list_tasks` | người gọi là `dxos-admin` nhưng không có role của app (admin không mặc nhiên đọc dữ liệu app) | 403 `forbidden` |
 | `no_app_role` | `read_manifest` | `GET /api/v1/apps/{app}/manifest` từ người không có role nào của app (kể cả `dxos-admin`) | 404 `not-found` |
 | `agent_floor` | `start`, `complete`, `pii_review`, `revoke`, `erase_pii` | chính sách sàn F9: người gọi là **tác tử AI** (vai trò `dxos-agent`); tác tử không được quyết, dù manifest cấp vai trò của task ([docs/tac-tu-ai.md](tac-tu-ai.md)) | 403 `agent-forbidden`, kèm `reason: agent_floor` |
+| `agent_unconfirmed` | `start` | chính sách sàn F10: tác tử AI đã tạo, sửa hay tải tệp lên bản ghi và chưa có người nào lưu lại bản ghi sau đó ([docs/tac-tu-ai.md](tac-tu-ai.md)) | 409 `agent-draft-unconfirmed`, kèm `reason: agent_unconfirmed` |
 
 Ghi bởi `pdp.enforce` (bảng quyền `access` của manifest, Plan 01); `read`/`update` trả 404 (không lộ bản ghi có tồn
 tại), `list`/`create` trả 403:
@@ -266,6 +267,7 @@ tại), `list`/`create` trả 403:
 
 | Slug | HTTP | Ý nghĩa |
 |---|---|---|
+| `agent-draft-unconfirmed` | 409 | trình một bản ghi mà tác tử AI vừa ghi, khi chưa có người lưu lại (F10, `reason: agent_unconfirmed`) |
 | `agent-forbidden` | 403 | tác tử AI thử trình duyệt, duyệt, rà dữ liệu cá nhân, thu hồi hay xóa dữ liệu cá nhân (F9, `reason: agent_floor`) |
 | `already-running` | 409 | bản ghi đã có quy trình đang chạy |
 | `app-not-active` | 404 | app không có phiên bản ACTIVE (chưa cài hoặc đã vô hiệu hóa) |
