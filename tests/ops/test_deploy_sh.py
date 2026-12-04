@@ -762,10 +762,29 @@ def test_does_not_echo_env_values_other_than_domain(run, stubs):
     assert "hunter2" not in r.stdout + r.stderr + r.text
 
 
-def test_allowed_signers_is_comment_only_until_the_real_key_exists():
-    lines = (ROOT / "deploy/allowed_signers").read_text(encoding="utf-8").splitlines()
-    assert lines and all(ln.startswith("#") or not ln.strip() for ln in lines)   # khóa thật là việc V42
-    assert any("SPDX-" + "License-Identifier: Apache-2.0" in ln for ln in lines)
+def _bad_signer_lines(text: str) -> list[str]:
+    """Dòng khác chú thích mà không đúng dạng ``<người ký> namespaces="git" <loại khóa> <khóa công khai>``."""
+    ok = re.compile(r'[^\s#]\S* namespaces="git" (sk-)?(ssh|ecdsa)-[\w@.-]+ [A-Za-z0-9+/]+={0,2}( .*)?')
+    return [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#") and not ok.fullmatch(ln)]
+
+
+def test_allowed_signers_holds_only_comments_or_public_git_keys():
+    # Chưa có khóa (V42) hay đã thêm khóa theo runbook 2.2 đều đạt, để commit sắp gắn tag không đỏ vì khóa.
+    text = (ROOT / "deploy/allowed_signers").read_text(encoding="utf-8")
+    assert "SPDX-" + "License-Identifier: Apache-2.0" in text
+    assert _bad_signer_lines(text) == []
+    assert _bad_signer_lines(text + SIGNERS) == []
+
+
+@pytest.mark.parametrize("line", [
+    "a@example.test ssh-ed25519 AAAAFAKE",               # thiếu namespaces: khóa dùng được cả ngoài git
+    'a@example.test namespaces="file" ssh-ed25519 AAAAFAKE',
+    'namespaces="git" ssh-ed25519 AAAAFAKE',             # thiếu người ký
+    'a@example.test namespaces="git" ',                  # lệnh echo chạy khi chưa có tệp .pub
+    "-----BEGIN OPENSSH " + "PRIVATE KEY-----",
+])
+def test_bad_signer_lines_are_caught(line):
+    assert _bad_signer_lines(SIGNERS + line) == [line]
 
 
 def test_runbook_documents_signing_exit_codes_and_the_unsigned_caveat():

@@ -83,6 +83,8 @@ thật ghi ở "Known limitations".
 - Trang đăng nhập hiện bằng tiếng Việt: Keycloak 26.3 không kèm bản dịch nên realm khai `localizationTexts`, và SDK gửi
   `ui_locales=vi` để không theo ngôn ngữ của trình duyệt. Stack có từ trước chạy `python ops/keycloak_upgrade.py` để nhận bản dịch
   (chỉ thêm câu còn thiếu). Đã đối chiếu với mã nguồn Keycloak 26.3.5; **chưa chạy trên Keycloak thật**.
+- Thêm khóa ký vào `deploy/allowed_signers` theo `docs/runbook-deploy.md` mục 2.2 không còn làm CI đỏ: test trước đây đòi tệp chỉ có
+  chú thích, nay nhận cả khóa công khai đúng dạng `namespaces="git"`.
 - SeaweedFS không còn cấp trước 1 GiB đĩa cho mỗi volume (`-master.volumePreallocate=false`): stack mới gần như chưa có dữ liệu từng
   chiếm khoảng 29 GB.
 - App C: cột danh sách và ô nhập theo đúng thứ tự trong manifest.

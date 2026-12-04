@@ -80,7 +80,7 @@ Lưu ý:
 - Khi tự quay lui, cây làm việc đã ở tag vừa triển khai (tag này vừa qua kiểm chữ ký), nên bản cũ được kiểm bằng
   `allowed_signers` của tag đó. Hệ quả khi xoay khóa: nếu tag mới đã bỏ khóa cũ khỏi tệp thì quay lui về bản được ký bằng
   khóa cũ sẽ thoát 5. Muốn quay lui được thì giữ khóa cũ trong tệp cho tới khi không còn cần quay về các bản đó.
-- Tệp không có dòng khóa nào (thiếu, rỗng, hoặc chỉ chú thích như hiện nay): `deploy.sh` thoát 2 ngay, trước cả `git fetch`,
+- Tệp không có dòng khóa nào (thiếu, rỗng, hoặc chỉ chú thích): `deploy.sh` thoát 2 ngay, trước cả `git fetch`,
   với thông báo trỏ tới V42. Hệ thống đóng mặc định. Thu hồi khóa = xóa dòng đó rồi commit.
 - `verify-tag` **không** kiểm tên tag: một tag ký của bản cũ (`v1.0.0`) đẩy lên dưới tên mới (`refs/tags/v1.1.0`) vẫn có chữ
   ký hợp lệ. Vì vậy sau `verify-tag`, script đọc dòng `tag` trong thân tag đã ký (`git cat-file tag refs/tags/<tag>`) và thoát 2
