@@ -167,6 +167,13 @@ a:hover { color: var(--accent-dark); }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
+/* "Bỏ qua tới nội dung": chỉ hiện khi được focus bằng bàn phím. */
+.dx-skip { position: absolute; left: 0.75rem; top: -4rem; z-index: 60; }
+.dx-skip:focus { top: 0.5rem; }
+.dx-main:focus { outline: none; }
+/* Liên kết đứng riêng (trong bảng, cạnh mã QR): vùng bấm cao ít nhất 24px. */
+.dx-table td a, .dx-verify-link, .dx-actions > a:not(.dx-button) { display: inline-block; min-height: 1.5rem; line-height: 1.5rem; }
+
 /* ---------------------------------------------------------------- khung: đầu trang và menu */
 .dx-header { background: var(--card); border-bottom: 1px solid var(--line); }
 .dx-header p { margin: 0; }

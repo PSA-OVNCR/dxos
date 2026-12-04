@@ -88,7 +88,7 @@ input[type="text"] {
   letter-spacing: 0.04em;
 }
 
-input[type="file"] { max-width: 100%; }
+input[type="file"] { max-width: 100%; min-height: 1.75rem; }
 
 button {
   padding: 0.6rem 1rem;

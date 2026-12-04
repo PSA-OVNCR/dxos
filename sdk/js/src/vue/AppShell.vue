@@ -35,6 +35,28 @@ const exitButton = ref<HTMLButtonElement | null>(null)
 const exitDialog = ref<HTMLElement | null>(null)
 const exitTitleId = useId()
 const exitTextId = useId()
+const mainEl = ref<HTMLElement | null>(null)
+
+/** "Bỏ qua tới nội dung": là nút (không phải liên kết "#...") vì ứng dụng dùng hash router. */
+function skipToMain(): void {
+  mainEl.value?.focus()
+}
+
+/** Giữ focus trong hộp thoát khi bấm Tab / Shift+Tab (hộp là modal). */
+function trapTab(ev: KeyboardEvent): void {
+  const items = [...(exitDialog.value?.querySelectorAll<HTMLElement>('button, a[href]') ?? [])]
+  const first = items[0]
+  const last = items.at(-1)
+  if (!first || !last) return
+  const active = document.activeElement
+  if (ev.shiftKey && (active === first || !exitDialog.value?.contains(active))) {
+    ev.preventDefault()
+    last.focus()
+  } else if (!ev.shiftKey && (active === last || !exitDialog.value?.contains(active))) {
+    ev.preventDefault()
+    first.focus()
+  }
+}
 
 async function askExit(): Promise<void> {
   exiting.value = true
@@ -65,6 +87,7 @@ async function logout(): Promise<void> {
   <p v-else-if="guard.redirecting.value" role="status" class="dx-fatal">Đang chuyển sang trang đăng nhập…</p>
 
   <template v-else>
+    <button type="button" class="dx-skip" @click="skipToMain">Bỏ qua tới nội dung</button>
     <header class="dx-header">
       <div class="dx-header-top">
         <component :is="home ? 'a' : 'p'" class="dx-brand" :href="home ?? undefined" :title="home ? 'Về trang chủ (vẫn giữ đăng nhập)' : undefined">
@@ -98,7 +121,7 @@ async function logout(): Promise<void> {
     <div v-if="exiting" class="dx-exit-backdrop dx-no-print">
       <div
         ref="exitDialog" class="dx-dialog dx-exit" role="alertdialog" aria-modal="true"
-        :aria-labelledby="exitTitleId" :aria-describedby="exitTextId" @keydown.esc="stay"
+        :aria-labelledby="exitTitleId" :aria-describedby="exitTextId" @keydown.esc="stay" @keydown.tab="trapTab"
       >
         <h2 :id="exitTitleId">Thoát ứng dụng?</h2>
         <p :id="exitTextId">
@@ -113,7 +136,7 @@ async function logout(): Promise<void> {
       </div>
     </div>
 
-    <main class="dx-main">
+    <main ref="mainEl" class="dx-main" tabindex="-1">
       <template v-if="view">
         <slot />
       </template>
