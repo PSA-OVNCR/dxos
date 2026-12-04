@@ -13,11 +13,11 @@ afterEach(() => {
 })
 
 describe('theme', () => {
-  test('mặc định là Hồng khi chưa lưu hoặc giá trị lạ', () => {
-    expect(DEFAULT_THEME).toBe('hong')
-    expect(readTheme()).toBe('hong')
+  test('mặc định là Văn phòng khi chưa lưu hoặc giá trị lạ', () => {
+    expect(DEFAULT_THEME).toBe('xanh')
+    expect(readTheme()).toBe('xanh')
     sessionStorage.setItem(THEME_KEY, 'tim')
-    expect(readTheme()).toBe('hong')
+    expect(readTheme()).toBe('xanh')
   })
 
   test('applyTheme đặt data-theme và chỉ lưu khi được yêu cầu', () => {
@@ -32,18 +32,18 @@ describe('theme', () => {
   test('sessionStorage bị chặn thì vẫn đổi được trong phiên', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked') })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-    expect(readTheme()).toBe('hong')
+    expect(readTheme()).toBe('xanh')
     expect(applyTheme('toi', true)).toBe('toi')
     expect(document.documentElement.dataset.theme).toBe('toi')
   })
 
   test('ThemeSwitcher áp giao diện đã lưu và đổi khi chọn', async () => {
-    sessionStorage.setItem(THEME_KEY, 'xanh')
+    sessionStorage.setItem(THEME_KEY, 'hong')
     const w = mount(ThemeSwitcher)
-    expect(document.documentElement.dataset.theme).toBe('xanh')
+    expect(document.documentElement.dataset.theme).toBe('hong')
     expect(w.find('legend').text()).toBe('Giao diện')
     const radios = w.findAll('input[type=radio]')
-    expect(radios.map((r) => (r.element as HTMLInputElement).value)).toEqual(['hong', 'xanh', 'den', 'toi'])
+    expect(radios.map((r) => (r.element as HTMLInputElement).value)).toEqual(['xanh', 'hong', 'den', 'toi'])
     expect((radios[1]!.element as HTMLInputElement).checked).toBe(true)
     await radios[2]!.setValue(true)
     expect(document.documentElement.dataset.theme).toBe('den')

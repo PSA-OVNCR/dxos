@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 <script setup lang="ts">
 // Danh sách chứng nhận. Cột lấy nhãn từ manifest; không có cột email (dữ liệu cá nhân chỉ ở màn chi tiết).
-import { formatVn, type DxRecord } from 'dxos-sdk-js'
+import { formatVn, type DxRecord, statusTone } from 'dxos-sdk-js'
 import { ProblemMessage } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -61,7 +61,7 @@ onMounted(load)
         <td><RouterLink :to="`/chung-nhan/${encodeURIComponent(r.id)}`">{{ show(r.data.ho_ten) }}</RouterLink></td>
         <td>{{ show(r.data.su_kien) }}</td>
         <td>{{ dateVn(r.data.ngay_cap) }}</td>
-        <td><span class="dx-status">{{ statusLabel(r) }}</span></td>
+        <td><span class="dx-status" :data-tone="statusTone(r)">{{ statusLabel(r) }}</span></td>
         <td>{{ formatVn(r.updated_at) }}</td>
       </tr>
     </tbody>

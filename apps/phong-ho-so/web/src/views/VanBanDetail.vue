@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 // (bản gốc hoặc bản che), xem từng trang bằng Viewer (nút "Xem" chỉ hiện khi Viewer sống), gửi duyệt.
 // Ẩn nút theo chủ sở hữu/trạng thái chỉ là tiện dụng; lõi quyết định và mọi lỗi của lõi hiện bằng ProblemMessage.
 // Không có yêu cầu ghi nào được tự thử lại; lỗi 409/412 thì báo và gợi ý tải lại.
-import { ApiError, hasRole, type AttachmentItem, type DxRecord, type ObjectVariant, type UploadStatus } from 'dxos-sdk-js'
+import { ApiError, hasRole, type AttachmentItem, type DxRecord, type ObjectVariant, type UploadStatus, statusTone } from 'dxos-sdk-js'
 import { LineagePanel, originalLocked, PiiFileStatus, PiiPanel, ProblemMessage, QuarantineStatus, RecordForm, SealPanel, usePoll } from 'dxos-sdk-js/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import ViewerDialog from '../components/ViewerDialog.vue'
@@ -268,7 +268,7 @@ async function onFile(ev: Event): Promise<void> {
   <template v-else-if="record && collection">
     <div class="dx-toolbar">
       <h1>{{ title }}</h1>
-      <span class="dx-status">{{ statusLabel(record) }}</span>
+      <span class="dx-status" :data-tone="statusTone(record)">{{ statusLabel(record) }}</span>
     </div>
 
     <ProblemMessage :error="actionError" />

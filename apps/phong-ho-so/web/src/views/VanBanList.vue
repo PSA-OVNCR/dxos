@@ -3,6 +3,7 @@ SPDX-FileCopyrightText: 2026 PSA_OVNCR
 SPDX-License-Identifier: Apache-2.0
 -->
 <script setup lang="ts">
+import { statusTone } from 'dxos-sdk-js'
 // Danh sách văn bản. Cột lấy nhãn từ manifest; "Văn bản mới" chỉ hiện khi có vai trò chuyên viên (tiện dụng, lõi mới quyết định).
 import type { DxRecord } from 'dxos-sdk-js'
 import { ProblemMessage } from 'dxos-sdk-js/vue'
@@ -65,7 +66,7 @@ onMounted(load)
         <td>{{ text(r, 'so_hieu') }}</td>
         <td>{{ text(r, 'loai_van_ban') }}</td>
         <td><RouterLink :to="`/van-ban/${encodeURIComponent(r.id)}`">{{ text(r, 'trich_yeu') }}</RouterLink></td>
-        <td><span class="dx-status">{{ statusLabel(r) }}</span></td>
+        <td><span class="dx-status" :data-tone="statusTone(r)">{{ statusLabel(r) }}</span></td>
         <td>{{ formatVn(r.updated_at) }}</td>
       </tr>
     </tbody>

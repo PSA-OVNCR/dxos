@@ -2,15 +2,15 @@
 SPDX-FileCopyrightText: 2026 PSA_OVNCR
 SPDX-License-Identifier: Apache-2.0
 */
-/* Trang đối soát tối giản. Tông Hồng xanh như các ứng dụng; tối theo hệ điều hành. CSP style-src 'self': chỉ tệp này, không style nội tuyến. Trạng thái đổi bằng class. */
+/* Trang đối soát tối giản. Tông Văn phòng (xanh trên nền sáng) như các ứng dụng; tối theo hệ điều hành. CSP style-src 'self': chỉ tệp này, không style nội tuyến. Trạng thái đổi bằng class. */
 :root {
-  --bg: #fdf2f8;
+  --bg: #f4f6f9;
   --card: #ffffff;
-  --fg: #27272a;
-  --muted: #52525b;
-  --line: #f3d6e2;
+  --fg: #1f2937;
+  --muted: #5b6472;
+  --line: #dfe4ea;
   --accent: #1d4ed8;
-  --brand: #9d174d;
+  --brand: #0f172a;
   --ok: #0b6b3a;
   --ok-bg: #e0f4e8;
   --warn: #7a4b00;
@@ -18,7 +18,7 @@ SPDX-License-Identifier: Apache-2.0
   --bad: #a31524;
   --bad-bg: #fbe3e6;
   --wait: #1d4ed8;
-  --wait-bg: #eff6ff;
+  --wait-bg: #eef4ff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,7 +29,7 @@ SPDX-License-Identifier: Apache-2.0
     --muted: #a3adc4;
     --line: #2f384c;
     --accent: #8fb0ff;
-    --brand: #f9a8d4;
+    --brand: #e8ecf5;
     --ok: #7fe0a9;
     --ok-bg: #12301f;
     --warn: #f3c776;

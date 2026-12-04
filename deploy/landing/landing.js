@@ -10,21 +10,21 @@
 (function () {
   var SEAL_ID = /^[A-Z2-7]{26}$/;
 
-  // ---- Giao diện màu: Hồng xanh (mặc định), Xanh, Trắng đen, Tối ----
+  // ---- Giao diện màu: Văn phòng (mặc định), Hồng, Trắng đen, Tối ----
   // Cùng khóa sessionStorage với các ứng dụng (sdk/js/src/vue/theme.ts) nên lựa chọn dùng chung trên cùng origin.
   var THEME_KEY = "dxos-theme";
-  var THEMES = ["hong", "xanh", "den", "toi"];
+  var THEMES = ["xanh", "hong", "den", "toi"];
 
   function readTheme() {
     try {
       var v = window.sessionStorage.getItem(THEME_KEY);
       if (THEMES.indexOf(v) >= 0) return v;
     } catch (e) { /* sessionStorage bị chặn: dùng mặc định */ }
-    return "hong";
+    return "xanh";
   }
 
   function applyTheme(id, remember) {
-    if (THEMES.indexOf(id) < 0) id = "hong";
+    if (THEMES.indexOf(id) < 0) id = "xanh";
     document.documentElement.setAttribute("data-theme", id);
     if (remember) {
       try { window.sessionStorage.setItem(THEME_KEY, id); } catch (e) { /* chỉ đổi trong phiên */ }

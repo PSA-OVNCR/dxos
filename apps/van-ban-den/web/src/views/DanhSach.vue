@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 <script setup lang="ts">
 // Danh sách văn bản đến, sinh cột từ manifest (không chép tay trường; trường dữ liệu cá nhân không lên danh sách).
 // Hồ sơ do trợ lý AI tạo còn đề xuất chưa được người xác nhận thì gắn nhãn "Đề xuất của trợ lý AI".
-import { formatVn, formatVnDate, type DxRecord } from 'dxos-sdk-js'
+import { formatVn, formatVnDate, type DxRecord, statusTone } from 'dxos-sdk-js'
 import { ProblemMessage, useSession } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -54,7 +54,7 @@ onMounted(async () => {
           <template v-else>{{ cell(f.type, r.data[name]) }}</template>
         </td>
         <td>
-          <span class="dx-status">{{ status(r) }}</span>
+          <span class="dx-status" :data-tone="statusTone(r)">{{ status(r) }}</span>
           <span v-if="fromAi(r)" class="dx-status dx-ai">Đề xuất của trợ lý AI</span>
         </td>
         <td>{{ formatVn(r.updated_at) }}</td>

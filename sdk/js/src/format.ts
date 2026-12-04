@@ -32,6 +32,18 @@ export function sealLabel(state: string): string {
   }
 }
 
+/**
+ * Sắc thái của trạng thái bản ghi cho nhãn `.dx-status[data-tone]`: `ok` đã niêm phong, `bad` đã thu hồi, bị trả lại
+ * hoặc dừng, `wait` đang trong quy trình hay chờ niêm phong, `draft` còn lại. Chỉ là màu phụ trợ: nhãn luôn có chữ.
+ */
+export function statusTone(r: { seal_state: string; wf_state: string | null }): 'draft' | 'wait' | 'ok' | 'bad' {
+  if (r.seal_state === 'SEALED') return 'ok'
+  if (r.seal_state === 'REVOKED') return 'bad'
+  if (r.seal_state === 'SEAL_PENDING' || r.wf_state === 'running') return 'wait'
+  if (r.wf_state && r.wf_state.startsWith('ended:') && r.wf_state !== 'ended:approved') return 'bad'
+  return 'draft'
+}
+
 /** Người dùng có ít nhất một vai trò trong danh sách (chỉ để ẩn/hiện nút, lõi mới quyết định). */
 export function hasRole(mine: readonly string[], allowed: readonly string[] | undefined): boolean {
   return !!allowed && allowed.some((r) => mine.includes(r))

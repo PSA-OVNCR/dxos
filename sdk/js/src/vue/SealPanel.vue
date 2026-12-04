@@ -105,7 +105,7 @@ async function confirmRevoke(): Promise<void> {
     <ProblemMessage :error="sealError" />
     <div v-if="sealError" class="dx-actions"><button type="button" class="dx-secondary" @click="loadSeal()">Tải lại</button></div>
     <template v-if="seal">
-      <p>Trạng thái: <span class="dx-status">{{ sealLabel(seal.seal_state) }}</span></p>
+      <p>Trạng thái: <span class="dx-status" :data-tone="seal.seal_state === 'SEALED' ? 'ok' : seal.seal_state === 'REVOKED' ? 'bad' : 'wait'">{{ sealLabel(seal.seal_state) }}</span></p>
       <p v-if="seal.seal_state === 'SEAL_PENDING'" class="dx-meta">Văn bản đang được niêm phong, hãy tải lại sau ít phút.</p>
       <dl class="dx-fields">
         <dt>Mã niêm phong</dt>

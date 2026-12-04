@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 <script setup lang="ts">
 // Danh sách phiếu và biểu mẫu tạo phiếu. Cả hai sinh từ manifest (`view`): không chép tay trường hay nhãn nào,
 // và cột dữ liệu cá nhân (pii) không bao giờ lên danh sách.
-import { formatVn, formatVnDate, sealLabel, type DxRecord } from 'dxos-sdk-js'
+import { formatVn, formatVnDate, sealLabel, type DxRecord, statusTone } from 'dxos-sdk-js'
 import { ProblemMessage, RecordForm, SealPanel, useSession } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
 import { APP, COL } from '../session'
@@ -60,7 +60,7 @@ onMounted(() => act())
     <tbody>
       <tr v-for="r in rows" :key="r.id">
         <td v-for="[name, f] in columns" :key="name">{{ cell(f.type, r.data[name]) }}</td>
-        <td><span class="dx-status">{{ status(r) }}</span></td>
+        <td><span class="dx-status" :data-tone="statusTone(r)">{{ status(r) }}</span></td>
         <td>{{ formatVn(r.updated_at) }}</td>
         <td>
           <button v-if="!r.wf_state && r.seal_state === 'NONE'" type="button" @click="act(() => client.start(APP, COL, r.id))">Gửi duyệt</button>

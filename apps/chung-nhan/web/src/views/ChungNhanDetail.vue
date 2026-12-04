@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 // Chi tiết chứng nhận: trường theo nhãn manifest, gửi duyệt, niêm phong (QR, đối soát, thu hồi) và dữ liệu cá nhân (xóa email).
 // Ẩn/hiện nút theo chủ sở hữu, trạng thái và vai trò chỉ là tiện dụng; lõi quyết định và mọi lỗi của lõi hiện bằng ProblemMessage.
 // Không có yêu cầu ghi nào được tự thử lại; lỗi 409/412 thì báo và gợi ý tải lại.
-import { ApiError, formatVn, type DxRecord } from 'dxos-sdk-js'
+import { ApiError, formatVn, type DxRecord, statusTone } from 'dxos-sdk-js'
 import { LineagePanel, PiiPanel, ProblemMessage, SealPanel } from 'dxos-sdk-js/vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -102,7 +102,7 @@ async function submitForApproval(): Promise<void> {
   <template v-else-if="record && collection">
     <div class="dx-toolbar">
       <h1>{{ title }}</h1>
-      <span class="dx-status">{{ statusLabel(record) }}</span>
+      <span class="dx-status" :data-tone="statusTone(record)">{{ statusLabel(record) }}</span>
     </div>
 
     <ProblemMessage :error="actionError" />
