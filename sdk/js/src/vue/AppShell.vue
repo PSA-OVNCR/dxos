@@ -90,7 +90,9 @@ async function logout(): Promise<void> {
     <button type="button" class="dx-skip" @click="skipToMain">Bỏ qua tới nội dung</button>
     <header class="dx-header">
       <div class="dx-header-top">
-        <component :is="home ? 'a' : 'p'" class="dx-brand" :href="home ?? undefined" :title="home ? 'Về trang chủ (vẫn giữ đăng nhập)' : undefined">
+        <!-- Logo đưa về màn hình đầu của CHÍNH ứng dụng này ("#/", mọi ứng dụng dùng hash router). Rời ứng dụng chỉ qua nút
+             "Thoát ứng dụng", nơi có hộp hỏi lại. -->
+        <a class="dx-brand" href="#/" title="Về màn hình đầu của ứng dụng">
           <svg class="dx-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
             <rect class="dx-logo-bg" width="48" height="48" rx="11" />
             <circle class="dx-logo-ring" cx="24" cy="24" r="13.5" />
@@ -100,7 +102,7 @@ async function logout(): Promise<void> {
             <span class="dx-brand-org">DX-OS Trust Core</span>
             <span class="dx-brand-name">{{ view?.app.name ?? fallbackName }}</span>
           </span>
-        </component>
+        </a>
         <ThemeSwitcher />
         <div class="dx-who">
           <span class="dx-avatar" aria-hidden="true">{{ initial }}</span>
