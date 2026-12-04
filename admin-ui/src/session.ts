@@ -16,7 +16,7 @@ export const ADMIN_ROLE = 'dxos-admin'
 export const LOGIN_MARKER = 'dxos:admin-ui:login-attempt'
 
 export const ADMIN_VIEW: ManifestView = {
-  app: { id: APP, version: '0.9.0', name: 'Quản trị DX-OS' },
+  app: { id: APP, version: '1.0.0', name: 'Quản trị DX-OS' },
   roles: [ADMIN_ROLE],
   collections: {},
   workflow: null,

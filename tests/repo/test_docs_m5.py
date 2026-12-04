@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 PSA_OVNCR
 # SPDX-License-Identifier: Apache-2.0
 """Tài liệu M5 (Plan 04 Task 16, bước 1 đến 3): kịch bản demo 15 phút, hồ sơ nộp bài, hướng dẫn dựng trên
-máy Ubuntu 24.04 sạch, checklist AT-26 làm mới, việc V45 đến V50 và ruling R30, R31. Phiên bản vẫn 0.9.0
-(ruling R30: đóng băng 1.0.0 làm ở M5, thủ tục nằm trong ``docs/nop-bai.md``)."""
+máy Ubuntu 24.04 sạch, checklist AT-26 làm mới, việc V45 đến V50 và ruling R30, R31; rồi bản đóng băng 1.0.0
+(bước 4, hoãn tới M5 theo R30; thủ tục nằm trong ``docs/nop-bai.md`` mục 5)."""
 
 import re
 from pathlib import Path
@@ -167,7 +167,7 @@ def test_submission_checklist_has_the_tag_before_email_line_and_pof_items():
     assert check.count("- [ ] ") >= 12
 
 
-def test_submission_doc_gives_the_exact_1_0_0_procedure_and_does_not_do_it_now():
+def test_submission_doc_gives_the_exact_1_0_0_procedure():
     text = _doc(NOP_BAI)
     proc = _section(text, "## 5. Thủ tục đóng băng 1.0.0")
     for token in ("libs/dxos-proof/pyproject.toml", "viewer/pyproject.toml", "__version__", "make openapi",
@@ -176,9 +176,59 @@ def test_submission_doc_gives_the_exact_1_0_0_procedure_and_does_not_do_it_now()
                   "git push origin v1.0.0", "chore(release): 1.0.0", "gh run list", "04/12", "R30"):
         assert token in proc, token
     assert "package-lock.json" in proc and "admin-ui/package.json" in proc
-    # chưa đóng băng: phiên bản hiện tại vẫn 0.9.0
-    assert 'version = "0.9.0"' in _doc("core/pyproject.toml").splitlines()
-    assert "## [1.0.0]" not in _doc("CHANGELOG.md")
+
+
+# ---------------------------------------------------------------- bản đóng băng 1.0.0
+def _changelog_100() -> str:
+    text = _doc("CHANGELOG.md")
+    start = re.search(r"^## \[1\.0\.0\] - \d{4}-\d{2}-\d{2}$", text, re.M).start()
+    return text[start: text.index("\n## [0.9.0] - ", start)]
+
+
+def test_changelog_100_gathers_everything_since_090():
+    text = _doc("CHANGELOG.md")
+    sec = _changelog_100()
+    for h in ("### Added", "### Changed", "### Fixed", "### Nâng cấp từ 0.9.0", "### Known limitations"):
+        assert h in sec, h
+    # việc đã làm sau 0.9.0 và bộ đóng băng M5 (nop-bai.md mục 5, bước 4)
+    for token in ("đóng băng", "lineage", "OCR", "F9", "F10", "Ứng dụng C", "dxos-tro-ly", "dxos-process/1",
+                  "dxos-issuer/1", "ops/doctor.sh", "ops/demo_preflight.sh", "docs/demo/kich-ban.md",
+                  "docs/nop-bai.md", "Máy Ubuntu 24.04 sạch", "docs/at26-checklist.md", "localizationTexts"):
+        assert token in sec, token
+    unreleased = text[text.index("## [Unreleased]"): text.index("\n## [1.0.0] - ")]
+    assert "dxos-tro-ly" not in unreleased and "localizationTexts" not in unreleased
+
+
+def test_changelog_100_names_the_migrations_an_upgrade_applies():
+    note = _changelog_100().split("### Nâng cấp từ 0.9.0", 1)[1].split("### Known limitations", 1)[0]
+    for path in sorted((ROOT / "core/migrations").glob("01*.sql")):
+        assert f"`{path.name}`" in note, path.name
+    for token in ("ops/backup.sh", "ops/keycloak_upgrade.py", "quay lui"):
+        assert token in note, token
+
+
+def test_changelog_100_lists_what_was_never_run_for_real():
+    limits = _changelog_100().split("### Known limitations", 1)[1]
+    for v in ("V19", "V29", "V34", "V38", "V40", "V41", "V42", "V43", "V44", "V45", "V46"):
+        assert v in limits, v
+    low = _changelog_100().lower()
+    for phrase in FORBIDDEN_VI + FORBIDDEN_EN:
+        assert phrase.lower() not in low, phrase
+
+
+@pytest.mark.parametrize(("rel", "now", "before"), [
+    ("README.md", "## Trạng thái v1.0.0", "## Trạng thái v0.9.0"),
+    ("README_EN.md", "- **v1.0.0 (M5)", "- **v0.9.0 (M4)"),
+])
+def test_readme_opens_the_status_with_100(rel, now, before):
+    text = _doc(rel)
+    assert text.index(now) < text.index(before)
+    for v in ("V29", "V40", "V41", "V42", "V43", "V45", "V46"):  # việc chưa chạy thật
+        assert v in text[text.index(now): text.index(before)], v
+
+
+def test_readme_link_to_the_status_section_is_alive():
+    assert "(#trạng-thái-v100)" in _doc("README.md")
 
 
 def test_submission_doc_orders_the_last_days():
@@ -275,7 +325,7 @@ def test_task_16_row_and_milestone_reflect_the_state():
     row = _row("| 16 |")
     assert "Chưa làm" not in row and "R30" in row and "test_docs_m5.py" in row
     m5 = next(ln for ln in _doc(PROGRESS).splitlines() if ln.startswith("| M5 |"))
-    assert "Chưa bắt đầu" not in m5 and "chưa đóng băng" in m5.lower()
+    assert "Chưa bắt đầu" not in m5 and "chưa đóng băng" not in m5.lower() and "05/12" in m5
 
 
 def test_rulings_r30_r31_are_in_14_6_with_cost_if_wrong():

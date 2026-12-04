@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 # viewer/: Secure Viewer (Tầng 2 [P], SHOULD)
 
-Gói `dxos-viewer` 0.9.0 (S2, Plan 04 Task 7; S10.2). Dịch vụ **không trạng thái, chỉ trong RAM**: lấy tệp PDF từ API
+Gói `dxos-viewer` 1.0.0 (S2, Plan 04 Task 7; S10.2). Dịch vụ **không trạng thái, chỉ trong RAM**: lấy tệp PDF từ API
 của Trust Core, vẽ **một trang** thành ảnh PNG, đóng watermark rồi trả ảnh. Task 8 đã đấu nối vào compose
 p16 (service `viewer`, profile `viewer`, chỉ hồ sơ p16), APISIX `/view/*` và App A (nút "Xem" chỉ hiện khi `healthz` trả 200).
 

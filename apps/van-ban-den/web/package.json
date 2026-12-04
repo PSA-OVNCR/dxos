@@ -1,6 +1,6 @@
 {
   "name": "dxos-app-van-ban-den",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Ứng dụng C \"Tiếp nhận văn bản đến\": văn thư sửa hồ sơ nháp do trợ lý AI tạo rồi trình, lãnh đạo cho ý kiến chỉ đạo. SPA Vue 3, chỉ gọi API của lõi.",
@@ -11,7 +11,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "dxos-sdk-js": "0.9.0",
+    "dxos-sdk-js": "1.0.0",
     "vue": "3.5.43",
     "vue-router": "4.6.4"
   },

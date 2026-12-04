@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dxos-viewer"
-version = "0.9.0"
+version = "1.0.0"
 description = "DX-OS Secure Viewer: stateless, RAM-only PDF page renderer with a deterrent watermark"
 license = "Apache-2.0"
 requires-python = ">=3.12"

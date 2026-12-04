@@ -4,20 +4,26 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+Mốc M5, bản nộp bài: đóng băng mã, chỉ sửa lỗi sau bản này. Gồm mọi thay đổi từ 0.9.0: ứng dụng C và trợ lý AI bị lõi giới hạn,
+nhận dạng chữ cho bản scan, dòng đời bản ghi và chứng nhận quy trình, công bố khóa trên tên miền, trang chủ và giao diện mới, bộ kiểm
+máy và bộ demo. `v0.9.0` không được gắn tag, nên đây cũng là bản phát hành đầu tiên có các phần ở mục [0.9.0]. Việc nào chưa chạy
+thật ghi ở "Known limitations".
+
 ### Added
 - **Dòng đời (phả hệ) của bản ghi dựng từ sổ cái**: `GET /api/v1/apps/{app}/collections/{col}/records/{rid}/lineage` trả các lá
   sổ cái của bản ghi, của tệp đính kèm và của niêm phong theo thứ tự, kèm mức bằng chứng (`signed`: đã nằm trong đầu cây đã ký;
   `anchored`: đã nằm trong đầu cây đã neo). Quyền như đọc bản ghi; không trả `policy.denied`, `object.read`, băm thân lá hay băm lá.
   SDK có `client.lineage()` và thành phần `LineagePanel`; App A và App B hiện khối "Dòng đời của bản ghi". Không thêm bảng, không
   thêm migration, không thêm phụ thuộc. Tài liệu: `docs/pha-he.md`. Đã chạy integration test trên PostgreSQL và Flowable thật
-  (25/11/2026); **chưa chạy trên trình duyệt thật với stack đầy đủ**.
+  (25/11/2026) và trên trình duyệt thật với stack dev-lite đầy đủ (30/11/2026, `docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`).
 - **OCR cho PDF scan** (`docs/ocr.md`): trang không có lớp chữ được dựng thành ảnh và nhận dạng bằng Tesseract (chương trình
   độc lập trong image `trust-core`, Apache-2.0, dữ liệu `vie` và `eng`) trước khi dò dữ liệu cá nhân; hộp nhận dạng đổi sang toạ độ
   của bộ dò nên bản che và khóa bản gốc dùng lại nguyên vẹn. Bật bằng `DXOS_OCR_LANGS` (compose mặc định `vie+eng`); khi bật, bước
   kiểm PDF nhận tệp không có lớp chữ. OCR lỗi hoặc quá `DXOS_OCR_MAX_PAGES` trang thì lần dò là `FAILED` (bản gốc khóa, cần người
   rà). `pii_scans.detector` là `dxos-pii/1+ocr` và danh sách tệp có `"ocr": true` khi có dùng OCR; giao diện ghi "Bản scan".
-  Đã chạy Tesseract thật trên tệp mẫu (cả ba loại số, kể cả trang xoay) và integration test với Tesseract giả; **chưa chạy trên
-  stack đầy đủ**.
+  Đã chạy Tesseract thật trên tệp mẫu (cả ba loại số, kể cả trang xoay), integration test với Tesseract giả, và cả luồng ứng dụng C
+  với bản scan mẫu trên stack dev-lite đầy đủ (30/11/2026); chưa đo trên bản scan thật nhiều trang.
 - **Tác tử AI bị lõi quản lý** (`docs/tac-tu-ai.md`): vai trò realm `dxos-agent` đánh dấu tác tử (không bao giờ là quản trị);
   chính sách sàn **F9** (`pdp.refuse_agent`) trả 403 `agent-forbidden` và ghi `policy.denied` lý do `agent_floor` khi tác tử
   trình, duyệt, rà dữ liệu cá nhân, thu hồi hay xóa dữ liệu cá nhân, bất kể manifest; `reveal_pii` luôn từ chối tác tử. Migration
@@ -28,6 +34,16 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
   tạo hồ sơ nháp, tải văn bản, đọc chữ đã che, nhờ mô hình cục bộ qua Ollama (mặc định `gemma4:e4b`, Apache-2.0) đề xuất cơ quan
   ban hành, số ký hiệu, ngày, trích yếu; `thu-vuot-quyen` trình diễn lõi từ chối tác tử. Giao diện web `/apps/van-ban-den/`: nhãn
   "Đề xuất của trợ lý AI", văn thư phải lưu xác nhận mới trình được, hộp việc của lãnh đạo.
+- **Ứng dụng C 1.1.0** (nâng cấp chỉ cộng thêm từ 1.0.0): văn thư dán liên kết đối soát của nơi gửi và ứng dụng kiểm tệp nhận được có
+  đúng là tệp đã niêm phong; đơn vị nhận và hạn giải quyết (guard `field_required:don_vi_nhan`); "Sổ đăng ký văn bản đến" in được. Đã
+  chạy trên bản demo công khai (28/11/2026, `docs/progress/2026-11-28-app-c-1-1-va-do-tro-ly.md`).
+- **Đo trợ lý AI** (`ops/eval_tro_ly.py`): 12 công văn scan hư cấu để sửa và 10 công văn giữ lại chỉ để đo; kết quả và giới hạn ở
+  `docs/tac-tu-ai.md`, mục "Đo chất lượng".
+- **Trang chủ công khai `/`** (`deploy/landing`, tĩnh, CSP riêng): ô tra cứu mã niêm phong, lối vào từng ứng dụng kèm vai trò, số liệu
+  sổ cái đọc từ `/verify/v1/sth/latest`. Host quản trị vẫn trả 404 cho `/`.
+- **Bộ kiểm máy và bộ demo (M5)**: `ops/doctor.sh` (kiểm máy trước khi dựng, chỉ đọc), `ops/demo_preflight.sh` (kiểm trước buổi demo),
+  `docs/demo/kich-ban.md` (kịch bản 15 phút), `docs/nop-bai.md` (hồ sơ nộp bài), `BUILD.md` mục "Máy Ubuntu 24.04 sạch, từng lệnh" và
+  `docs/at26-checklist.md` làm mới.
 - README viết lại theo thứ tự vấn đề, ảnh chụp, điểm khác biệt, đối chiếu với đề, tự dựng; phần trạng thái từng mốc chuyển xuống cuối.
 - `docs/cach-lam-va-ai.md` (cách dự án được làm ra, phần dùng trợ lý AI) và `docs/viec-can-lam.md` (danh sách việc mở, để chuyển thành Issues).
 - **Chứng nhận quy trình trong gói bằng chứng** (`docs/pha-he.md`): mục `process` (`dxos-process/1`) mang các bước của bản ghi trước
@@ -49,6 +65,10 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 - Dòng đời bản ghi không còn hiện lần dò dữ liệu cá nhân của một tệp giống hệt đã tải lên ở hồ sơ khác trước đó (kết quả dò dùng
   chung theo SHA-256); trước đây dòng đó lộ việc tệp đã qua hệ thống và có thể đứng trước "Tạo bản ghi".
 - SDK: `pdfFileName` và `saveBlob` (đặt tên và lưu tệp tải về) chuyển từ App A vào `dxos-sdk-js` để App C dùng chung.
+- **Giao diện**: mặc định là "Văn phòng" (nền sáng, một màu xanh cho thao tác) ở mọi ứng dụng, trang chủ và hai cổng đối soát; nút
+  "Giao diện" đổi sang Hồng, Trắng đen hoặc Tối. Nhãn trạng thái có màu theo nghĩa và luôn kèm chữ. Nút "Đăng xuất" thành "Thoát ứng
+  dụng", hỏi lại trước khi thoát và có lựa chọn về trang chủ mà vẫn đăng nhập.
+- Phiên bản mọi gói lên `1.0.0`: 5 gói Python, `package.json` gốc và mọi workspace, `package-lock.json`, `docs/api/openapi.json`.
 
 ### Fixed
 - **Tên bước trong hộp việc** không còn trống: `GET /api/v1/apps/{app}/tasks` trả `name` từ BPMN gốc của phiên bản bản ghi đã ghim
@@ -63,6 +83,40 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 - Trang đăng nhập hiện bằng tiếng Việt: Keycloak 26.3 không kèm bản dịch nên realm khai `localizationTexts`, và SDK gửi
   `ui_locales=vi` để không theo ngôn ngữ của trình duyệt. Stack có từ trước chạy `python ops/keycloak_upgrade.py` để nhận bản dịch
   (chỉ thêm câu còn thiếu). Đã đối chiếu với mã nguồn Keycloak 26.3.5; **chưa chạy trên Keycloak thật**.
+- Thêm khóa ký vào `deploy/allowed_signers` theo `docs/runbook-deploy.md` mục 2.2 không còn làm CI đỏ: test trước đây đòi tệp chỉ có
+  chú thích, nay nhận cả khóa công khai đúng dạng `namespaces="git"`.
+- SeaweedFS không còn cấp trước 1 GiB đĩa cho mỗi volume (`-master.volumePreallocate=false`): stack mới gần như chưa có dữ liệu từng
+  chiếm khoảng 29 GB.
+- App C: cột danh sách và ô nhập theo đúng thứ tự trong manifest.
+- Tiếp cận (WCAG 2.1 AA): nút "Bỏ qua tới nội dung", hộp "Thoát ứng dụng" giữ tiêu điểm bàn phím, vùng bấm cao ít nhất 24px. Logo đưa về
+  màn hình đầu của ứng dụng thay vì rời ứng dụng.
+
+### Nâng cấp từ 0.9.0
+Từ 0.3.0 thì làm thêm các bước ở "Nâng cấp từ 0.3.0" của mục [0.9.0].
+1. **Sao lưu trước** (`ops/backup.sh`, `docs/runbook-backup.md`). `trust-core-api` tự áp migration `010_agent_actors.sql` và
+   `011_agent_drafts.sql` khi khởi động; sau đó bản 0.9.0 từ chối CSDL này, nên đường quay lui là khôi phục bản sao lưu.
+2. Dựng lại image `trust-core` (thêm Tesseract) và các SPA. Tạo lại container Caddy để nhận trang chủ và container SeaweedFS để nhận cờ
+   mới; dữ liệu giữ nguyên.
+3. Chạy `python ops/keycloak_upgrade.py` (dev-lite thêm `--profile dev-lite`) để trang đăng nhập có bản dịch tiếng Việt.
+4. Biến môi trường mới đều tùy chọn: `DXOS_OCR_LANGS` (mặc định `vie+eng`, để rỗng là tắt), `DXOS_ORG_DOMAIN`, `DXOS_ISSUER_ORIGIN`.
+5. Ứng dụng C và trợ lý AI là phần cài thêm: `docs/tac-tu-ai.md`, mục "Cài đặt". App A và App B giữ phiên bản 1.1.0, không phải cài lại.
+
+### Known limitations
+Đã chạy thật tới 30/11/2026 trên stack dev-lite ở một máy Ubuntu 24.04 sạch: dựng từ mã nguồn, E2E M1/M2 14/14, `make netcheck` 31/31,
+bộ Playwright của App A (gồm dò dữ liệu cá nhân, V39), App B, App C và cổng đối soát (`docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`).
+**Chưa có lần chạy thật nào được ghi lại** cho các việc sau; chi tiết ở `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.3:
+- **Hồ sơ p16 và ClamAV thật trên máy chủ**: các lần chạy trên đều dùng trình quét giả của dev-lite.
+- **V29, V42**: `ops/deploy.sh` trên VPS với tag ký, kể cả tự quay lui. **V19**: package GHCR `trust-core` và `viewer` phải công khai thì
+  máy chủ mới kéo được image mà không cần đăng nhập.
+- **V34**: cổng đối soát trên bản demo chưa đối chiếu với repo neo công khai.
+- **V38**: GitHub Pages cho `docs/` và chủ đề của kho chưa bật.
+- **V40**: Viewer trong container (chỉ ở p16). **V41**: trang quản trị `/ui/` với Keycloak thật, kể cả màn hình "Tác tử AI".
+- **V43**: diễn tập sao lưu và khôi phục AT-21. **V44**: `make demo-seed`.
+- **V45, V46**: người ngoài đội dựng trên máy sạch (AT-23) và viết ứng dụng mới trong 30 phút (AT-26). Lần dựng sạch ở trên do đội tự làm.
+- Bản dịch tiếng Việt của trang đăng nhập trên Keycloak thật; mục "Quy trình đã qua" của cổng đối soát với stack đầy đủ (mới kiểm bằng
+  Chromium thật và API giả); tệp công bố khóa trên một tên miền thật.
+- Trợ lý AI mới đo trên văn bản hư cấu; con người vẫn phải lưu xác nhận từng hồ sơ.
+- Giới hạn của bộ dò dữ liệu cá nhân, Viewer và sao lưu ghi ở mục [0.9.0] vẫn đúng, trừ việc không OCR (nay đã có).
 
 ## [0.9.0] - 2026-10-23
 Mốc M4: các việc SHOULD S1 (phát hiện PII và bản che), S2 (Viewer có watermark), S3 (trang quản trị web), S4 (tag ký, tự quay

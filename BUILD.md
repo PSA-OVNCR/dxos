@@ -320,7 +320,7 @@ Build wheel: `python -m pip install build && python -m build --wheel --outdir di
 Test (không cần dịch vụ, dùng respx): `python -m pytest cli -q`. Cách dùng: `cli/README.md`.
 
 ## Phát hành
-Chỉ trưởng nhóm gắn tag (hành động công khai). Trước khi gắn tag `vX.Y.Z` (thứ tự: `v0.2.0`, `v0.3.0`, rồi `v0.9.0`):
+Chỉ trưởng nhóm gắn tag (hành động công khai). Trước khi gắn tag `vX.Y.Z` (đã có `v0.1.0` đến `v0.3.0`; `0.9.0` không gắn tag riêng, bản kế tiếp là `v1.0.0`):
 1. Đổi phiên bản trong `libs/dxos-proof/pyproject.toml`, `core/pyproject.toml`, `witness/pyproject.toml`,
    `cli/pyproject.toml`, `viewer/pyproject.toml` và `__version__` của `core/src/dxos_core/__init__.py`,
    `witness/src/dxos_witness/__init__.py`, `cli/src/dxos_cli/__init__.py`, `viewer/src/dxos_viewer/__init__.py`; chạy

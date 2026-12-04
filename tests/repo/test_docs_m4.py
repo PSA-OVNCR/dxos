@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 PSA_OVNCR
 # SPDX-License-Identifier: Apache-2.0
-"""Tài liệu và phát hành M4 (Plan 04 Task 15): mọi phiên bản bằng 0.9.0, CHANGELOG có mục [0.9.0] đã ghi
+"""Tài liệu và phát hành M4 (Plan 04 Task 15): mọi gói cùng một phiên bản, CHANGELOG có mục [0.9.0] đã ghi
 ngày, README nêu S1..S4 kèm việc V chưa chạy, không câu cấm nào của spec 25.1, AT-21 trỏ test thật, mục 14
 của bản tổng kết tiến độ đủ bảng task, V37..V44 và các ruling R1..R29, workflow ``release`` đưa Viewer (image
 và wheel) vào Release cùng cách với ``trust-core`` (ruling R28)."""
@@ -15,7 +15,8 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "0.9.0"
+VERSION = "1.0.0"          # phiên bản hiện tại của mọi gói
+M4 = "0.9.0"               # mục CHANGELOG của mốc M4
 PROGRESS = "docs/progress/2026-10-21-tong-ket-tien-do.md"
 LEDGER = ROOT / ".superpowers/sdd/2026-10-22-dxos-04-should-release/progress.md"
 
@@ -45,7 +46,7 @@ def _doc(rel: str) -> str:
 
 def _changelog_090() -> str:
     text = _doc("CHANGELOG.md")
-    i = text.index(f"\n## [{VERSION}] - ")
+    i = text.index(f"\n## [{M4}] - ")
     return text[i: text.index("\n## [0.3.0] - ", i)]
 
 
@@ -91,6 +92,13 @@ def test_openapi_json_version():
     assert json.loads(_doc("docs/api/openapi.json"))["info"]["version"] == VERSION
 
 
+def test_versions_written_by_hand_outside_the_package_files():
+    """Chỗ ghi cứng phiên bản mà ``ops/release_check.py`` không đọc."""
+    assert f'FastAPI(title="DX-OS Viewer", version="{VERSION}"' in _doc("viewer/src/dxos_viewer/app.py")
+    assert f"Gói `dxos-viewer` {VERSION} " in _doc("viewer/README.md")
+    assert f"app: {{ id: APP, version: '{VERSION}'" in _doc("admin-ui/src/session.ts")
+
+
 def test_release_check_covers_the_viewer():
     sys.path.insert(0, str(ROOT / "ops"))
     try:
@@ -109,23 +117,21 @@ def test_make_release_check_text_names_the_viewer():
 # ---------------------------------------------------------------- CHANGELOG
 def test_changelog_090_is_dated_above_030():
     text = _doc("CHANGELOG.md")
-    i090 = text.index(f"\n## [{VERSION}] - 2026-10-23\n")
+    i090 = text.index(f"\n## [{M4}] - 2026-10-23\n")
     i030 = text.index("\n## [0.3.0] - ")
     assert text.index("## [Unreleased]") < i090 < i030
     sec = _changelog_090()
     for h in ("### Added", "### Changed", "### Fixed", "### Security", "### Known limitations"):
         assert h in sec, h
     assert "Chưa phát hành" not in sec
-    # Lúc phát hành 0.9.0, [Unreleased] rỗng. Việc làm sau 0.9.0 (từ 25/11/2026) lại ghi vào [Unreleased]
-    # theo Keep a Changelog, nên không còn kiểm mục đó rỗng; thủ tục đóng băng 1.0.0 (docs/nop-bai.md mục 5)
-    # chuyển nó vào [1.0.0].
+    # Việc làm sau 0.9.0 nằm ở [1.0.0] (test_docs_m5.py); sửa lỗi sau đó lại ghi vào [Unreleased].
 
 
 def test_changelog_section_tool_reads_090():
-    out = subprocess.run([sys.executable, str(ROOT / "ops/changelog_section.py"), VERSION],
+    out = subprocess.run([sys.executable, str(ROOT / "ops/changelog_section.py"), M4],
                          capture_output=True, text=True, check=False)
     assert out.returncode == 0
-    assert out.stdout.startswith(f"## [{VERSION}]")
+    assert out.stdout.startswith(f"## [{M4}]")
 
 
 def test_changelog_090_gathers_s1_to_s4_and_pof():

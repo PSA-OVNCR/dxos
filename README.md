@@ -9,7 +9,7 @@ bỏ qua được kiểm dịch tệp, phân quyền hay quy tắc bốn mắt. 
 Dự án dự thi **Olympic Tin học Sinh viên Việt Nam – Phần mềm nguồn mở 2026**, chủ đề *DX-OS Open-Core*. Giấy phép Apache-2.0.
 
 > English version: [README_EN.md](README_EN.md) · Kiến trúc: [ARCHITECTURE.md](ARCHITECTURE.md) · Dựng từ nguồn: [BUILD.md](BUILD.md) ·
-> Trạng thái từng phần (đã chạy thật hay chưa): [cuối trang](#trạng-thái-v090)
+> Trạng thái từng phần (đã chạy thật hay chưa): [cuối trang](#trạng-thái-v100)
 
 ## Vấn đề
 
@@ -188,11 +188,25 @@ phần mềm của **The FreeType Project** (www.freetype.org) và phần mềm 
 
 ---
 
+## Trạng thái v1.0.0
+**Mã đóng băng ngày 05/12/2026 để nộp bài (mốc M5); sau bản này chỉ sửa lỗi.** Bản nộp là tag ký `v1.0.0`. So với 0.9.0 có thêm: ứng dụng C
+"Tiếp nhận văn bản đến" và trợ lý AI bị lõi giới hạn (F9, F10), nhận dạng chữ cho bản scan, dòng đời bản ghi và chứng nhận quy trình
+trong gói bằng chứng, công bố khóa trên tên miền, trang chủ và giao diện mới. Danh sách đầy đủ và cách nâng cấp: [CHANGELOG.md](CHANGELOG.md).
+
+**Đã chạy thật** trên stack dev-lite, máy Ubuntu 24.04 sạch, 29 và 30/11/2026 ([biên bản](docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md)):
+dựng từ mã nguồn, E2E M1/M2 14/14, `make netcheck` 31/31, bộ trình duyệt thật cho App A (gồm dò dữ liệu cá nhân, V39), App B, App C và
+cổng đối soát. Ứng dụng C cũng đã chạy trên [bản demo công khai](https://dxos.v1.ovncr.vn/) ngày 28/11
+([biên bản](docs/progress/2026-11-28-app-c-1-1-va-do-tro-ly.md)).
+
+**Chưa có lần chạy thật nào được ghi lại**: triển khai lên VPS bằng `ops/deploy.sh` và tag ký (V29, V42), Viewer trong container (V40), trang quản
+trị với Keycloak thật (V41), diễn tập khôi phục (V43), `make demo-seed` (V44), người ngoài đội dựng trên máy sạch (V45) và viết ứng dụng
+mới trong 30 phút (V46). Chi tiết: `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.3.
+
 ## Trạng thái v0.9.0
-**Mã đã xong ở cloud; chưa gắn tag** (trưởng nhóm gắn tag ký sau `v0.2.0` và `v0.3.0`). Mốc M4 gồm bốn việc SHOULD, đã qua test
-đơn vị, integration và Vitest/jsdom, **chưa việc nào chạy thật** ngoài cloud:
+Bản này không gắn tag riêng mà phát hành cùng v1.0.0. Mốc M4 gồm bốn việc SHOULD, đã qua test đơn vị, integration và Vitest/jsdom; việc
+chạy thật của từng phần ghi theo mã V:
 - **S1, dò dữ liệu cá nhân trong PDF**: bộ dò CCCD, số điện thoại, số tài khoản trên lớp chữ (heuristic; từ 27/11 có OCR cho bản scan, [docs/ocr.md](docs/ocr.md)), bản che chỉ chứa
-  ảnh, bản gốc chỉ cho người có quyền `reveal_pii`; App A hiện số phát hiện và nút tải bản che. Chạy thật: V39 (Chromium), V44 (dữ liệu demo).
+  ảnh, bản gốc chỉ cho người có quyền `reveal_pii`; App A hiện số phát hiện và nút tải bản che. Chạy thật: V39 (Chromium, đã đạt 30/11), V44 (dữ liệu demo).
 - **S2, Viewer**: dịch vụ xem từng trang PDF thành ảnh có watermark, chỉ RAM, chỉ ở hồ sơ p16. Watermark **chỉ để răn đe**, không ngăn
   được chụp màn hình. Chạy thật trong container: V40.
 - **S3, trang quản trị web** `/ui/` trên host quản trị: sức khỏe, sổ cái, duyệt app bằng hai quản trị viên, tệp bị cách ly. Chạy thật với Keycloak: V41.
