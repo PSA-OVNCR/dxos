@@ -121,11 +121,21 @@ Details (Vietnamese): [docs/evidence/pypdfium2-giay-phep.md](docs/evidence/pypdf
 ---
 
 ## Status
-- **v0.9.0 (M4): code done in the cloud; not tagged yet** (the team lead tags it, signed, after `v0.2.0` and `v0.3.0`). Four SHOULD
-  items, covered by unit, integration and Vitest/jsdom tests; **none of them has been run for real outside the cloud**:
+- **v1.0.0 (M5): code frozen on 5 Dec 2026 for submission; only bug fixes from here on.** The submitted version is the signed tag
+  `v1.0.0`. New since 0.9.0: App C "Incoming documents" and an AI assistant kept within hard limits by the core (F9, F10), OCR for
+  scanned PDFs, record lineage and a process certificate inside the proof bundle, issuer keys published on the organisation's domain,
+  a public home page and a new look. Full list and upgrade notes: [CHANGELOG.md](CHANGELOG.md) (Vietnamese).
+  **Run for real** on the dev-lite stack on a clean Ubuntu 24.04 machine (29 and 30 Nov 2026,
+  `docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`): build from source, M1/M2 end-to-end tests 14/14, `make netcheck` 31/31, and the
+  real-browser suite for App A (including personal-data detection, V39), App B, App C and the verification portal.
+  **No real run on record yet:** deployment to the VPS with `ops/deploy.sh` and a signed tag (V29, V42), the Viewer in a container (V40),
+  the admin page against a real Keycloak (V41), the restore drill (V43), `make demo-seed` (V44), a clean build by someone outside the
+  team (V45) and a new app written in 30 minutes (V46).
+- **v0.9.0 (M4): not tagged on its own; released as part of v1.0.0.** Four SHOULD items, covered by unit, integration and Vitest/jsdom
+  tests; the real runs are tracked by V number:
   - **S1, personal-data detection in PDFs:** a detector for citizen ID numbers, phone numbers and bank account numbers on the
     text layer (heuristic; OCR for scanned pages since 27 Nov, see docs/ocr.md), an image-only redacted copy, and the original file released only to holders of `reveal_pii`;
-    App A shows the number of findings and offers the redacted download. To run for real: V39 (Chromium), V44 (demo data).
+    App A shows the number of findings and offers the redacted download. Real runs: V39 (Chromium, passed 30 Nov), V44 (demo data).
   - **S2, Viewer:** a service that shows a PDF page by page as watermarked images, RAM only, p16 profile only. The watermark is a
     **deterrent only**; it does not prevent screenshots. To run for real in a container: V40.
   - **S3, web admin page** `/ui/` on the admin host: health, ledger, app approval by two administrators, quarantined files. To run

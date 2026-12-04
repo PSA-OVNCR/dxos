@@ -7,9 +7,10 @@ SPDX-License-Identifier: Apache-2.0
 Trang này dành cho trưởng nhóm. Thứ tự các mốc: gắn tag ký `v1.0.0` **trước 04/12** (M5), tập demo, **gửi email sáng 06/12**, hạn nộp
 **17:00 Chủ Nhật 06/12/2026**. Nhãn: **[BB]** bắt buộc theo Đề hay Thể lệ; **[TK]** tham khảo; **[ĐX]** đề xuất của đội.
 
-> **Trạng thái**: soạn ở cloud, **chưa gửi gì và chưa gắn tag nào**. Phiên bản trong mã vẫn là `0.9.0`: việc nâng lên `1.0.0` và đóng
-> băng mã là việc của M5, sau khi các việc chạy thật V37 đến V46 xong và lỗi tìm ra đã được sửa (ruling R30,
-> `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.6). Thủ tục chính xác nằm ở mục 5 ("Thủ tục đóng băng 1.0.0") bên dưới và ở hàng V50.
+> **Trạng thái 05/12/2026**: mã đã nâng lên `1.0.0` và đóng băng (mục 5, bước 1 đến 7). **Còn lại là việc của trưởng nhóm**: khóa ký (V42), gắn
+> tag `v1.0.0` (mục 5, bước 8 đến 10), tích checklist mục 3, gửi email. Đóng băng trễ một ngày so với lịch và khi một số việc chạy thật
+> (V40 đến V46) chưa xong; việc nào chưa chạy được ghi ở `CHANGELOG.md` mục [1.0.0], "Known limitations". Lỗi tìm ra sau tag sửa bằng `1.0.1`
+> (ruling R30, `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.6).
 
 ## 1. Hạn và địa chỉ nhận bài [BB]
 
@@ -104,9 +105,10 @@ tiêu chí kèm cách tự kiểm trong kho. Tích từng ô trên đúng bản 
 
 ## 5. Thủ tục đóng băng 1.0.0
 
-Đây là thủ tục **chính xác** của M5 (04/12), chưa chạy. Ở Task 16 cố ý không làm (ruling R30): `v0.9.0` chưa gắn tag, và các việc chạy
-thật V37 đến V44 có thể còn sửa mã; sửa xong rồi mới đóng băng. **Điều kiện trước**: `v0.9.0` đã gắn tag ký (`docs/progress/2026-10-21-tong-ket-tien-do.md`,
-mục 14.4); có khóa ký trong `deploy/allowed_signers` (V42); mọi lỗi tìm ra từ V37 đến V46 đã sửa và nằm trên `main`.
+Đây là thủ tục **chính xác** của M5 (lịch là 04/12). Bước 1 đến 7 đã làm ngày 05/12/2026, qua pull request thay cho đẩy thẳng `main`; bước 8
+trở đi là việc của trưởng nhóm. Hai điều kiện dự định ban đầu (ruling R30) không chờ nữa: `v0.9.0` không gắn tag riêng, nội dung của nó phát
+hành cùng `1.0.0`; các việc chạy thật V40 đến V46 chưa xong được ghi là giới hạn đã biết. **Vẫn cần trước khi gắn tag**: khóa ký trong
+`deploy/allowed_signers` (V42), commit lên `main` trước khi tag, rồi gắn tag ở commit mới nhất đó.
 
 1. `git pull`; `git status` sạch. Từ commit bước 7 trở đi mã **đóng băng**: chỉ sửa lỗi.
 2. Đổi phiên bản `1.0.0` (theo `BUILD.md`, mục "Phát hành"):

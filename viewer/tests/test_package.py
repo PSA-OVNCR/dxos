@@ -17,7 +17,7 @@ def test_exactly_four_runtime_dependencies():
     data = tomllib.loads((ROOT / "viewer/pyproject.toml").read_text(encoding="utf-8"))
     names = {re.match(r"[A-Za-z0-9._-]+", d)[0].lower() for d in data["project"]["dependencies"]}
     assert names == {"fastapi", "uvicorn", "httpx", "pypdfium2"}
-    assert data["project"]["name"] == "dxos-viewer" and data["project"]["version"] == "0.9.0"
+    assert data["project"]["name"] == "dxos-viewer" and data["project"]["version"] == "1.0.0"
     assert any(d.startswith("uvicorn[standard]") for d in data["project"]["dependencies"])
 
 

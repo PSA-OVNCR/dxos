@@ -167,7 +167,7 @@ def create_app(settings: Settings | None = None, *, transport: httpx.AsyncBaseTr
         finally:
             await client.aclose()
 
-    app = FastAPI(title="DX-OS Viewer", version="0.9.0", docs_url=None, redoc_url=None, openapi_url=None,
+    app = FastAPI(title="DX-OS Viewer", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=lifespan)
 
     @asynccontextmanager
