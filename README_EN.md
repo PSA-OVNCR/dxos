@@ -121,10 +121,10 @@ Details (Vietnamese): [docs/evidence/pypdfium2-giay-phep.md](docs/evidence/pypdf
 ---
 
 ## Status
-- **v1.0.0 (M5): code frozen on 5 Dec 2026 for submission; only bug fixes from here on.** The submitted version is the signed tag
-  `v1.0.0`. New since 0.9.0: App C "Incoming documents" and an AI assistant kept within hard limits by the core (F9, F10), OCR for
-  scanned PDFs, record lineage and a process certificate inside the proof bundle, issuer keys published on the organisation's domain,
-  a public home page and a new look. Full list and upgrade notes: [CHANGELOG.md](CHANGELOG.md) (Vietnamese).
+- **v1.0.0 (M5): code frozen on 5 Dec 2026 for submission; only bug fixes from here on.** The submitted version is the annotated
+  tag `v1.0.0`; it is not signed, so `ops/deploy.sh` accepts it only with `--allow-unsigned` (V42). New since 0.9.0: App C
+  "Incoming documents" and an AI assistant kept within hard limits by the core (F9, F10), OCR for scanned PDFs, record lineage and a
+  process certificate inside the proof bundle, issuer keys published on the organisation's domain, a public home page and a new look. Full list and upgrade notes: [CHANGELOG.md](CHANGELOG.md) (Vietnamese).
   **Run for real** on the dev-lite stack on a clean Ubuntu 24.04 machine (29 and 30 Nov 2026,
   `docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`): build from source, M1/M2 end-to-end tests 14/14, `make netcheck` 31/31, and the
   real-browser suite for App A (including personal-data detection, V39), App B, App C and the verification portal.

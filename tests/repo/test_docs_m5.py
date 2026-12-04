@@ -172,7 +172,7 @@ def test_submission_doc_gives_the_exact_1_0_0_procedure():
     proc = _section(text, "## 5. Thủ tục đóng băng 1.0.0")
     for token in ("libs/dxos-proof/pyproject.toml", "viewer/pyproject.toml", "__version__", "make openapi",
                   "CHANGELOG.md", "## [1.0.0]", "make check", "npm run check", "reuse lint",
-                  "make release-check VERSION=1.0.0", "git tag -s v1.0.0", "verify-tag",
+                  "make release-check VERSION=1.0.0", "git tag -a v1.0.0", "không ký",
                   "git push origin v1.0.0", "chore(release): 1.0.0", "gh run list", "04/12", "R30"):
         assert token in proc, token
     assert "package-lock.json" in proc and "admin-ui/package.json" in proc
@@ -225,6 +225,26 @@ def test_readme_opens_the_status_with_100(rel, now, before):
     assert text.index(now) < text.index(before)
     for v in ("V29", "V40", "V41", "V42", "V43", "V45", "V46"):  # việc chưa chạy thật
         assert v in text[text.index(now): text.index(before)], v
+
+
+@pytest.mark.parametrize("rel", [
+    "README.md", "README_EN.md", "CHANGELOG.md", NOP_BAI, PROGRESS, "docs/viec-can-lam.md",
+    "docs/at26-checklist.md",
+])
+def test_no_doc_calls_the_100_tag_signed(rel):
+    # Đội bỏ khóa ký cho bản nộp (05/12/2026, V42): v1.0.0 là tag có chú thích, không ký.
+    text = re.sub(r"\s+", " ", _doc(rel))
+    for wrong in (r"(tag (đã )?ký|signed tag) `?v1\.0\.0", r"git tag -s v1\.0\.0", r"v1\.0\.0` \(tag ký",
+                  r"verify-tag refs/tags/v1\.0\.0"):
+        assert not re.search(wrong, text), wrong
+
+
+def test_status_and_changelog_say_the_100_tag_is_unsigned():
+    vi, en = _doc("README.md"), _doc("README_EN.md")
+    assert "không ký" in vi[vi.index("## Trạng thái v1.0.0"): vi.index("## Trạng thái v0.9.0")]
+    assert "not signed" in en[en.index("- **v1.0.0 (M5)"): en.index("- **v0.9.0 (M4)")]
+    limits = _changelog_100().split("### Known limitations", 1)[1]
+    assert re.search(r"`v1\.0\.0` \*\*không ký\*\*.*--allow-unsigned", limits, re.S)
 
 
 def test_readme_link_to_the_status_section_is_alive():
@@ -317,7 +337,7 @@ def test_v49_is_recorded_as_decided_not_an_open_action():
 def test_v50_has_the_tag_and_email_procedure():
     row = _row("| V50 |")
     for token in ("v1.0.0", "04/12", "06/12", "docs/nop-bai.md", "make release-check VERSION=1.0.0",
-                  "git tag -s v1.0.0", "R30"):
+                  "git tag -a v1.0.0", "không ký", "R30"):
         assert token in row, token
 
 

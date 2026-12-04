@@ -21,7 +21,7 @@ Danh sách này gom các việc còn mở từ `docs/progress/2026-10-21-tong-ke
 | Việc | Mã |
 |---|---|
 | Triển khai lên VPS bằng `ops/deploy.sh` theo tag đã ký; đo RAM (AT-22); AT-13 trên image đã phát hành | V29, V20, V13 |
-| Tạo khóa ký tag, đưa khóa công khai vào `deploy/allowed_signers` | V42 |
+| Tạo khóa ký tag cho các bản sau 1.0.0, đưa khóa công khai vào `deploy/allowed_signers` | V42 |
 | Chạy thật: Playwright App A sau khi có dò dữ liệu cá nhân; Viewer trong container; trang quản trị với Keycloak thật; `make demo-seed` | V39, V40, V41, V44 |
 | Diễn tập sao lưu và khôi phục AT-21 | V43 |
 | Nối repo neo thật, đặt `VITE_ANCHOR_RAW_BASE`; ảnh AT-18 (force-push bị từ chối); OpenTimestamps trên VPS | V34, V13, V32 |
@@ -31,7 +31,7 @@ Danh sách này gom các việc còn mở từ `docs/progress/2026-10-21-tong-ke
 | Chạy giao diện web của ứng dụng C trên trình duyệt thật (`/apps/van-ban-den/`), thêm vào bộ Playwright live | mới |
 | Dựng lại image `trust-core` (có Tesseract), tải một bản scan thật nhiều trang, đo thời gian OCR (`docs/ocr.md`) | mới |
 | Quay video dự phòng, tập demo | V47, V48 |
-| Gắn tag ký `v1.0.0`, gửi bài (mã đã đóng băng 05/12/2026) | V50 |
+| Gắn tag `v1.0.0`, gửi bài (mã đã đóng băng 05/12/2026) | V50 |
 
 ## Hướng phát triển (chưa lên kế hoạch)
 
@@ -58,6 +58,6 @@ gh issue create -R $R -l "can-may-that" -t "Diễn tập sao lưu và khôi ph�
 gh issue create -R $R -l "can-may-that" -t "Nối repo neo thật và chụp AT-18 (V34, V13)" -b "docs/runbook-anchor.md mục 2–4."
 gh issue create -R $R -l "can-may-that" -t "Dòng đời bản ghi: chạy trên trình duyệt thật, thêm vào Playwright live" -b "docs/pha-he.md. Mới có integration test và Vitest."
 gh issue create -R $R -t "Bật GitHub Pages cho docs/ và đặt chủ đề repo (V38)" -b "Settings > Pages; Settings > About > Topics."
-gh issue create -R $R -t "Gắn tag ký v1.0.0, gửi bài trước 17:00 06/12/2026 (V50)" -b "docs/nop-bai.md mục 5."
+gh issue create -R $R -t "Gắn tag v1.0.0, gửi bài trước 17:00 06/12/2026 (V50)" -b "docs/nop-bai.md mục 5."
 gh issue create -R $R -l "can-may-that" -t "OCR: chạy trên stack đầy đủ với bản scan thật" -b "docs/ocr.md. Đã có test với Tesseract thật trên tệp mẫu; cần đo trên bản scan nhiều trang."
 ```

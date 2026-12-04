@@ -4,11 +4,12 @@ SPDX-License-Identifier: Apache-2.0
 -->
 # Nộp bài dự thi (hồ sơ gửi BTC, checklist cuối, thủ tục 1.0.0)
 
-Trang này dành cho trưởng nhóm. Thứ tự các mốc: gắn tag ký `v1.0.0` **trước 04/12** (M5), tập demo, **gửi email sáng 06/12**, hạn nộp
+Trang này dành cho trưởng nhóm. Thứ tự các mốc: gắn tag `v1.0.0` **trước 04/12** (M5), tập demo, **gửi email sáng 06/12**, hạn nộp
 **17:00 Chủ Nhật 06/12/2026**. Nhãn: **[BB]** bắt buộc theo Đề hay Thể lệ; **[TK]** tham khảo; **[ĐX]** đề xuất của đội.
 
-> **Trạng thái 05/12/2026**: mã đã nâng lên `1.0.0` và đóng băng (mục 5, bước 1 đến 7). **Còn lại là việc của trưởng nhóm**: khóa ký (V42), gắn
-> tag `v1.0.0` (mục 5, bước 8 đến 10), tích checklist mục 3, gửi email. Đóng băng trễ một ngày so với lịch và khi một số việc chạy thật
+> **Trạng thái 05/12/2026**: mã đã nâng lên `1.0.0` và đóng băng (mục 5, bước 1 đến 7). **Còn lại**: cập nhật bản demo và xem nó chạy ổn,
+> gắn tag `v1.0.0` (mục 5, bước 8 đến 10), tích checklist mục 3, gửi email. Tag này **không ký**: ngày 05/12 đội bỏ khóa ký cho bản nộp vì
+> Thể lệ đòi có Release chứ không đòi chữ ký; khóa ký (V42) để cho bản sau. Đóng băng trễ một ngày so với lịch và khi một số việc chạy thật
 > (V40 đến V46) chưa xong; việc nào chưa chạy được ghi ở `CHANGELOG.md` mục [1.0.0], "Known limitations". Lỗi tìm ra sau tag sửa bằng `1.0.1`
 > (ruling R30, `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.6).
 
@@ -82,7 +83,7 @@ tiêu chí kèm cách tự kiểm trong kho. Tích từng ô trên đúng bản 
 - [ ] **(4) Build từ mã nguồn**: `BUILD.md` có hướng dẫn, gồm mục "Máy Ubuntu 24.04 sạch, từng lệnh" **đã được người ngoài đội làm theo trên máy sạch (AT-23, V45)**; cấu hình qua `.env` và biến môi trường trước khi dựng (không sửa tay tệp header hay mã); không công cụ đóng; chạy được ngoài thư mục nguồn (wheel và image theo digest ở Release).
 - [ ] **(5) Thư viện**: `LICENSES-THIRD-PARTY.md` nêu rõ từng thư viện, giấy phép và cách dùng; `constraints.txt` và `package-lock.json` ghim phiên bản; dùng thư viện hệ thống/image chính thức; không phát hành kèm gói phụ thuộc (không vendor); không sửa mã gói đính kèm; SBOM (`sbom-1.0.0.cdx.json`) khớp bản phát hành.
 - [ ] **(6) Tài liệu**: bug tracker (GitHub Issues bật, có nhãn và ít nhất một issue của người dùng thử, V38); `CHANGELOG.md` có `## [1.0.0]` đã ghi ngày; `README.md` và `README_EN.md`; hướng dẫn `BUILD.md`, `docs/tutorial-app-30-phut.md`, các runbook trong `docs/`.
-- [ ] **Đã đẩy tag v1.0.0 trước khi gửi email** (tag ký, `verify-tag` đạt) và Release của tag đã dựng xong; email chỉ trỏ tới bản này.
+- [ ] **Đã đẩy tag v1.0.0 trước khi gửi email** (tag có chú thích, không ký) và Release của tag đã dựng xong; email chỉ trỏ tới bản này.
 - [ ] CI xanh ở đúng commit của tag (`gh run list -R PSA-OVNCR/dxos --limit 5`: mọi job của run `ci` là `success`).
 - [ ] `make release-check VERSION=1.0.0` mã thoát 0 trước khi tag (5 gói Python, CHANGELOG có ngày, cây sạch, `HEAD` = `origin/main`).
 - [ ] Gate trên đúng commit tag, kiểm bằng mã thoát: `make check PYTHON=python`, `npm run check`, `reuse lint` (mục 5, bước 6).
@@ -97,7 +98,7 @@ tiêu chí kèm cách tự kiểm trong kho. Tích từng ô trên đúng bản 
 
 | Ngày | Việc |
 |---|---|
-| Trước 04/12 | V37 đến V46 xong, lỗi đã sửa; đóng băng 1.0.0 theo mục 5; tag ký `v1.0.0` (V50); AT-23 và AT-26 trên bản này |
+| Trước 04/12 | V37 đến V46 xong, lỗi đã sửa; đóng băng 1.0.0 theo mục 5; tag `v1.0.0` (V50); AT-23 và AT-26 trên bản này |
 | 05/12 | Tập demo lần 1; chạy lại checklist mục 3 trên tag |
 | Sáng 06/12 | Điền email, kiểm lần cuối, **gửi**; hạn cứng 17:00 |
 | 07 đến 09/12 | BTC chấm kho mã; tập demo (07/12, 08/12 hai lần, 09/12) |
@@ -106,9 +107,9 @@ tiêu chí kèm cách tự kiểm trong kho. Tích từng ô trên đúng bản 
 ## 5. Thủ tục đóng băng 1.0.0
 
 Đây là thủ tục **chính xác** của M5 (lịch là 04/12). Bước 1 đến 7 đã làm ngày 05/12/2026, qua pull request thay cho đẩy thẳng `main`; bước 8
-trở đi là việc của trưởng nhóm. Hai điều kiện dự định ban đầu (ruling R30) không chờ nữa: `v0.9.0` không gắn tag riêng, nội dung của nó phát
-hành cùng `1.0.0`; các việc chạy thật V40 đến V46 chưa xong được ghi là giới hạn đã biết. **Vẫn cần trước khi gắn tag**: khóa ký trong
-`deploy/allowed_signers` (V42), commit lên `main` trước khi tag, rồi gắn tag ở commit mới nhất đó.
+trở đi làm sau khi bản demo đã lên 1.0.0 và chạy ổn. Hai điều kiện dự định ban đầu (ruling R30) không chờ nữa: `v0.9.0` không gắn tag riêng, nội dung của nó phát
+hành cùng `1.0.0`; các việc chạy thật V40 đến V46 chưa xong được ghi là giới hạn đã biết. Khóa ký (V42) cũng không còn là điều kiện:
+`v1.0.0` là tag không ký, gắn ở commit mới nhất của `main` đã có CI xanh.
 
 1. `git pull`; `git status` sạch. Từ commit bước 7 trở đi mã **đóng băng**: chỉ sửa lỗi.
 2. Đổi phiên bản `1.0.0` (theo `BUILD.md`, mục "Phát hành"):
@@ -131,12 +132,11 @@ hành cùng `1.0.0`; các việc chạy thật V40 đến V46 chưa xong đượ
 6. Gate, **kiểm bằng mã thoát** (không qua `| tail`): `. .venv/bin/activate && make check PYTHON=python && npm run check && reuse lint`; thêm integration của phần đã đụng.
 7. Commit `chore(release): 1.0.0`, `git push origin main`. **Chờ CI xanh** ở đúng commit này: `gh run list -R PSA-OVNCR/dxos --limit 5` mọi job của run `ci` là `success`.
 8. `git pull`, rồi `make release-check VERSION=1.0.0` phải thoát 0 (5 gói Python kể cả `viewer`, CHANGELOG có ngày, cây sạch, `HEAD` = `origin/main`).
-9. Tag ký (việc của trưởng nhóm, một hành động công khai):
+9. Gắn tag có chú thích, không ký (một hành động công khai, không rút lại được):
    ```bash
-   git tag -s v1.0.0 <sha của commit chore(release): 1.0.0> -m "v1.0.0: đóng băng mã, M5"
-   git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=deploy/allowed_signers verify-tag refs/tags/v1.0.0   # phải in "for <principal>"
+   git tag -a v1.0.0 <sha commit mới nhất của main> -m "v1.0.0: đóng băng mã, M5"
    git push origin v1.0.0
    ```
 10. Workflow `release` chạy (job `check`, `image`, `image-viewer`, `release`): xem Release có đủ tệp ở mục 3 (3); package GHCR `trust-core` và `viewer` công khai (V19).
-11. Trên VPS: `ops/deploy.sh v1.0.0` (V29, V42), rồi `ops/demo_preflight.sh` (V48). Sau tag, lỗi quan trọng được sửa bằng `1.0.1`; **không** xóa hay dời tag đã đẩy.
+11. Trên VPS nếu triển khai theo tag: `ops/deploy.sh v1.0.0 --allow-unsigned` (V29; tag không ký nên cần cờ này), rồi `ops/demo_preflight.sh` (V48). Sau tag, lỗi quan trọng được sửa bằng `1.0.1`; **không** xóa hay dời tag đã đẩy.
 12. Tích hết checklist mục 3, rồi mới gửi email (mục 2).

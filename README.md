@@ -189,9 +189,10 @@ phần mềm của **The FreeType Project** (www.freetype.org) và phần mềm 
 ---
 
 ## Trạng thái v1.0.0
-**Mã đóng băng ngày 05/12/2026 để nộp bài (mốc M5); sau bản này chỉ sửa lỗi.** Bản nộp là tag ký `v1.0.0`. So với 0.9.0 có thêm: ứng dụng C
-"Tiếp nhận văn bản đến" và trợ lý AI bị lõi giới hạn (F9, F10), nhận dạng chữ cho bản scan, dòng đời bản ghi và chứng nhận quy trình
-trong gói bằng chứng, công bố khóa trên tên miền, trang chủ và giao diện mới. Danh sách đầy đủ và cách nâng cấp: [CHANGELOG.md](CHANGELOG.md).
+**Mã đóng băng ngày 05/12/2026 để nộp bài (mốc M5); sau bản này chỉ sửa lỗi.** Bản nộp là tag `v1.0.0` (có chú thích,
+không ký, nên `ops/deploy.sh` chỉ nhận khi có `--allow-unsigned`; V42). So với 0.9.0 có thêm: ứng dụng C "Tiếp nhận văn bản đến" và trợ lý
+AI bị lõi giới hạn (F9, F10), nhận dạng chữ cho bản scan, dòng đời bản ghi và chứng nhận quy trình trong gói bằng chứng, công bố khóa trên
+tên miền, trang chủ và giao diện mới. Danh sách đầy đủ và cách nâng cấp: [CHANGELOG.md](CHANGELOG.md).
 
 **Đã chạy thật** trên stack dev-lite, máy Ubuntu 24.04 sạch, 29 và 30/11/2026 ([biên bản](docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md)):
 dựng từ mã nguồn, E2E M1/M2 14/14, `make netcheck` 31/31, bộ trình duyệt thật cho App A (gồm dò dữ liệu cá nhân, V39), App B, App C và

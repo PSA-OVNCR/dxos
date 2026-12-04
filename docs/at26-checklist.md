@@ -14,7 +14,7 @@ hướng dẫn trên đúng thứ giám khảo sẽ thấy. Hai thay đổi so v
 - **Máy thử là Ubuntu 24.04 sạch** khi có thể, cùng máy hay cùng loại máy của AT-23 (V45, `BUILD.md`, mục "Máy Ubuntu 24.04 sạch, từng lệnh").
   Cho người thử chạy `ops/doctor.sh` trước (chỉ đọc, liệt kê điều kiện thiếu); biên bản ghi đầu ra của nó. AT-23 và AT-26 có thể do **cùng một người** làm
   liền nhau trên cùng một máy, nhưng ghi hai biên bản riêng.
-- **Bản thử**: `git checkout v1.0.0` (tag ký, V50). Chưa có tag thì thử trên `main` và ghi rõ commit, nhưng AT-26 chỉ được đóng sau khi chạy lại trên tag.
+- **Bản thử**: `git checkout v1.0.0` (V50). Chưa có tag thì thử trên `main` và ghi rõ commit, nhưng AT-26 chỉ được đóng sau khi chạy lại trên tag.
 
 Trạng thái hiện tại: **chưa tổ chức** (V46). Mọi dòng "*chưa kiểm ở cloud — kiểm trong AT-26*" trong hướng dẫn còn nguyên.
 

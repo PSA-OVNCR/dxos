@@ -106,6 +106,7 @@ Từ 0.3.0 thì làm thêm các bước ở "Nâng cấp từ 0.3.0" của mục
 bộ Playwright của App A (gồm dò dữ liệu cá nhân, V39), App B, App C và cổng đối soát (`docs/progress/2026-11-29-dung-sach-va-do-giu-lai.md`).
 **Chưa có lần chạy thật nào được ghi lại** cho các việc sau; chi tiết ở `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.3:
 - **Hồ sơ p16 và ClamAV thật trên máy chủ**: các lần chạy trên đều dùng trình quét giả của dev-lite.
+- Tag `v1.0.0` **không ký**: đội chưa tạo khóa ký (V42), nên `ops/deploy.sh v1.0.0` chỉ chạy khi có `--allow-unsigned`.
 - **V29, V42**: `ops/deploy.sh` trên VPS với tag ký, kể cả tự quay lui. **V19**: package GHCR `trust-core` và `viewer` phải công khai thì
   máy chủ mới kéo được image mà không cần đăng nhập.
 - **V34**: cổng đối soát trên bản demo chưa đối chiếu với repo neo công khai.
