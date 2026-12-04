@@ -65,6 +65,9 @@ export function settingsFor(cfg: AuthConfig, origin: string): AuthSettings {
     post_logout_redirect_uri: redirect,
     response_type: 'code',
     scope: 'openid profile',
+    // Giao diện chỉ có tiếng Việt nên trang đăng nhập cũng mở bằng tiếng Việt, không theo ngôn ngữ của trình duyệt. Người
+    // dùng vẫn đổi được ở ô chọn ngôn ngữ của trang đó.
+    ui_locales: 'vi',
     automaticSilentRenew: false,
     userStore: new WebStorageStateStore({ store: sessionStorage }),
     stateStore: new WebStorageStateStore({ store: sessionStorage }),

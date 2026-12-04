@@ -89,6 +89,8 @@ describe('settingsFor', () => {
     expect(s.scope).toBe('openid profile')
     expect(s.automaticSilentRenew).toBe(false)
     expect(s.disablePKCE).toBeFalsy()
+    // Giao diện chỉ có tiếng Việt: trang đăng nhập cũng vậy, kể cả khi trình duyệt đặt tiếng Anh.
+    expect(s.ui_locales).toBe('vi')
     // Cả kho user lẫn kho state (code_verifier) phải nằm trong sessionStorage.
     await s.userStore.set('u', '1')
     await s.stateStore.set('s', '2')

@@ -47,6 +47,7 @@
 - `openapi.py`: sinh `docs/api/openapi.json` từ ứng dụng FastAPI (`make openapi`), Plan 02 Task 15
 - `build_dev_realm.py`: sinh `deploy/keycloak/realm-dxos-dev.json` = realm production + người dùng/client dev, Plan 01 Task 5
 - `keycloak_upgrade.py`: đưa realm `dxos` đã có lên cấu hình hiện tại (client `dxos-cli`, `manage-realm` cho
-  service account `dxos-installer`, admin events; dev-lite thêm `admin2`), idempotent, Plan 02 Task 11.
+  service account `dxos-installer`, admin events, bản dịch tiếng Việt của trang đăng nhập; dev-lite thêm `admin2`),
+  idempotent, Plan 02 Task 11.
   Chạy sau khi kéo bản mới trên stack đã chạy từ trước: `python ops/keycloak_upgrade.py` (p8/p16) hoặc
   `python ops/keycloak_upgrade.py --profile dev-lite`. Mã thoát 2 = còn lệch phải xử lý tay (đã in ra).

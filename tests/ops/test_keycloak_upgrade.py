@@ -56,7 +56,8 @@ class FakeKeycloak:
         realm = _subst(copy.deepcopy(realm))
         self.realm = {k: v for k, v in realm.items()
                       if k not in {"roles", "clients", "users", "clientScopes", "defaultDefaultClientScopes",
-                                   "defaultOptionalClientScopes"}}
+                                   "defaultOptionalClientScopes", "localizationTexts"}}
+        self.texts = copy.deepcopy(realm.get("localizationTexts", {}))   # {locale: {khóa: câu}}
         self.realm.setdefault("adminEventsEnabled", False)
         self.realm.setdefault("adminEventsDetailsEnabled", False)
         self.realm["defaultRole"] = {"id": "dr-1", "name": "default-roles-dxos"}
@@ -153,6 +154,8 @@ class FakeKeycloak:
             return [{"name": n} for n in self.default_default]
         if path == "realms/dxos/default-optional-client-scopes":
             return [{"name": n} for n in self.default_optional]
+        if path.startswith("localization/"):     # locale chưa có câu nào thì Keycloak trả {}
+            return self.texts.get(path.split("/")[1], {})
         if path == "roles":
             return [{"name": n} for n in self.roles]
         if path == "client-scopes":
@@ -190,6 +193,8 @@ class FakeKeycloak:
                                "realm": {"default-roles-dxos"}, "client": {}, "sa_client": None, "rep": rep})
         elif pos[0] == "roles":
             self.roles.append(rep["name"])
+        elif pos[0].startswith("localization/"):  # gộp vào câu đã có (createOrUpdateRealmLocalizationTexts)
+            self.texts.setdefault(pos[0].split("/")[1], {}).update(rep)
         else:
             raise LookupError(pos[0])
         return None
@@ -352,6 +357,27 @@ def test_drift_it_cannot_fix_is_printed_not_changed():
     assert "accessTokenLifespan" in out
     assert spa["directAccessGrantsEnabled"] is True     # không tự sửa client có sẵn
     assert not [w for w in fake.writes if w[:2] == ["update", "clients"] or "dxos-spa" in " ".join(w)]
+
+
+def test_realm_without_translations_gets_them_once():
+    fake = v010("realm-dxos-dev.json")
+    fake.texts = {}
+    rc, out = run(fake, "--profile", "dev-lite")
+    assert rc == 0, out
+    assert fake.texts == _realm_file("realm-dxos.json")["localizationTexts"]
+    assert "bản dịch vi" in out
+    first = len(fake.writes)
+    assert run(fake, "--profile", "dev-lite")[0] == 0 and len(fake.writes) == first
+
+
+def test_wording_changed_by_the_admin_is_kept_and_reported():
+    fake = v010("realm-dxos.json")
+    fake.texts = {"vi": {"loginAccountTitle": "Đăng nhập cổng nội bộ", "cau_rieng": "Câu riêng"}}
+    rc, out = run(fake)
+    assert rc == 2 and "bản dịch vi: loginAccountTitle" in out and "cau_rieng" not in out
+    assert fake.texts["vi"]["loginAccountTitle"] == "Đăng nhập cổng nội bộ"
+    assert fake.texts["vi"]["cau_rieng"] == "Câu riêng"
+    assert fake.texts["vi"]["username"] == "Tên đăng nhập"     # câu còn thiếu vẫn được thêm
 
 
 def test_missing_confidential_client_is_reported_not_created():

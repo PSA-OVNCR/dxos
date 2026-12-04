@@ -129,6 +129,31 @@ def test_realm_has_admin_ui_client_pkce(path):
     assert "dxos-api-audience" in c["defaultClientScopes"]   # API quản trị kiểm audience như mọi API khác
 
 
+def test_login_pages_are_translated_to_the_default_locale():
+    """Keycloak 26.3 không kèm bản dịch ``vi``: thiếu ``localizationTexts`` thì trang ra tiếng Anh."""
+    r = realm()
+    assert r["internationalizationEnabled"] is True and r["defaultLocale"] == "vi" in r["supportedLocales"]
+    vi = r["localizationTexts"]["vi"]
+    shown = {"loginTitle", "loginAccountTitle", "username", "password", "showPassword", "hidePassword",
+             "doLogIn", "invalidUserMessage", "accountDisabledMessage", "expiredCodeMessage",
+             "pageExpiredTitle", "logoutConfirmHeader", "doLogout", "updatePasswordTitle", "passwordNew",
+             "passwordConfirm", "errorTitle", "backToApplication", "languages", "locale_vi"}
+    assert shown <= vi.keys()
+    assert all(v.strip() for texts in r["localizationTexts"].values() for v in texts.values())
+    # MessageFormat của Java: dấu nháy đơn mở đoạn nguyên văn, làm hỏng {0} phía sau.
+    assert not [k for k, v in vi.items() if "'" in v]
+    for key, args in {"loginTitle": ["{0}"], "invalidPasswordMinLengthMessage": ["{0}"],
+                      "error-invalid-length": ["{1}", "{2}"], "differentUserAuthenticated": ["{0}"]}.items():
+        assert all(a in vi[key] for a in args), key
+
+
+def test_login_errors_do_not_reveal_that_an_account_is_locked():
+    """Như bản gốc của Keycloak: tài khoản tạm khóa vì nhập sai nhiều lần có cùng câu báo với sai mật khẩu."""
+    vi = realm()["localizationTexts"]["vi"]
+    assert vi["accountTemporarilyDisabledMessage"] == vi["accountPermanentlyDisabledMessage"] \
+        == vi["invalidUserMessage"]
+
+
 def test_installer_is_confidential_service_account_only():
     c = _client(_load(PROD), "dxos-installer")
     assert c["publicClient"] is False and c["serviceAccountsEnabled"] is True
