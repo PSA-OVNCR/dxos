@@ -175,7 +175,7 @@ async def test_inbox_lists_only_my_role_tasks(flow):
     rid = await flow.ready_record(author="a1")
     await flow.start(rid, as_="a1")
     items = await flow.inbox(as_="r1")
-    assert [t["task_key"] for t in items] == ["review"]
+    assert [(t["task_key"], t["name"]) for t in items] == [("review", "Xem xét")]
     assert items[0]["record_id"] == rid and items[0]["collection"] == "doc"
     assert await flow.inbox(as_="p1") == []
 

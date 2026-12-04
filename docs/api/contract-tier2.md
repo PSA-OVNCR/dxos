@@ -253,7 +253,7 @@ Workflow engine absent/unreachable -> 503 `workflow-unavailable` on all of these
 - Role: any role of the app (else 403 `forbidden` + ledger denied; 404 `app-not-active`). Only `assigned=me` accepted (default "me"); other value -> 400 `bad-request`.
 - "Mine" = tasks whose candidate group is one of the caller's `app:<app>:<role>` roles (not an assignee), restricted to records the caller may read.
 - 200: `{"items": [ {"task_id": string, "task_key": string, "name": string, "record_id": "<uuid>", "collection": string, "created": string} ]}` (service.py:179-182).
-  - `task_id` = Flowable task id (opaque; goes into the URL of :complete). `task_key` = BPMN userTask id (App A: `duyet_noi_dung`, `ban_hanh`; App B: `phe_duyet`). `name` = BPMN name ("Duyệt nội dung", "Ban hành", "Phê duyệt").
+  - `task_id` = Flowable task id (opaque; goes into the URL of :complete). `task_key` = BPMN userTask id (App A: `duyet_noi_dung`, `ban_hanh`; App B: `phe_duyet`). `name` = BPMN name ("Duyệt nội dung", "Ban hành", "Phê duyệt"), read from the source BPMN of the version the record is pinned to (the BPMN deployed to Flowable carries no names); `""` when that BPMN gives none.
   - `created` = Flowable `createTime` passed through VERBATIM (flowable.py:171); sample in tests is `2026-10-21T13:14:30.393+07:00` (tests/test_flowable_client.py:36): offset form, NOT the `Z` form of `created_at`. Parse with Date; don't string-compare.
   - NO record version, no record title/data, no task due date. Sorted by (created, task_id).
 - Empty -> `{"items": []}`.
