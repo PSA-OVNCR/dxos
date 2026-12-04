@@ -82,6 +82,16 @@ def test_render_is_stable_and_reparses_to_same_model():
     assert parse_bpmn(out, app_id="test-flow", seal_end="approved") == pm
 
 
+def test_task_names_are_kept_for_display_but_never_change_the_deployed_bpmn():
+    pm = parse_bpmn(GOOD, app_id="test-flow", seal_end="approved")
+    assert pm.task_names == {"review": "Xem xét", "approve": "Phê duyệt"}
+    renamed = parse_bpmn(variant(('name="Xem xét"', 'name="  Xem&#10;lại  "'), (' name="Phê duyệt"', "")),
+                         app_id="test-flow", seal_end="approved")
+    assert renamed.task_names == {"review": "Xem lại", "approve": ""}
+    # rendered_sha256 của các app đã cài chỉ còn khớp khi bản dựng không phụ thuộc tên
+    assert renamed == pm and render_bpmn(renamed) == render_bpmn(pm) and b" name=" not in render_bpmn(pm)
+
+
 def test_manifest_and_bpmn_must_agree():
     check_against_manifest(GOOD, validate_manifest(load("test-flow")))
     doc = load("test-flow"); doc["workflow"]["tasks"]["extra"] = {"role": "reviewer"}  # noqa: E702 (như plan)

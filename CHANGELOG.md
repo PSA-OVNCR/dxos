@@ -48,6 +48,21 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 ### Changed
 - Dòng đời bản ghi không còn hiện lần dò dữ liệu cá nhân của một tệp giống hệt đã tải lên ở hồ sơ khác trước đó (kết quả dò dùng
   chung theo SHA-256); trước đây dòng đó lộ việc tệp đã qua hệ thống và có thể đứng trước "Tạo bản ghi".
+- SDK: `pdfFileName` và `saveBlob` (đặt tên và lưu tệp tải về) chuyển từ App A vào `dxos-sdk-js` để App C dùng chung.
+
+### Fixed
+- **Tên bước trong hộp việc** không còn trống: `GET /api/v1/apps/{app}/tasks` trả `name` từ BPMN gốc của phiên bản bản ghi đã ghim
+  ("Duyệt nội dung", "Ban hành"...), đúng như `docs/api/contract-tier2.md` đã ghi. BPMN deploy lên Flowable vẫn không mang tên, nên
+  `rendered_sha256` của ứng dụng đã cài giữ nguyên và không phải cài lại.
+- App C: nút "Tải bản che" và "Tải bản gốc" tải được tệp (trước đây bấm không có gì xảy ra); bản gốc của tệp có dữ liệu cá nhân chỉ
+  bày cho vai trò thuộc `reveal_roles`.
+- App C: hồ sơ bị lãnh đạo trả lại sửa và trình lại được; hồ sơ đang chờ chỉ đạo hoặc đã vào sổ hiện đủ các trường ở dạng chỉ đọc;
+  người không có quyền sửa không còn thấy biểu mẫu. Vai trò trên đầu trang hiện tên tiếng Việt.
+- App B: dòng chọn ở "Duyệt theo lô" không còn lẫn hai phông chữ trên Windows (chữ đậm lồng nhau thành mức 900, rơi sang Arial Black,
+  phông này thiếu chữ tiếng Việt).
+- Trang đăng nhập hiện bằng tiếng Việt: Keycloak 26.3 không kèm bản dịch nên realm khai `localizationTexts`, và SDK gửi
+  `ui_locales=vi` để không theo ngôn ngữ của trình duyệt. Stack có từ trước chạy `python ops/keycloak_upgrade.py` để nhận bản dịch
+  (chỉ thêm câu còn thiếu). Đã đối chiếu với mã nguồn Keycloak 26.3.5; **chưa chạy trên Keycloak thật**.
 
 ## [0.9.0] - 2026-10-23
 Mốc M4: các việc SHOULD S1 (phát hiện PII và bản che), S2 (Viewer có watermark), S3 (trang quản trị web), S4 (tag ký, tự quay

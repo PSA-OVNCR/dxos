@@ -13,7 +13,7 @@ Mọi lỗi đều là ``ManifestError("BPMN_INVALID", "/workflow/bpmn", <thông
 import io
 import re
 from collections import deque
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from xml.sax.saxutils import escape
 
 import defusedxml.ElementTree as DET
@@ -101,6 +101,8 @@ class ProcessModel:
       tới end event (bridge chấp nhận mọi decision hợp lệ).
     - ``seal_tasks``: userTask tới được end event niêm phong mà không qua userTask khác.
     - ``flows``: ``(source, target, decision|None)``, sắp theo ``(source, target, decision or "")``.
+    - ``task_names``: id userTask → ``name`` trong BPMN gốc (rỗng nếu không có), chỉ để hiển thị ở hộp việc.
+      Không vào bản dựng (``rendered_sha256`` của app đã cài giữ nguyên) nên cũng không vào phép so sánh.
     """
 
     process_key: str
@@ -109,6 +111,7 @@ class ProcessModel:
     decisions_by_task: dict[str, frozenset[str]]
     seal_tasks: frozenset[str]
     flows: tuple[tuple[str, str, str | None], ...]
+    task_names: dict[str, str] = field(default_factory=dict, compare=False)
 
 
 def _fail(message: str) -> ManifestError:
@@ -331,6 +334,7 @@ def parse_bpmn(xml: bytes, *, app_id: str, seal_end: str | None) -> ProcessModel
 
     kinds: dict[str, str] = {}
     roles: dict[str, str] = {}
+    names: dict[str, str] = {}
     flows: list[tuple[str, str, str, str | None]] = []
     for el in proc:
         if el.tag == FLOW:
@@ -344,6 +348,7 @@ def parse_bpmn(xml: bytes, *, app_id: str, seal_end: str | None) -> ProcessModel
             kinds[el.get("id")] = el.tag
             if el.tag == TASK:
                 roles[el.get("id")] = _task_role(el, app_id)
+                names[el.get("id")] = " ".join((el.get("name") or "").split())
     _check_graph(kinds, flows)
 
     ends = frozenset(n for n, k in kinds.items() if k == END)
@@ -373,6 +378,7 @@ def parse_bpmn(xml: bytes, *, app_id: str, seal_end: str | None) -> ProcessModel
         decisions_by_task=decisions,
         seal_tasks=frozenset(seal),
         flows=tuple(sorted(((s, d, dec) for _f, s, d, dec in flows), key=lambda f: (f[0], f[1], f[2] or ""))),
+        task_names=names,
     )
 
 

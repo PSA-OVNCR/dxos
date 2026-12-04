@@ -24,7 +24,8 @@ nâng được cả khi đã có hồ sơ niêm phong. Hồ sơ đang chờ ch�
 
 Giao diện web: `/apps/van-ban-den/` (mã ở `web/`, dựng cùng các SPA khác bằng `make web-build`). Hồ sơ do trợ lý tạo có nhãn
 "Đề xuất của trợ lý AI"; văn thư phải lưu (xác nhận) các trường thì nút "Trình lãnh đạo" mới mở, và khi lưu thì ghi chú của trợ lý
-được xóa. Trợ lý: lệnh `dxos-tro-ly` của gói `dxos-cli` (mục "Cài đặt" của tài liệu trên).
+được xóa. Hồ sơ bị lãnh đạo trả lại mở ra vẫn sửa và trình lại được; hồ sơ đang chờ chỉ đạo hoặc đã vào sổ thì hiện các trường ở
+dạng chỉ đọc. Trợ lý: lệnh `dxos-tro-ly` của gói `dxos-cli` (mục "Cài đặt" của tài liệu trên).
 
 Từ 1.1.0:
 

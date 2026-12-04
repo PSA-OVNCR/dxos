@@ -6,7 +6,8 @@
   transaction đang giữ ``FOR UPDATE`` trên bản ghi: trigger ``upload_record_open`` (``FOR SHARE``) nhờ vậy chờ
   tới khi bản ghi đã ``running`` rồi mới quyết định, nên không tệp nào lọt vào khoảng giữa (P2-D4). Commit lỗi
   sau khi Flowable đã tạo instance thì lần sau dùng lại instance đó (``_instance_for``).
-- ``inbox``: task Flowable theo nhóm ứng viên, chỉ giữ task của bản ghi đang chạy đúng instance đó.
+- ``inbox``: task Flowable theo nhóm ứng viên, chỉ giữ task của bản ghi đang chạy đúng instance đó; tên
+  bước lấy từ BPMN gốc của phiên bản đã ghim (bản deploy không mang tên).
 - ``complete``: kiểm quyền → (khóa theo bản ghi) đối soát → version → decision → guard → R-1 → ghi ý định
   và commit → Flowable → ``finalize``. Không mở transaction khi gọi Flowable hay ``deny``.
   ``comment`` chỉ được kiểm độ dài, **không lưu** ở đâu (P2-D24).
@@ -40,6 +41,7 @@ from dxos_core.records.service import (
 )
 from dxos_core.registry.model import CollectionSpec, Manifest
 from dxos_core.registry.store import get_active, get_deployment, get_version
+from dxos_core.registry.validator import ManifestError
 from dxos_core.seal.keys import (
     KeyStatementInvalid,
     OrgNotConfigured,
@@ -172,6 +174,22 @@ async def _active_or_404(conn: asyncpg.Connection, app: str) -> Manifest:
     return m
 
 
+async def _task_names(ctx: Ctx, deps: WorkflowDeps, app: str, version: str) -> dict[str, str]:
+    """id userTask → tên trong BPMN của ``version``.
+
+    Tên chỉ để hiển thị: không đọc được thì để trống và ghi log, không chặn hộp việc (``start`` và
+    ``:complete`` vẫn tự kiểm model và báo lỗi).
+    """
+    model = deps.models.get((app, version))
+    if model is None:
+        try:
+            m = await get_version(ctx.conn, app, version)
+            model = None if m is None else await process_model(ctx.conn, deps, m)
+        except (ProblemError, ManifestError) as exc:
+            log.warning("không đọc được tên bước của %s@%s: %s", app, version, exc)
+    return {} if model is None else model.task_names
+
+
 async def inbox(ctx: Ctx, deps: WorkflowDeps, app: str, assigned: str) -> dict:
     if assigned != "me":
         raise ProblemError(400, "bad-request", "Bad Request", "only assigned=me is supported")
@@ -186,14 +204,17 @@ async def inbox(ctx: Ctx, deps: WorkflowDeps, app: str, assigned: str) -> dict:
     if not tasks:
         return {"items": []}
     rows = await ctx.conn.fetch(
-        "SELECT id, collection, owner_sub, wf_instance_id FROM core.records"
+        "SELECT id, collection, owner_sub, wf_instance_id, wf_app_version FROM core.records"
         " WHERE app_id=$1 AND wf_state='running' AND wf_instance_id = ANY($2::text[])",
         app, sorted({t.process_instance_id for t in tasks}))
     # Chỉ giữ task của bản ghi người gọi được đọc theo chính sách hiện hành. Lọc thầm (decide, không enforce):
     # không ghi policy.denied cho mỗi task bị lọc.
     by_instance = {r["wf_instance_id"]: r for r in rows
                    if pdp.decide(ctx.principal, "read", m, r["collection"], r["owner_sub"]).allow}
-    items = [{"task_id": t.id, "task_key": t.task_key, "name": t.name,
+    names = {v: await _task_names(ctx, deps, app, v)
+             for v in sorted({r["wf_app_version"] for r in by_instance.values()})}
+    items = [{"task_id": t.id, "task_key": t.task_key,
+              "name": names[by_instance[t.process_instance_id]["wf_app_version"]].get(t.task_key, ""),
               "record_id": str(by_instance[t.process_instance_id]["id"]),
               "collection": by_instance[t.process_instance_id]["collection"], "created": t.created}
              for t in tasks if t.process_instance_id in by_instance]

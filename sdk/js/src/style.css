@@ -335,7 +335,7 @@ button.dx-secondary:hover, .dx-secondary:hover { background: var(--tint); color:
 .dx-main input[type="file"]::file-selector-button:hover { background: var(--tint); }
 .dx-main input[type="checkbox"], .dx-main input[type="radio"] { width: 1.05rem; height: 1.05rem; accent-color: var(--accent); }
 .dx-main label { font-weight: 600; }
-.dx-check { display: block; font-weight: 400; }
+.dx-main .dx-check { display: block; font-weight: 400; }
 
 .dx-record-form {
   max-width: 44rem;

@@ -181,7 +181,8 @@ và `make netcheck` bằng `python ops/netcheck.py`.
 Người dùng dev (chỉ hồ sơ dev-lite, mật khẩu `dev-only-password`): `chuyen_vien1`, `chuyen_vien_tp1` (chuyên viên kiêm trưởng phòng, cho AT-07), `truong_phong1`, `giam_doc1`, `van_thu1`, `nhan_vien1`, `can_bo_clb1`, `truong_clb1`, `owner_a1`, `owner_b1`, `admin1`, `admin2` (admin thứ hai để duyệt app theo bốn mắt).
 Realm chỉ được nạp lần đầu (`--import-realm` bỏ qua realm đã có). Stack đã chạy từ trước thì sau mỗi lần kéo mã mới chạy
 `python ops/keycloak_upgrade.py` (p8/p16) hoặc `python ops/keycloak_upgrade.py --profile dev-lite`: script idempotent, thêm
-client `dxos-cli`, quyền `manage-realm` cho service account `dxos-installer`, người dùng dev còn thiếu; mã thoát 2 nghĩa là
+client `dxos-cli`, quyền `manage-realm` cho service account `dxos-installer`, bản dịch tiếng Việt của trang đăng nhập, người
+dùng dev còn thiếu; mã thoát 2 nghĩa là
 còn lệch phải xử lý tay (đã in ra). Muốn nạp lại từ đầu thì xóa volume `dxos_kc-db-data`.
 
 `trust-core-api` tự chạy migration khi khởi động (role `dxos_owner`) rồi mới phục vụ bằng role `dxos_core`. Đã có `.env` từ trước Task 8 thì thêm 2 dòng `DXOS_ACTOR_HMAC_KEY` và `OPENBAO_CORE_TOKEN` từ `.env.example`.

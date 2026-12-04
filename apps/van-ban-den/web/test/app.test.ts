@@ -4,10 +4,10 @@
 // Ứng dụng C "Tiếp nhận văn bản đến" (docs/tac-tu-ai.md): đề xuất của trợ lý AI hiện rõ là chưa được người xác nhận,
 // văn thư phải lưu (xác nhận) trước khi trình, lưu thì xóa ghi chú của trợ lý, lãnh đạo chỉ đạo từ hộp việc.
 import { flushPromises, mount } from '@vue/test-utils'
-import type { DxosAuth, ManifestView } from 'dxos-sdk-js'
-import { att, fakeClient, rec, task, type FakeClient } from 'dxos-sdk-js/testing'
+import type { AttachmentPii, DxosAuth, DxRecord, ManifestView } from 'dxos-sdk-js'
+import { att, fakeClient, problem, rec, task, type FakeClient } from 'dxos-sdk-js/testing'
 import { createLoginGuard, createSession, SESSION_KEY } from 'dxos-sdk-js/vue'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import App from '../src/App.vue'
 import { makeRouter } from '../src/router'
@@ -89,4 +89,96 @@ describe('van-ban-den web', () => {
     await flushPromises()
     expect(client.complete).toHaveBeenCalledWith(APP, t, 'approve')
   })
+})
+
+describe('document files', () => {
+  const SHA = 'd'.repeat(64)
+  const found: AttachmentPii = { status: 'DONE', findings: 1, counts: { CCCD: 1 }, redacted: true }
+  const confirmed = { ...draft, data: { ...draft.data, [AI_NOTE]: '' } }
+  const buttons = (w: Awaited<ReturnType<typeof mountApp>>) => w.findAll('.dx-pii-file button').map((b) => b.text())
+  const press = async (w: Awaited<ReturnType<typeof mountApp>>, name: string) => {
+    await w.findAll('.dx-pii-file button').find((b) => b.text() === name)!.trigger('click')
+    await flushPromises()
+  }
+  /** Các tệp trình duyệt được yêu cầu lưu (tên tệp), lấy từ chính lần bấm liên kết tải. */
+  function savedFiles(): string[] {
+    const names: string[] = []
+    Object.assign(URL, { createObjectURL: () => 'blob:dxos-1', revokeObjectURL: () => {} })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download) })
+    return names
+  }
+  afterEach(() => { vi.restoreAllMocks() })
+
+  test('"Tải bản che" saves the redacted copy under the incoming number', async () => {
+    const saved = savedFiles()
+    const client = fakeClient({ manifest: VIEW, get: confirmed, attachments: [att({ sha256: SHA, pii: found })],
+      downloadObject: new Blob(['%PDF-che']) })
+    const w = await mountApp(['van_thu'], client, '/ho-so/r1')
+    await press(w, 'Tải bản che')
+    expect(client.downloadObject.mock.calls).toEqual([[SHA, 'redacted']])
+    expect(saved).toEqual(['1-VBĐ-che.pdf'])
+  })
+
+  test('a refused download is explained next to the files', async () => {
+    const saved = savedFiles()
+    const client = fakeClient({ manifest: VIEW, get: confirmed, attachments: [att({ sha256: SHA, pii: found })],
+      downloadObject: problem('not-found') })
+    const w = await mountApp(['van_thu'], client, '/ho-so/r1')
+    await press(w, 'Tải bản che')
+    expect(w.find('section[aria-labelledby="vbd-files-h"] [role=alert]').text()).toBe('Không tìm thấy dữ liệu hoặc bạn không có quyền xem')
+    expect(saved).toEqual([])
+  })
+
+  test('only roles allowed to reveal personal data are offered the original of a file that has some', async () => {
+    const client = () => fakeClient({ manifest: VIEW, get: confirmed, attachments: [att({ sha256: SHA, pii: found })] })
+    expect(buttons(await mountApp(['van_thu'], client(), '/ho-so/r1'))).toEqual(['Tải bản che', 'Tải bản gốc'])
+    expect(buttons(await mountApp(['tro_ly_ai'], client(), '/ho-so/r1'))).toEqual(['Tải bản che'])
+  })
+})
+
+describe('what can be done with a record in each state', () => {
+  const submitButton = (w: Awaited<ReturnType<typeof mountApp>>) => w.findAll('button').find((b) => b.text() === 'Trình lãnh đạo')
+  const clean = { ...draft.data, [AI_NOTE]: '', ngay_van_ban: '2026-11-20', don_vi_nhan: 'Phòng Kế toán' }
+  const open = (record: DxRecord, roles = ['van_thu'], over = {}) =>
+    mountApp(roles, fakeClient({ manifest: VIEW, get: record, attachments: [att()], ...over }), '/ho-so/r1')
+
+  test('a record the leader returned can be corrected and submitted again', async () => {
+    const returned = { ...draft, is_owner: false, wf_state: 'ended:rejected', data: clean }
+    const client = fakeClient({ manifest: VIEW, get: returned, attachments: [att()], patch: returned, start: returned })
+    const w = await mountApp(['van_thu'], client, '/ho-so/r1')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(client.patch).toHaveBeenCalledTimes(1)
+    expect(w.find('[role=status]').text()).toBe('Đã lưu.')
+    await submitButton(w)!.trigger('click')
+    await flushPromises()
+    expect(client.start).toHaveBeenCalledWith(APP, COL, 'r1')
+  })
+
+  test.each([
+    ['waiting for the leader', { wf_state: 'running' }],
+    ['entered in the register', { wf_state: 'ended:approved', seal_state: 'SEALED' as const }],
+  ])('a record %s is read-only and still shows its fields, in the form order', async (_name, state) => {
+    const w = await open({ ...draft, data: clean, ...state })
+    expect(w.find('form').exists()).toBe(false)
+    expect(submitButton(w)).toBeUndefined()
+    const shown = w.findAll('dl.dx-fields dt').map((dt, i) => [dt.text(), w.findAll('dl.dx-fields dd')[i]!.text()])
+    expect(shown).toEqual([
+      ['Số đến', '1/VBĐ'], ['Cơ quan ban hành', 'UBND phường Hòa Bình'], ['Số, ký hiệu văn bản', '125/UBND-VP'],
+      ['Ngày văn bản', '20/11/2026'], ['Trích yếu nội dung', 'Đề nghị cung cấp hồ sơ'], ['Liên kết đối soát của nơi gửi', '—'],
+      ['Đơn vị hoặc người nhận', 'Phòng Kế toán'], ['Hạn giải quyết', '—'],
+    ])
+  })
+
+  test('the leader reads a returned record but is not offered changes only the clerk may make', async () => {
+    const w = await open({ ...draft, is_owner: false, wf_state: 'ended:rejected', data: clean }, ['lanh_dao'])
+    expect(w.find('form').exists()).toBe(false)
+    expect(submitButton(w)).toBeUndefined()
+    expect(w.find('dl.dx-fields').text()).toContain('Đề nghị cung cấp hồ sơ')
+  })
+})
+
+test('the header names roles in Vietnamese', async () => {
+  const w = await mountApp(['van_thu', 'lanh_dao', 'tro_ly_ai'], fakeClient({ manifest: VIEW, listAll: [] }))
+  expect(w.find('.dx-who').text()).toContain('Văn thư, Lãnh đạo, Trợ lý AI')
 })

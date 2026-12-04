@@ -20,6 +20,7 @@ Việc script **tự sửa** (chỉ thêm, không ghi đè cấu hình có sẵn
   dev-lite);
 - đặt role của service account (``dxos-installer``) đúng như tệp realm: thêm ``manage-realm``, gỡ role thừa
   (realm v0.1.0 tự gán ``default-roles-dxos`` cho service account);
+- thêm câu dịch còn thiếu của trang đăng nhập (``localizationTexts``); câu quản trị viên đã đặt khác thì giữ;
 - bật admin events (``adminEventsEnabled``, ``adminEventsDetailsEnabled``).
 
 Sau đó đọc lại realm, so với tệp realm và **in phần lệch không tự sửa** (client có sẵn khác cấu hình, client
@@ -50,7 +51,7 @@ SERVER_IN_CONTAINER = "http://localhost:8080/auth"   # KC_HTTP_RELATIVE_PATH=/au
 EVENT_KEYS = ("adminEventsEnabled", "adminEventsDetailsEnabled")
 # Khóa cấp realm được kiểm riêng (không có trong GET realms/<realm>).
 REALM_SEPARATE_KEYS = {"roles", "clients", "users", "clientScopes", "defaultDefaultClientScopes",
-                       "defaultOptionalClientScopes"}
+                       "defaultOptionalClientScopes", "localizationTexts"}
 # Mục Keycloak 26.3.0 luôn tự thêm khi nạp realm, kể cả realm mới nạp từ tệp (đo 21/10/2026): client scope
 # ``offline_access`` (gắn với role offline_access) là default optional scope của realm. Không tính là lệch.
 KEYCLOAK_ADDED = {"defaultOptionalClientScopes": {"offline_access"}}
@@ -191,6 +192,13 @@ class Upgrade:
                 self.kc.run(["create", "roles", "-r", REALM, "-f", "-"], stdin=_kv(role))
                 self.actions.append(f"tạo realm role {role['name']}")
 
+        for locale, texts in self.target.get("localizationTexts", {}).items():
+            live = self.kc.get(f"localization/{locale}")
+            missing = {k: v for k, v in texts.items() if k not in live}
+            if missing:
+                self.kc.run(["create", f"localization/{locale}", "-r", REALM, "-f", "-"], stdin=_kv(missing))
+                self.actions.append(f"bản dịch {locale}: thêm {len(missing)} câu")
+
         clients = self._clients()
         for c in self.target["clients"]:
             if c["clientId"] in clients:
@@ -285,6 +293,12 @@ class Upgrade:
                 now -= KEYCLOAK_ADDED.get(key, set()) - set(self.target[key])
                 if now != set(self.target[key]):
                     self.drift.append(f"realm.{key}: đang {sorted(now)}, cấu hình {sorted(self.target[key])}")
+
+        for locale, texts in self.target.get("localizationTexts", {}).items():
+            live = self.kc.get(f"localization/{locale}")
+            differ = sorted(k for k, v in texts.items() if live.get(k) != v)
+            if differ:
+                self.drift.append(f"bản dịch {locale}: {', '.join(differ)} khác cấu hình")
 
         roles = {r["name"] for r in self.kc.get("roles")}
         for role in self.target["roles"]["realm"]:
