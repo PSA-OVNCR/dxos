@@ -3,15 +3,18 @@ SPDX-FileCopyrightText: 2026 PSA_OVNCR
 SPDX-License-Identifier: Apache-2.0
 -->
 <script setup lang="ts">
-// Khung ứng dụng Tầng 2: đầu trang (tên, vai trò, đăng xuất), tải manifest một lần, màn hình lỗi đăng nhập.
+// Khung ứng dụng Tầng 2: đầu trang (tên, vai trò, thoát ứng dụng), tải manifest một lần, màn hình lỗi đăng nhập.
+// "Thoát ứng dụng" mở hộp xác nhận: thoát nghĩa là đăng xuất; muốn sang ứng dụng khác mà giữ đăng nhập thì về trang chủ.
 // Liên kết điều hướng (slot "nav") và nội dung (slot mặc định, thường là <RouterView/>) do ứng dụng cấp, nên SDK không
 // phụ thuộc vue-router. Ẩn/hiện theo vai trò chỉ là tiện dụng; mọi quyết định do lõi, mọi lỗi của lõi hiện bằng ProblemMessage.
-import { computed, onMounted } from 'vue'
+import { computed, nextTick, onMounted, ref, useId } from 'vue'
+import { rememberExit } from './exit'
 import ProblemMessage from './ProblemMessage.vue'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 import { useSession } from './session'
 
-const props = defineProps<{ fallbackName: string; roleLabels?: Record<string, string> }>()
+// `home`: trang chủ để chọn ứng dụng khác (mặc định "/"); null khi host không có trang chủ (trang quản trị).
+const props = withDefaults(defineProps<{ fallbackName: string; roleLabels?: Record<string, string>; home?: string | null }>(), { home: '/' })
 
 const session = useSession()
 const { auth, guard, roles, view, viewError } = session
@@ -27,8 +30,27 @@ const initial = computed(() => {
 
 onMounted(() => { if (!guard.redirecting.value && !guard.rejected.value) void session.load() })
 
+const exiting = ref(false)
+const exitButton = ref<HTMLButtonElement | null>(null)
+const exitDialog = ref<HTMLElement | null>(null)
+const exitTitleId = useId()
+const exitTextId = useId()
+
+async function askExit(): Promise<void> {
+  exiting.value = true
+  await nextTick()
+  exitDialog.value?.querySelector<HTMLElement>('button')?.focus()
+}
+
+async function stay(): Promise<void> {
+  exiting.value = false
+  await nextTick()
+  exitButton.value?.focus()
+}
+
 async function logout(): Promise<void> {
   guard.succeeded() // đăng xuất chủ động không phải là vòng lặp đăng nhập
+  if (props.home) rememberExit(props.home) // sau khi đăng xuất, `boot` đưa về trang chủ thay vì trang đăng nhập
   await auth.logout()
 }
 </script>
@@ -45,7 +67,7 @@ async function logout(): Promise<void> {
   <template v-else>
     <header class="dx-header">
       <div class="dx-header-top">
-        <p class="dx-brand">
+        <component :is="home ? 'a' : 'p'" class="dx-brand" :href="home ?? undefined" :title="home ? 'Về trang chủ (vẫn giữ đăng nhập)' : undefined">
           <svg class="dx-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
             <rect class="dx-logo-bg" width="48" height="48" rx="11" />
             <circle class="dx-logo-ring" cx="24" cy="24" r="13.5" />
@@ -55,7 +77,7 @@ async function logout(): Promise<void> {
             <span class="dx-brand-org">DX-OS Trust Core</span>
             <span class="dx-brand-name">{{ view?.app.name ?? fallbackName }}</span>
           </span>
-        </p>
+        </component>
         <ThemeSwitcher />
         <div class="dx-who">
           <span class="dx-avatar" aria-hidden="true">{{ initial }}</span>
@@ -63,7 +85,7 @@ async function logout(): Promise<void> {
             <span class="dx-who-name">{{ who }}</span>
             <span v-if="roleText" class="dx-roles">{{ roleText }}</span>
           </span>
-          <button type="button" class="dx-secondary dx-logout" @click="logout">Đăng xuất</button>
+          <button ref="exitButton" type="button" class="dx-secondary dx-logout" @click="askExit">Thoát ứng dụng</button>
         </div>
       </div>
       <nav aria-label="Điều hướng chính" class="dx-nav">
@@ -72,6 +94,24 @@ async function logout(): Promise<void> {
         </div>
       </nav>
     </header>
+
+    <div v-if="exiting" class="dx-exit-backdrop dx-no-print">
+      <div
+        ref="exitDialog" class="dx-dialog dx-exit" role="alertdialog" aria-modal="true"
+        :aria-labelledby="exitTitleId" :aria-describedby="exitTextId" @keydown.esc="stay"
+      >
+        <h2 :id="exitTitleId">Thoát ứng dụng?</h2>
+        <p :id="exitTextId">
+          Thoát nghĩa là đăng xuất: bạn sẽ phải đăng nhập lại khi mở bất kỳ ứng dụng nào.
+          <template v-if="home">Muốn sang ứng dụng khác mà vẫn giữ đăng nhập, hãy chọn "Về trang chủ".</template>
+        </p>
+        <div class="dx-actions">
+          <button type="button" @click="logout">Đăng xuất</button>
+          <a v-if="home" class="dx-button dx-secondary" :href="home">Về trang chủ, vẫn đăng nhập</a>
+          <button type="button" class="dx-secondary" @click="stay">Ở lại</button>
+        </div>
+      </div>
+    </div>
 
     <main class="dx-main">
       <template v-if="view">

@@ -63,6 +63,8 @@ describe('admin shell', () => {
     expect(w.find('[data-quarantine]').exists()).toBe(true)
     expect(api.apps).toHaveBeenCalledTimes(1)
     expect(api.quarantine).toHaveBeenCalledTimes(1)
+    await click(w, 'Thoát ứng dụng')
+    expect(w.find('[role=alertdialog]').text()).toContain('Thoát nghĩa là đăng xuất')
     await click(w, 'Đăng xuất')
     expect(auth.logout).toHaveBeenCalledTimes(1)
     expect(api.health).toHaveBeenCalledTimes(1)

@@ -10,7 +10,7 @@ import { ROLE_LABELS } from './session'
 </script>
 
 <template>
-  <AppShell fallback-name="Quản trị DX-OS" :role-labels="ROLE_LABELS">
+  <AppShell fallback-name="Quản trị DX-OS" :role-labels="ROLE_LABELS" :home="null">
     <template #nav>
       <RouterLink to="/health">Sức khỏe hệ thống</RouterLink>
       <RouterLink to="/ledger">Sổ cái</RouterLink>

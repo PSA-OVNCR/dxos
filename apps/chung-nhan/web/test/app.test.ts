@@ -30,6 +30,8 @@ describe('App B shell', () => {
     expect(w.find('header').text()).toContain('Trần Thị B')
     expect(w.find('header').text()).toContain('Cán bộ CLB')
     expect(w.find('header').text()).toContain('Chứng nhận số')
+    await click(w, 'Thoát ứng dụng')
+    expect(w.find('[role=alertdialog]').text()).toContain('Thoát nghĩa là đăng xuất')
     await click(w, 'Đăng xuất')
     expect(auth.logout).toHaveBeenCalledTimes(1)
     expect(client.manifest).toHaveBeenCalledTimes(1)

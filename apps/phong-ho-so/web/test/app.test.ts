@@ -27,6 +27,8 @@ describe('App shell', () => {
     expect(w.find('header').text()).toContain('Nguyễn Văn A')
     expect(w.find('header').text()).toContain('Chuyên viên, Văn thư')
     expect(w.find('header').text()).toContain('Phòng hồ sơ số')
+    await click(w, 'Thoát ứng dụng')
+    expect(w.find('[role=alertdialog]').text()).toContain('Thoát nghĩa là đăng xuất')
     await click(w, 'Đăng xuất')
     expect(auth.logout).toHaveBeenCalledTimes(1)
     expect(client.manifest).toHaveBeenCalledTimes(1)

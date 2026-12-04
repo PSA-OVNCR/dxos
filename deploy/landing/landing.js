@@ -10,7 +10,7 @@
 (function () {
   var SEAL_ID = /^[A-Z2-7]{26}$/;
 
-  // ---- Giao diện màu: Hồng (mặc định), Xanh, Trắng đen, Tối ----
+  // ---- Giao diện màu: Hồng xanh (mặc định), Xanh, Trắng đen, Tối ----
   // Cùng khóa sessionStorage với các ứng dụng (sdk/js/src/vue/theme.ts) nên lựa chọn dùng chung trên cùng origin.
   var THEME_KEY = "dxos-theme";
   var THEMES = ["hong", "xanh", "den", "toi"];

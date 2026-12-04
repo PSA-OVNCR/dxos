@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
    Bố cục kiểu cổng thông tin của cơ quan, tổ chức Việt Nam: dải trên, đầu trang có logo và tên hai dòng, thanh menu,
    banner tra cứu, ô ứng dụng, sổ cái, quy trình, chân trang. Ba bộ màu theo data-theme trên <html> (landing.js),
    dùng chung khóa sessionStorage "dxos-theme" và cùng bảng màu với các ứng dụng (sdk/js/src/style.css):
-   "hong" (mặc định), "xanh", "den" (trắng đen), "toi". Phông Roboto/Arial như các cổng thông tin trong nước. */
+   "hong" (mặc định, Hồng xanh), "xanh", "den" (trắng đen), "toi". Phông Roboto/Arial như các cổng thông tin trong nước. */
 
 /* Bốn giao diện theo 3 tone 60-30-10 (nền, chữ, màu chủ đạo cho nút và menu). Màu nhấn không đủ tương phản cho
    chữ (hồng san hô #F43F5E, xanh cổ vịt #0D9488, vàng đồng #CA8A04) chỉ dùng cho đồ họa: logo, vạch menu. */
@@ -18,28 +18,28 @@ SPDX-License-Identifier: Apache-2.0
   --ink: #27272a;
   --muted: #52525b;
   --line: #f3d6e2;
-  --primary: #be185d;
-  --primary-dark: #9d174d;
-  --btn: #db2777;
-  --btn-hover: #be185d;
+  --primary: #1d4ed8;
+  --primary-dark: #1e40af;
+  --btn: #2563eb;
+  --btn-hover: #1d4ed8;
   --on-primary: #ffffff;
-  --tint: #fff1f2;
-  --brand-ink: #4c0519;
-  --topbar-bg: #4c0519;
-  --topbar-ink: #ffe4e6;
+  --tint: #eff6ff;
+  --brand-ink: #9d174d;
+  --topbar-bg: #1e3a8a;
+  --topbar-ink: #dbeafe;
   --nav-bg: #db2777;
   --nav-ink: #ffffff;
   --nav-mark: #ffffff;
   --banner-bg: #fdf2f8;
-  --banner-ink: #4c0519;
+  --banner-ink: #9d174d;
   --banner-lead: #27272a;
   --banner-hint: #52525b;
   --banner-error: #a31524;
-  --banner-deco: rgba(244, 63, 94, 0.08);
-  --foot-bg: #4c0519;
-  --foot-ink: #ffe4e6;
-  --foot-dim: #fda4af;
-  --logo-bg: #f43f5e;
+  --banner-deco: rgba(37, 99, 235, 0.08);
+  --foot-bg: #1e3a8a;
+  --foot-ink: #dbeafe;
+  --foot-dim: #bfdbfe;
+  --logo-bg: #db2777;
   --logo-check: #ffffff;
   --ok: #17663a;
   --ok-bg: #ddf3e4;
@@ -271,7 +271,7 @@ input:focus-visible {
 .theme label:has(input:checked) { background: #ffffff; color: #18181b; font-weight: 700; }
 .theme label:has(input:focus-visible) { outline: 3px solid var(--dark-focus); outline-offset: 1px; }
 .theme-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); }
-.theme-dot.hong { background: #db2777; }
+.theme-dot.hong { background: linear-gradient(90deg, #db2777 50%, #2563eb 50%); }
 .theme-dot.xanh { background: #2563eb; }
 .theme-dot.den { background: linear-gradient(90deg, #000000 50%, #ffffff 50%); }
 .theme-dot.toi { background: #09090b; }

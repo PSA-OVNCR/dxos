@@ -60,7 +60,7 @@ export async function open(browser: Browser, path: string): Promise<Page> {
   return page
 }
 
-/** Đăng nhập trên form Keycloak bằng người dùng dev rồi chờ khung ứng dụng hiện nút Đăng xuất. */
+/** Đăng nhập trên form Keycloak bằng người dùng dev rồi chờ khung ứng dụng hiện nút Thoát ứng dụng. */
 export async function login(browser: Browser, user: string, appPath: string, hash = ''): Promise<Page> {
   const page = await (await browser.newContext(CONTEXT_OPTIONS)).newPage()
   watchCsp(page)
@@ -70,7 +70,7 @@ export async function login(browser: Browser, user: string, appPath: string, has
   await page.locator('#password').fill(PASSWORD)
   await page.locator('#kc-login').click()
   await page.waitForURL((u) => u.pathname === appPath)
-  await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Thoát ứng dụng' })).toBeVisible()
   return page
 }
 
