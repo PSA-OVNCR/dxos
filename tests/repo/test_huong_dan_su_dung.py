@@ -27,7 +27,8 @@ def _unified_sentence() -> str:
 
 def test_guide_exists_with_spdx_header():
     text = _doc(GUIDE)
-    assert "SPDX-License-Identifier: Apache-2.0" in text.splitlines()[2]
+    # tách chuỗi để reuse lint không đọc nhầm dòng này là khai báo giấy phép
+    assert "SPDX-" + "License-Identifier: Apache-2.0" in text.splitlines()[2]
     assert "# Hướng dẫn sử dụng" in text
 
 
