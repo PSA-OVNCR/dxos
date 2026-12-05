@@ -4,6 +4,11 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 
 ## [Unreleased]
 
+### Added
+- **Hướng dẫn sử dụng** (`docs/huong-dan-su-dung.md`): từng bước theo vai trò cho ba ứng dụng và cổng đối soát, kèm tên tài khoản
+  demo (không ghi mật khẩu) và bảng trạng thái, thông báo lỗi; `README.md`, `README_EN.md` và `docs/index.md` trỏ tới. Chỉ thêm tài liệu,
+  không đổi mã.
+
 ## [1.0.0] - 2026-12-05
 Mốc M5, bản nộp bài: đóng băng mã, chỉ sửa lỗi sau bản này. Gồm mọi thay đổi từ 0.9.0: ứng dụng C và trợ lý AI bị lõi giới hạn,
 nhận dạng chữ cho bản scan, dòng đời bản ghi và chứng nhận quy trình, công bố khóa trên tên miền, trang chủ và giao diện mới, bộ kiểm

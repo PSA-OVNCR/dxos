@@ -27,6 +27,8 @@ DX-OS Trust Core tách phần dùng chung đó thành một lõi, và biến "ti
 | **Lập trình viên** | Viết một ứng dụng mới bằng một tệp `manifest.yaml` + BPMN, **không sửa dòng nào của lõi** ([hướng dẫn 30 phút](docs/tutorial-app-30-phut.md)) |
 | **Bên giám sát độc lập (witness)** | Chạy `dxos-witness` trên máy riêng: phát hiện được cả khi quản trị viên viết lại toàn bộ nhật ký |
 
+Dùng thử trên [bản demo công khai](https://dxos.v1.ovncr.vn/), từng bước theo vai trò: [hướng dẫn sử dụng](docs/huong-dan-su-dung.md).
+
 ## Xem nhanh
 
 | Ban hành văn bản, có niêm phong và mã QR | Người nhận tự đối chiếu: tệp đã sửa bị báo "Không khớp" |
