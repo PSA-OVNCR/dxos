@@ -8,6 +8,10 @@ Mọi thay đổi đáng kể được ghi tại đây, theo định dạng [Kee
 - **Hướng dẫn sử dụng** (`docs/huong-dan-su-dung.md`): từng bước theo vai trò cho ba ứng dụng và cổng đối soát, kèm tên tài khoản
   demo (không ghi mật khẩu) và bảng trạng thái, thông báo lỗi; `README.md`, `README_EN.md` và `docs/index.md` trỏ tới. Chỉ thêm tài liệu,
   không đổi mã.
+- **Hướng dẫn có ảnh** (`docs/huong-dan/index.html`): cùng nội dung, mỗi bước có ảnh chụp đánh chữ cái, lọc theo vai trò, mở được
+  không cần mạng. 14 ảnh có giao diện đổi ở 1.0.0 được chụp lại (trang đăng nhập tiếng Việt, tên bước trong Hộp việc, Duyệt theo
+  lô, nút Trình lãnh đạo khóa khi thiếu trường, tải tệp ở App C); `tests/repo/test_huong_dan_co_anh.py` giữ ảnh, ô chữ cái, nhãn
+  nút và câu báo lỗi khớp giao diện.
 
 ## [1.0.0] - 2026-12-05
 Mốc M5, bản nộp bài: đóng băng mã, chỉ sửa lỗi sau bản này. Gồm mọi thay đổi từ 0.9.0: ứng dụng C và trợ lý AI bị lõi giới hạn,
