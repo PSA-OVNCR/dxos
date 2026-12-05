@@ -83,6 +83,11 @@ thật ghi ở "Known limitations".
 - Trang đăng nhập hiện bằng tiếng Việt: Keycloak 26.3 không kèm bản dịch nên realm khai `localizationTexts`, và SDK gửi
   `ui_locales=vi` để không theo ngôn ngữ của trình duyệt. Stack có từ trước chạy `python ops/keycloak_upgrade.py` để nhận bản dịch
   (chỉ thêm câu còn thiếu). Đã đối chiếu với mã nguồn Keycloak 26.3.5; **chưa chạy trên Keycloak thật**.
+- App C: nút "Trình lãnh đạo" chỉ mở khi đã có trích yếu, cơ quan ban hành và đơn vị nhận, và nói rõ còn thiếu trường nào. Lõi kiểm
+  các trường này ở bước chỉ đạo cho cả hai quyết định, nên trước đây hồ sơ trình thiếu trường thì lãnh đạo không đồng ý, cũng không
+  trả lại được, còn văn thư không sửa được vì hồ sơ đang trong quy trình (gặp khi thử trên bản demo 05/12). SDK có `missingRequired`
+  đọc guard `field_required` của manifest.
+- Câu báo khi chưa rà dữ liệu cá nhân không còn nhắc "giám đốc", vai trò chỉ App A có.
 - Thêm khóa ký vào `deploy/allowed_signers` theo `docs/runbook-deploy.md` mục 2.2 không còn làm CI đỏ: test trước đây đòi tệp chỉ có
   chú thích, nay nhận cả khóa công khai đúng dạng `namespaces="git"`.
 - SeaweedFS không còn cấp trước 1 GiB đĩa cho mỗi volume (`-master.volumePreallocate=false`): stack mới gần như chưa có dữ liệu từng
@@ -116,6 +121,8 @@ bộ Playwright của App A (gồm dò dữ liệu cá nhân, V39), App B, App C
 - **V45, V46**: người ngoài đội dựng trên máy sạch (AT-23) và viết ứng dụng mới trong 30 phút (AT-26). Lần dựng sạch ở trên do đội tự làm.
 - Bản dịch tiếng Việt của trang đăng nhập trên Keycloak thật; mục "Quy trình đã qua" của cổng đối soát với stack đầy đủ (mới kiểm bằng
   Chromium thật và API giả); tệp công bố khóa trên một tên miền thật.
+- Hồ sơ đã trình thiếu trường bắt buộc trước bản sửa nút "Trình lãnh đạo" ở trên thì vẫn kẹt: lõi chưa có cách rút hồ sơ khỏi quy
+  trình.
 - Trợ lý AI mới đo trên văn bản hư cấu; con người vẫn phải lưu xác nhận từng hồ sơ.
 - Giới hạn của bộ dò dữ liệu cá nhân, Viewer và sao lưu ghi ở mục [0.9.0] vẫn đúng, trừ việc không OCR (nay đã có).
 

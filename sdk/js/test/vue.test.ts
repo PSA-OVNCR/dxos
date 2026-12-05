@@ -43,7 +43,7 @@ describe('messageFor', () => {
     expect(messageFor(apiErr('guard-failed', { reason: 'attachments_not_clean' })))
       .toBe('Tệp đính kèm chưa được kiểm dịch xong hoặc không sạch')
     expect(messageFor(apiErr('guard-failed', { reason: 'pii_not_reviewed' })))
-      .toBe('Văn thư hoặc giám đốc chưa xác nhận đã rà dữ liệu cá nhân')
+      .toBe('Hồ sơ chưa được xác nhận đã rà dữ liệu cá nhân')
     expect(messageFor(apiErr('guard-failed', { reason: 'same_actor' })))
       .toBe('Người tạo hoặc người đã duyệt bước trước không được duyệt bước này')
   })

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PSA_OVNCR
 // SPDX-License-Identifier: Apache-2.0
 // Định dạng giờ Việt Nam và nhãn hiển thị dùng chung. Chỉ để HIỂN THỊ: quyết định thật luôn do lõi.
+import type { ManifestView } from './types'
 
 const VN_TIME = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -47,4 +48,24 @@ export function statusTone(r: { seal_state: string; wf_state: string | null }): 
 /** Người dùng có ít nhất một vai trò trong danh sách (chỉ để ẩn/hiện nút, lõi mới quyết định). */
 export function hasRole(mine: readonly string[], allowed: readonly string[] | undefined): boolean {
   return !!allowed && allowed.some((r) => mine.includes(r))
+}
+
+/**
+ * Trường của `collection` mà guard `field_required:<f>` của một bước bất kỳ đòi và đang trống (`undefined`, `null`, `''`),
+ * theo thứ tự khai báo, không lặp. Bản ghi bị khóa khi đang trong quy trình và lõi kiểm guard ở mọi quyết định, kể cả trả
+ * lại, nên hồ sơ trình thiếu trường sẽ không đi tiếp được: giao diện kiểm trước khi trình. Lõi vẫn là nơi quyết định.
+ */
+export function missingRequired(view: ManifestView, collection: string, data: Record<string, unknown>): string[] {
+  const fields = view.collections[collection]?.fields
+  if (!fields || !view.workflow) return []
+  const out: string[] = []
+  for (const task of Object.values(view.workflow.tasks)) {
+    for (const g of task.guards) {
+      if (!g.startsWith('field_required:')) continue
+      const f = g.slice('field_required:'.length)
+      const v = data[f]
+      if (f in fields && !out.includes(f) && (v === undefined || v === null || v === '')) out.push(f)
+    }
+  }
+  return out
 }

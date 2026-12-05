@@ -73,8 +73,8 @@ Luồng:
 4. Văn thư mở hồ sơ, sửa đề xuất, ghi **đơn vị hoặc người nhận** và **hạn giải quyết**. Văn bản có niêm phong DX-OS thì dán liên
    kết đối soát: khối **Xác thực văn bản đến** báo tệp nhận được có đúng là tệp nơi gửi đã niêm phong không (Nghị định 30/2020,
    Điều 21 khoản 2; [apps/van-ban-den/README.md](../apps/van-ban-den/README.md)). Phần này là mã tất định, **không** do AI. Bấm
-   **Lưu** (từ đó nội dung là của người, nút **Trình lãnh đạo** mới mở), **trình**, rồi bấm **Xác nhận đã rà dữ liệu cá nhân** (nút
-   chỉ có khi quy trình đang chạy; guard `pii_reviewed` nằm ở bước chỉ đạo). Lãnh đạo thấy phân phối văn thư đề xuất, đồng ý hoặc
+   **Lưu** (từ đó nội dung là của người; nút **Trình lãnh đạo** mở khi đã có trích yếu, cơ quan ban hành và đơn vị nhận),
+   **trình**, rồi bấm **Xác nhận đã rà dữ liệu cá nhân** (nút chỉ có khi quy trình đang chạy; guard `pii_reviewed` nằm ở bước chỉ đạo). Lãnh đạo thấy phân phối văn thư đề xuất, đồng ý hoặc
    trả lại (guard còn đòi có trích yếu, cơ quan ban hành và đơn vị nhận). Khi đồng ý, hồ sơ được niêm phong làm biên nhận "đã vào
    sổ" và có dòng trong **Sổ đăng ký văn bản đến**. Kiểm trên trình duyệt thật: `tests/web/live/app-c.spec.ts` (bản demo, 27/11 và
    28/11/2026).
