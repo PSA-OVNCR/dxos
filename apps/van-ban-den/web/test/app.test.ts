@@ -57,7 +57,7 @@ describe('van-ban-den web', () => {
   })
 
   test('an AI draft warns, cannot be submitted before a person saves it, and saving clears the AI note', async () => {
-    const confirmed = { ...draft, version: 2, data: { ...draft.data, [AI_NOTE]: '' } }
+    const confirmed = { ...draft, version: 2, data: { ...draft.data, [AI_NOTE]: '', don_vi_nhan: 'Phòng Kế toán' } }
     const client = fakeClient({ manifest: VIEW, get: [draft, confirmed, confirmed], attachments: [att()],
       patch: confirmed, start: { ...confirmed, wf_state: 'running' } })
     const w = await mountApp(['van_thu'], client, '/ho-so/r1')
@@ -141,6 +141,23 @@ describe('what can be done with a record in each state', () => {
   const clean = { ...draft.data, [AI_NOTE]: '', ngay_van_ban: '2026-11-20', don_vi_nhan: 'Phòng Kế toán' }
   const open = (record: DxRecord, roles = ['van_thu'], over = {}) =>
     mountApp(roles, fakeClient({ manifest: VIEW, get: record, attachments: [att()], ...over }), '/ho-so/r1')
+
+  test('a record missing a field the leader step requires cannot be submitted, and says which field', async () => {
+    const missing = { ...draft, data: { ...draft.data, [AI_NOTE]: '' } }
+    const filled = { ...missing, version: 2, data: { ...missing.data, don_vi_nhan: 'Phòng Kế toán' } }
+    const client = fakeClient({ manifest: VIEW, get: [missing, filled], attachments: [att()], patch: filled, start: filled })
+    const w = await mountApp(['van_thu'], client, '/ho-so/r1')
+    expect(submitButton(w)!.attributes('disabled')).toBeDefined()
+    expect(w.find('[data-missing]').text()).toBe('Điền Đơn vị hoặc người nhận trước khi trình.')
+    await submitButton(w)!.trigger('click')
+    expect(client.start).not.toHaveBeenCalled()
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.find('[data-missing]').exists()).toBe(false)
+    await submitButton(w)!.trigger('click')
+    await flushPromises()
+    expect(client.start).toHaveBeenCalledWith(APP, COL, 'r1')
+  })
 
   test('a record the leader returned can be corrected and submitted again', async () => {
     const returned = { ...draft, is_owner: false, wf_state: 'ended:rejected', data: clean }

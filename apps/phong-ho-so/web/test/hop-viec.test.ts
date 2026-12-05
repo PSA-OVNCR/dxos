@@ -126,14 +126,14 @@ describe('HopViec (hộp việc)', () => {
     expect(c.complete).toHaveBeenCalledTimes(1)
   })
 
-  test('ban_hanh guard pii_reviewed explains who must act', async () => {
+  test('ban_hanh guard pii_reviewed says the PII review is still missing', async () => {
     const c = fakeClient({
       tasks: [task({ task_key: 'ban_hanh' })], get: rec(),
       complete: problem('guard-failed', { reason: 'pii_not_reviewed' }),
     })
     const w = await mountWith(HopViec, c)
     await click(w, 'Duyệt')
-    expect(w.text()).toMatch(/chưa xác nhận đã rà dữ liệu cá nhân/)
+    expect(w.text()).toMatch(/chưa được xác nhận đã rà dữ liệu cá nhân/)
     expect(c.complete).toHaveBeenCalledTimes(1)
   })
 

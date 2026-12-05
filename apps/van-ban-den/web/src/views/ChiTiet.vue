@@ -5,9 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 <script setup lang="ts">
 // Một văn bản đến: văn thư kiểm tra xác thực (liên kết đối soát của nơi gửi), sửa các trường (đề xuất của trợ lý AI hiện
 // kèm cảnh báo), ghi đơn vị nhận và hạn giải quyết, rà dữ liệu cá nhân, rồi trình. Khi không sửa được thì các trường
-// hiện ở dạng chỉ đọc.
+// hiện ở dạng chỉ đọc. Còn trống trường mà bước chỉ đạo đòi thì chưa trình được (lõi kiểm cả khi lãnh đạo trả lại).
 // Khi văn thư lưu, ghi chú của trợ lý được xóa: từ đó nội dung là của người. Mọi quyết định thật do lõi.
-import { formatVn, formatVnDate, hasRole, pdfFileName, saveBlob, type AttachmentItem, type DxRecord, type ObjectVariant } from 'dxos-sdk-js'
+import { formatVn, formatVnDate, hasRole, missingRequired, pdfFileName, saveBlob, type AttachmentItem, type DxRecord, type ObjectVariant } from 'dxos-sdk-js'
 import { LineagePanel, PiiFileStatus, PiiPanel, ProblemMessage, RecordForm, SealPanel, useSession } from 'dxos-sdk-js/vue'
 import { computed, onMounted, ref } from 'vue'
 import XacThucDen from '../components/XacThucDen.vue'
@@ -37,6 +37,10 @@ const canEdit = computed(() => {
   if (!r || r.wf_state === 'running' || r.seal_state !== 'NONE') return false
   return col.value.access.update.some((who) => (who === 'owner' ? r.is_owner : roles.value.includes(who.slice('role:'.length))))
 })
+/** Nhãn các trường bước chỉ đạo đòi mà còn trống: trình lúc này thì lãnh đạo không đồng ý, cũng không trả lại được. */
+const missing = computed(() => (record.value && view.value
+  ? missingRequired(view.value, COL, record.value.data).map((f) => col.value.fields[f]?.label ?? f)
+  : []))
 /** Không thuộc `reveal_roles` thì máy chủ chắc chắn từ chối bản gốc của tệp có dữ liệu cá nhân: không bày nút đó. */
 const canReveal = computed(() => hasRole(roles.value, view.value?.policies.pii.reveal_roles))
 const downloading = ref(false)
@@ -105,8 +109,9 @@ onMounted(() => act(async () => {}))
       </template>
     </dl>
     <div v-if="canEdit" class="dx-actions">
-      <button type="button" :disabled="!!aiNote" @click="submit">Trình lãnh đạo</button>
+      <button type="button" :disabled="!!aiNote || missing.length > 0" @click="submit">Trình lãnh đạo</button>
       <span v-if="aiNote" class="dx-meta">Lưu (xác nhận) các trường trước khi trình.</span>
+      <span v-else-if="missing.length" class="dx-meta" data-missing>Điền {{ missing.join(', ') }} trước khi trình.</span>
     </div>
     <PiiPanel :app="APP" :col="COL" :record="record" :collection="col" :files="files" @changed="act(async () => {})" />
     <section aria-labelledby="vbd-files-h">
