@@ -8,6 +8,9 @@ Trang này dành cho người dùng các ứng dụng của DX-OS Trust Core: ng
 chứng nhận và người nhận cần kiểm tra giấy tờ. Muốn tự dựng hệ thống thì đọc [BUILD.md](../BUILD.md); muốn viết ứng dụng mới thì
 đọc [hướng dẫn 30 phút](tutorial-app-30-phut.md).
 
+Bản có ảnh chụp từng bước, lọc theo vai trò: [hướng dẫn có ảnh](huong-dan/index.html). Đó là trang HTML tĩnh: tải kho về
+rồi mở `docs/huong-dan/index.html` bằng trình duyệt, không cần mạng.
+
 Bản demo công khai: <https://dxos.v1.ovncr.vn/> (trang đăng nhập ghi "DEV"). Mọi dữ liệu trên bản demo là hư cấu: **đừng tải giấy tờ
 thật hay số CCCD thật lên**. Việc đã làm được ghi vào sổ cái và không xóa được.
 
