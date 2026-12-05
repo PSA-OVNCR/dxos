@@ -21,6 +21,7 @@ nằm ở README và `docs/progress/` trong kho.
   ([bản tiếng Anh](https://github.com/PSA-OVNCR/dxos/blob/main/README_EN.md)).
 - Kiến trúc trong vài phút đọc (ba tầng, mạng, luồng tải tệp, niêm phong và sổ cái, ranh giới tin cậy):
   [ARCHITECTURE.md](https://github.com/PSA-OVNCR/dxos/blob/main/ARCHITECTURE.md).
+- Dùng các ứng dụng, từng bước theo vai trò: [Hướng dẫn sử dụng](huong-dan-su-dung.md).
 - Dựng, kiểm thử, phát hành: [BUILD.md](https://github.com/PSA-OVNCR/dxos/blob/main/BUILD.md).
 - Đóng góp: [CONTRIBUTING.md](https://github.com/PSA-OVNCR/dxos/blob/main/CONTRIBUTING.md).
 

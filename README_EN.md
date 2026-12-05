@@ -20,6 +20,8 @@ Entry for the **Vietnam Student Informatics Olympiad – Open Source Software 20
 | **Developer** | Write a new application with one `manifest.yaml` plus BPMN, **without touching the core** ([30-minute tutorial](docs/tutorial-app-30-phut.md), Vietnamese) |
 | **Independent witness** | Run `dxos-witness` on their own machine: a rewrite of already anchored history is detected, even by an administrator |
 
+Try it on the [public demo](https://dxos.v1.ovncr.vn/); step-by-step instructions per role: [user guide](docs/huong-dan-su-dung.md) (Vietnamese).
+
 | Issued document with seal and QR code | Recipient check: an altered file "does not match" |
 |---|---|
 | ![App A: issued document with QR code](docs/evidence/web-live-2026-10-22/app-a-3-ban-hanh-qr.png) | ![Verification portal: altered file does not match](docs/evidence/verify-page-3-file-mismatch.png) |
