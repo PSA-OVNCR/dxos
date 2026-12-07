@@ -7,11 +7,14 @@ SPDX-License-Identifier: Apache-2.0
 Trang này dành cho trưởng nhóm. Thứ tự các mốc: gắn tag `v1.0.0` **trước 04/12** (M5), tập demo, **gửi email sáng 06/12**, hạn nộp
 **17:00 Chủ Nhật 06/12/2026**. Nhãn: **[BB]** bắt buộc theo Đề hay Thể lệ; **[TK]** tham khảo; **[ĐX]** đề xuất của đội.
 
-> **Trạng thái 05/12/2026**: mã đã nâng lên `1.0.0` và đóng băng (mục 5, bước 1 đến 7). **Còn lại**: cập nhật bản demo và xem nó chạy ổn,
-> gắn tag `v1.0.0` (mục 5, bước 8 đến 10), tích checklist mục 3, gửi email. Tag này **không ký**: ngày 05/12 đội bỏ khóa ký cho bản nộp vì
-> Thể lệ đòi có Release chứ không đòi chữ ký; khóa ký (V42) để cho bản sau. Đóng băng trễ một ngày so với lịch và khi một số việc chạy thật
-> (V40 đến V46) chưa xong; việc nào chưa chạy được ghi ở `CHANGELOG.md` mục [1.0.0], "Known limitations". Lỗi tìm ra sau tag sửa bằng `1.0.1`
-> (ruling R30, `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.6).
+> **Trạng thái 07/12/2026: đã nộp.** Ngày 05/12 mã được nâng lên `1.0.0` và đóng băng (mục 5, bước 1 đến 7). Cùng ngày, bản demo được
+> cập nhật, tag `v1.0.0` được đẩy và Release của tag được dựng, gói GHCR `trust-core`, `viewer` mở công khai (bước 8 đến 10). Email nộp bài
+> **đã gửi ngày 06/12/2026**, đúng bản ở mục 2.2: một đường dẫn tới kho `dxos`. **Còn lại**: chung kết 10/12
+> (`docs/demo/kich-ban.md`); trong lúc BTC chấm kho mã (07 đến 09/12) không dời hay xóa tag.
+> Tag này **không ký**: ngày 05/12 đội bỏ khóa ký cho bản nộp vì Thể lệ đòi có Release chứ không đòi chữ ký; khóa ký (V42) để cho bản
+> sau. Đóng băng trễ một ngày so với lịch và khi một số việc chạy thật (V40 đến V46) chưa xong; việc nào chưa chạy được ghi ở
+> `CHANGELOG.md` mục [1.0.0], "Known limitations". Lỗi tìm ra sau tag sửa bằng `1.0.1` (ruling R30,
+> `docs/progress/2026-10-21-tong-ket-tien-do.md` mục 14.6).
 
 ## 1. Hạn và địa chỉ nhận bài [BB]
 
@@ -47,10 +50,15 @@ Kho mã nguồn dự thi: [đường dẫn truy cập kho mã nguồn chứa đ�
 Địa chỉ nhận bài: olpvietnam@vaip.vn, thuky@vfossa.vn
 ```
 
-### 2.2. Bản điền sẵn phần đội biết (các ô còn lại do đội điền)
+### 2.2. Bản đã gửi ngày 06/12/2026 (bỏ phần dữ liệu cá nhân)
 
-Tên đội là **PSA_OVNCR**. Tên trường, họ tên, năm sinh, ngành đào tạo của từng thành viên và thông tin người hướng dẫn là dữ liệu
-cá nhân do chính các thành viên cung cấp: **tài liệu này không điền và không được bịa**; thay mọi chỗ trong `[...]` trước khi gửi.
+Đây là bản đội đã gửi, giữ nguyên câu chữ của mẫu ở mục 2.1. Tên đội là **PSA_OVNCR**. Tên trường, họ tên, năm sinh, ngành đào tạo của
+từng thành viên và thông tin người hướng dẫn là dữ liệu cá nhân do chính các thành viên cung cấp: thư thật có đủ, còn **kho công khai
+không ghi lại**, nên các ô đó vẫn để trong `[...]`.
+
+Dòng "Kho mã nguồn dự thi" chỉ có **một đường dẫn**, đúng như mẫu của Đề. Kho `dxos` chứa đủ kết quả dự thi: mã nguồn, tài liệu,
+hướng dẫn dựng và trang Releases có `v1.0.0`. Bản nháp trước có thêm đường dẫn tới tag `v1.0.0` trong ngoặc, nhưng bản gửi đã bỏ phần
+này để dòng đó đúng mẫu.
 
 ```text
 Tiêu đề thư: BÀI THI PMNM 2026 - PSA_OVNCR - [Tên Trường]
@@ -62,7 +70,7 @@ Thành viên đội
 2. [Họ tên thành viên 2], [năm sinh], [ngành đào tạo]
 3. [Họ tên thành viên 3], [năm sinh], [ngành đào tạo]
 Người hướng dẫn: [Tên Thầy/Cô - Khoa/Viện/Trường]
-Kho mã nguồn dự thi: https://github.com/PSA-OVNCR/dxos (bản nộp: tag v1.0.0, https://github.com/PSA-OVNCR/dxos/releases/tag/v1.0.0)
+Kho mã nguồn dự thi: https://github.com/PSA-OVNCR/dxos
 Đội thi đã hoàn thành việc đăng kí dự thi theo đúng quy định của BTC thông qua [Tên Trường]. Chúng tôi cam kết toàn bộ bản quyền sử dụng đối với sản phẩm dự thi tuân thủ theo đúng các quy tắc của phần mềm tự do nguồn mở.
 
 Địa chỉ nhận bài: olpvietnam@vaip.vn, thuky@vfossa.vn
@@ -100,8 +108,8 @@ tiêu chí kèm cách tự kiểm trong kho. Tích từng ô trên đúng bản 
 |---|---|
 | Trước 04/12 | V37 đến V46 xong, lỗi đã sửa; đóng băng 1.0.0 theo mục 5; tag `v1.0.0` (V50); AT-23 và AT-26 trên bản này |
 | 05/12 | Tập demo lần 1; chạy lại checklist mục 3 trên tag |
-| Sáng 06/12 | Điền email, kiểm lần cuối, **gửi**; hạn cứng 17:00 |
-| 07 đến 09/12 | BTC chấm kho mã; tập demo (07/12, 08/12 hai lần, 09/12) |
+| Sáng 06/12 | Điền email, kiểm lần cuối, **gửi**; hạn cứng 17:00. **Đã gửi 06/12/2026** |
+| 07 đến 09/12 | BTC chấm kho mã; tập demo (07/12, 08/12 hai lần, 09/12) theo khung mới của `docs/demo/kich-ban.md` |
 | 10/12 | Chung kết, 15 phút (`docs/demo/kich-ban.md`) |
 
 ## 5. Thủ tục đóng băng 1.0.0
